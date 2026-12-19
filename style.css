@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMIFEX — MASTER STYLESHEET (60-120 FPS FLUID MOTION & MORPHING GLASS)
+   LUMIFEX — MASTER STYLESHEET (VISUVATE OBSIDIAN GLASS EDITION)
    Developer: Shivam Mishra
    ========================================================================== */
 
@@ -11,8 +11,6 @@
   --text-body: #D9D6CE;
   --text-silver-bright: #F1F5F9;
   --text-muted: #8E8A82;
-  --surface-card: #080e1c;
-  --border-subtle: rgba(255, 255, 255, 0.08);
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -23,8 +21,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 96px;
+  scroll-behavior: auto; /* Handled smoothly by Lenis */
 }
 
 html, body {
@@ -101,7 +98,7 @@ html, body {
 }
 
 /* ==========================================================================
-   HEADER & NAVIGATION — BUTTER-SMOOTH MORPHING GLASS DOCK
+   HEADER & NAVIGATION — VISUVATE FLOATING PILL DOCK
    ========================================================================== */
 
 .site-header {
@@ -115,11 +112,10 @@ html, body {
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  transition: top 0.75s cubic-bezier(0.25, 1, 0.5, 1), 
-              padding 0.75s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: top 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
+              padding 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* State 1: TOP HERO (Wide edge-to-edge layout) */
 .nav-container {
   pointer-events: auto;
   width: 100%;
@@ -131,16 +127,14 @@ html, body {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 9999px;
-  /* Butter smooth 0.75s transition without layout reflow */
-  transition: max-width 0.75s cubic-bezier(0.25, 1, 0.5, 1), 
-              padding 0.75s cubic-bezier(0.25, 1, 0.5, 1), 
-              gap 0.75s cubic-bezier(0.25, 1, 0.5, 1),
-              background 0.5s ease, 
-              border-color 0.5s ease, 
-              box-shadow 0.5s ease;
+  transition: max-width 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
+              padding 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
+              gap 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              background 0.4s ease, 
+              border-color 0.4s ease, 
+              box-shadow 0.4s ease;
 }
 
-/* Brand Wordmark (Lumifex) */
 .nav-brand {
   display: inline-flex;
   align-items: center;
@@ -167,7 +161,7 @@ html, body {
   color: #ffffff;
 }
 
-/* State 2: SCROLLED (Exact Floating Glass Pill Dock — Smooth Fixed 680px Width) */
+/* Scrolled Visuvate Floating Dock */
 .site-header.is-scrolled {
   top: 1.1rem;
   padding: 0 1rem;
@@ -178,11 +172,11 @@ html, body {
   justify-content: space-between;
   gap: 1.6rem;
   padding: 0.45rem 0.6rem 0.45rem 1.4rem;
-  background: rgba(10, 14, 28, 0.68) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  background: rgba(11, 12, 16, 0.78) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.8), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2) !important;
 }
 
 .nav-links {
@@ -212,7 +206,6 @@ html, body {
   color: #ffffff;
 }
 
-/* Sliding Electric Indicator */
 .nav-active-line {
   position: absolute;
   bottom: 0;
@@ -227,7 +220,6 @@ html, body {
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Let's Connect CTA Button */
 .btn-connect {
   display: inline-flex;
   align-items: center;
@@ -444,7 +436,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2.2rem;
 }
 
 .tag-pulse-dot {
@@ -490,10 +482,11 @@ main {
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 1.4rem;
-  background: rgba(10, 14, 28, 0.68);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(11, 12, 16, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.15);
   border-radius: 9999px;
 }
 
@@ -546,15 +539,22 @@ main {
   margin-top: 1.8rem;
 }
 
-/* ABOUT CARDS: PURE HEADER-MATCHED NEUTRAL FROSTED GLASS (NO BLUE TINT!) */
+/* ==========================================================================
+   VISUVATE SIGNATURE OBSIDIAN GLASS CARDS (TOP-RIM HAIRLINE GLOW)
+   ========================================================================== */
+
 .about-card {
   position: relative;
-  border-radius: 20px;
-  background: rgba(10, 14, 28, 0.68) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  border-radius: 22px;
+  /* Deep Obsidian Glass from Visuvate Screenshot */
+  background: rgba(10, 11, 15, 0.74) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  /* Razor Sharp Hairline Border */
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  /* Top-Edge White Rim Reflection */
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.2), 
+              0 24px 50px -12px rgba(0, 0, 0, 0.85) !important;
   overflow: hidden;
   cursor: pointer;
   will-change: transform;
@@ -566,9 +566,11 @@ main {
 
 .about-card:hover {
   transform: translateY(-5px);
-  background: rgba(14, 18, 36, 0.82) !important;
-  border-color: rgba(255, 255, 255, 0.28) !important;
-  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  background: rgba(14, 16, 22, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.35), 
+              0 30px 60px -10px rgba(0, 0, 0, 0.95),
+              0 0 25px rgba(56, 189, 248, 0.15) !important;
 }
 
 .about-card-inner {
@@ -584,18 +586,18 @@ main {
   height: 48px;
   border-radius: 12px;
   background: rgba(31, 162, 255, 0.08);
-  border: 1px solid rgba(31, 162, 255, 0.2);
+  border: 1px solid rgba(31, 162, 255, 0.25);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 1.4rem;
-  color: var(--accent-blue);
+  color: var(--accent-cyan);
 }
 
 .card-title {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-weight: 700;
-  color: var(--text-heading);
+  color: #ffffff;
   letter-spacing: -0.02em;
   margin-bottom: 0.6rem;
 }
@@ -608,7 +610,7 @@ main {
 }
 
 /* ==========================================================================
-   WORKS SECTION — 3D HELICAL STAIRCASE STAGE
+   WORKS SECTION — 3D HELICAL STAIRCASE (TIGHT VISUVATE GAP)
    ========================================================================== */
 
 .visuvate-works-section {
@@ -620,10 +622,9 @@ main {
   justify-content: center;
   background: transparent;
   z-index: 5;
-  padding-top: 5rem;
+  padding-top: 1rem; /* Tightened gap above works */
 }
 
-/* Clean Left Tag: WORKS */
 .works-tag-wrap {
   position: absolute;
   top: 3.5rem;
@@ -632,7 +633,6 @@ main {
   pointer-events: none;
 }
 
-/* Pinned 3D Stage Viewport */
 .visuvate-stage-pin {
   position: relative;
   width: 100%;
@@ -665,10 +665,9 @@ main {
   will-change: transform;
 }
 
-/* 16:10 Sleek Laptop Mockup Card Proportions */
 .helix-card {
   position: absolute;
-  width: clamp(320px, 26vw, 420px);
+  width: clamp(320px, 25vw, 410px);
   aspect-ratio: 16 / 10;
   height: auto;
   transform-style: preserve-3d;
@@ -691,14 +690,14 @@ main {
   border-radius: 18px;
   background: #080d1c;
   border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 24px 60px rgba(0, 0, 0, 0.85);
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 25px rgba(56, 189, 248, 0.12);
   transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .helix-card:hover .helix-card-glass {
   border-color: rgba(56, 189, 248, 0.85);
-  box-shadow: 0 30px 75px rgba(0, 0, 0, 0.95), 0 0 40px rgba(56, 189, 248, 0.38);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 30px 75px rgba(0, 0, 0, 0.95), 0 0 35px rgba(56, 189, 248, 0.3);
   transform: translateY(-6px) scale(1.02);
 }
 
