@@ -1,13 +1,9 @@
 /* ==========================================================================
-   SHIVAM MISHRA — THE ASTRONOMICAL UNIVERSE (RESTORED DENSE STARS + 60FPS)
-   Pure Forward Flight, Rich Diamond Starfield, Half-Res Bloom
+   LUMIFEX — PURE 60-120 FPS DIRECT WEBGL ENGINE (VISUVATE CALIBRE)
+   Pure Forward IMAX Flight, Zero Bloom Lag, Diamond Core Stars
    ========================================================================== */
 
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 import { 
   StarShader, 
@@ -19,20 +15,19 @@ import {
 } from './shaders.js';
 
 export const UNIVERSE_SETTINGS = {
-  // Original Rich Starfield Preserved
-  starBrightness: 1.45,
-  nearStarsCount: 350,
-  midStarsCount: 2800,
-  farStarsCount: 8000,
+  // Rich Diamond Starfield
+  starBrightness: 1.55,
+  nearStarsCount: 400,
+  midStarsCount: 3200,
+  farStarsCount: 8500,
 
   // Dispersed Galaxies
-  galaxyBrightness: 1.2,
+  galaxyBrightness: 1.25,
   galaxySpeed: 0.27,
 
   // Soft Clusters & Nebulae
-  clusterBrightness: 0.9,
-  nebulaIntensity: 0.28,
-  nebulaDensity: 0.65,
+  clusterBrightness: 0.95,
+  nebulaIntensity: 0.3,
 
   // Colors
   colorTeal: '#2EE6D6',
@@ -40,15 +35,10 @@ export const UNIVERSE_SETTINGS = {
   colorMagenta: '#FF4D7A',
   colorGold: '#FFB44A',
   
-  warpStrength: 0.8,
-  mouseParallax: 7.8,
+  warpStrength: 0.7,
+  mouseParallax: 7.5,
   cameraDamping: 2.8,
-
-  // Optimized Bloom
-  bloomStrength: 0.38,
-  bloomRadius: 0.45,
-  bloomThreshold: 0.85,
-  exposure: 1.05
+  exposure: 1.1
 };
 
 function kelvinToRGB(kelvin) {
@@ -83,8 +73,6 @@ export class Universe {
     this.renderer = null;
     this.scene = null;
     this.camera = null;
-    this.composer = null;
-    this.bloomPass = null;
 
     this.starTexture = null;
     this.starLayers = [];
@@ -115,28 +103,29 @@ export class Universe {
     this.canvas = canvas;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 6500);
+    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 7000);
     this.camera.position.set(0, 0, 850);
     this.camera.lookAt(0, 0, 0);
 
+    // Direct Pure Hardware Renderer (Zero Post-Processing Stutter)
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: false,
       powerPreference: 'high-performance',
-      alpha: true
+      alpha: true,
+      depth: true,
+      stencil: false
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = UNIVERSE_SETTINGS.exposure;
     this.renderer.setClearColor(0x02030a, 1.0);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
 
     this.starTexture = this.createRoundStarSprite();
 
-    this.initPostProcessing();
-
-    // Build Original Dense Layers
+    // Construct All Celestial Layers
     this.buildRoundStars();
     this.buildScatteredGalaxies();
     this.buildPlummerClusters();
@@ -163,8 +152,8 @@ export class Universe {
     const grad = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
     grad.addColorStop(0.0, 'rgba(255, 255, 255, 1)');
     grad.addColorStop(0.18, 'rgba(240, 248, 255, 0.95)');
-    grad.addColorStop(0.42, 'rgba(186, 230, 253, 0.6)');
-    grad.addColorStop(0.72, 'rgba(56, 189, 248, 0.15)');
+    grad.addColorStop(0.42, 'rgba(186, 230, 253, 0.65)');
+    grad.addColorStop(0.72, 'rgba(56, 189, 248, 0.2)');
     grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -174,31 +163,11 @@ export class Universe {
     return tex;
   }
 
-  initPostProcessing() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-
-    const renderTarget = new THREE.WebGLRenderTarget(w, h, {
-      type: THREE.HalfFloatType,
-      samples: 0
-    });
-
-    this.composer = new EffectComposer(this.renderer, renderTarget);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
-
-    const bloomRes = new THREE.Vector2(Math.floor(w * 0.5), Math.floor(h * 0.5));
-    this.bloomPass = new UnrealBloomPass(bloomRes, UNIVERSE_SETTINGS.bloomStrength, UNIVERSE_SETTINGS.bloomRadius, UNIVERSE_SETTINGS.bloomThreshold);
-    this.composer.addPass(this.bloomPass);
-
-    const outputPass = new OutputPass();
-    this.composer.addPass(outputPass);
-  }
-
   buildRoundStars() {
     const layers = [
-      { count: UNIVERSE_SETTINGS.farStarsCount, sizeMin: 1.2, sizeMax: 2.0, isNear: 0.0, radiusMin: 1900, radiusMax: 3500 },
-      { count: UNIVERSE_SETTINGS.midStarsCount, sizeMin: 2.0, sizeMax: 3.2, isNear: 0.0, radiusMin: 1200, radiusMax: 2700 },
-      { count: UNIVERSE_SETTINGS.nearStarsCount, sizeMin: 4.5, sizeMax: 7.5, isNear: 1.0, radiusMin: 650, radiusMax: 1800 }
+      { count: UNIVERSE_SETTINGS.farStarsCount, sizeMin: 1.2, sizeMax: 2.2, isNear: 0.0, radiusMin: 1900, radiusMax: 3600 },
+      { count: UNIVERSE_SETTINGS.midStarsCount, sizeMin: 2.0, sizeMax: 3.5, isNear: 0.0, radiusMin: 1100, radiusMax: 2700 },
+      { count: UNIVERSE_SETTINGS.nearStarsCount, sizeMin: 5.0, sizeMax: 8.5, isNear: 1.0, radiusMin: 600, radiusMax: 1800 }
     ];
 
     layers.forEach(cfg => {
@@ -219,7 +188,6 @@ export class Universe {
         const phi = Math.acos(2.0 * v - 1.0);
         const r = cfg.radiusMin + Math.random() * (cfg.radiusMax - cfg.radiusMin);
 
-        // Original Coordinate Placement (Zero negative shift!)
         pos[i3] = r * Math.sin(phi) * Math.cos(theta);
         pos[i3 + 1] = r * Math.sin(phi) * Math.sin(theta);
         pos[i3 + 2] = r * Math.cos(phi);
@@ -229,7 +197,7 @@ export class Universe {
         const temp = 3500 + Math.random() * 8500;
         const c = kelvinToRGB(temp);
 
-        const hdrBoost = cfg.isNear > 0.5 ? 1.45 : 1.0;
+        const hdrBoost = cfg.isNear > 0.5 ? 1.6 : 1.1;
         colors[i3] = c.r * hdrBoost * UNIVERSE_SETTINGS.starBrightness;
         colors[i3 + 1] = c.g * hdrBoost * UNIVERSE_SETTINGS.starBrightness;
         colors[i3 + 2] = c.b * hdrBoost * UNIVERSE_SETTINGS.starBrightness;
@@ -341,7 +309,7 @@ export class Universe {
   buildScatteredGalaxies() {
     this.makeGalaxy({
       arms: 3,
-      radius: 300,
+      radius: 320,
       tilt: new THREE.Euler(THREE.MathUtils.degToRad(75), THREE.MathUtils.degToRad(20), THREE.MathUtils.degToRad(-35)),
       pos: new THREE.Vector3(-1950, 680, -1950),
       colorCore: '#E0F2FE',
@@ -621,12 +589,11 @@ export class Universe {
   }
 
   initCameraFlyThrough() {
-    // Forward flight path
     const points = [
-      new THREE.Vector3(0, 0, 850),          // 0.0: Hero
-      new THREE.Vector3(-40, -120, 520),     // 0.3: About
-      new THREE.Vector3(50, -280, 200),      // 0.6: Works
-      new THREE.Vector3(0, -550, -250)       // 1.0: Deep Space
+      new THREE.Vector3(0, 0, 850),
+      new THREE.Vector3(-40, -120, 520),
+      new THREE.Vector3(50, -280, 200),
+      new THREE.Vector3(0, -550, -250)
     ];
 
     this.cameraPath = new THREE.CatmullRomCurve3(points);
@@ -660,8 +627,6 @@ export class Universe {
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(w, h);
-    this.composer.setSize(w, h);
-    this.bloomPass.setSize(Math.floor(w * 0.5), Math.floor(h * 0.5));
   }
 
   animate() {
@@ -728,6 +693,8 @@ export class Universe {
     }
 
     this.updateMeteors();
-    this.composer.render();
+
+    // Direct WebGL render — Maximum 60-120 FPS throughput
+    this.renderer.render(this.scene, this.camera);
   }
 }
