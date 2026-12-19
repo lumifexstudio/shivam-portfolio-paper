@@ -1,11 +1,14 @@
 /* ==========================================================================
-   LUMIFEX — UNIVERSE SHADERS (DIAMOND CORE HDR EDITION)
+   LUMIFEX — UNIVERSE SHADERS (PRECISION-LOCKED HIGHP EDITION)
    Developer: Shivam Mishra
+   Zero Precision Mismatch, Instant WebGL Compile, Diamond Core Stars
    ========================================================================== */
 
-// 1. STAR SHADER (HIGH-VISIBILITY ROUND PARTICLES)
+// 1. STAR SHADER (ANTI-CRASH HIGHP PRECISION)
 export const StarShader = {
   vertexShader: /* glsl */ `
+    precision highp float;
+
     attribute float aSize;
     attribute vec3 aColor;
     attribute vec2 aTwinkle;
@@ -38,7 +41,7 @@ export const StarShader = {
     }
   `,
   fragmentShader: /* glsl */ `
-    precision mediump float;
+    precision highp float;
 
     varying vec3 vColor;
     varying float vIsNear;
@@ -73,6 +76,8 @@ export const StarShader = {
 // 2. GALAXY SHADER
 export const GalaxyShader = {
   vertexShader: /* glsl */ `
+    precision highp float;
+
     attribute float aRadius;
     attribute float aAngle;
     attribute vec3 aColor;
@@ -109,7 +114,7 @@ export const GalaxyShader = {
     }
   `,
   fragmentShader: /* glsl */ `
-    precision mediump float;
+    precision highp float;
 
     varying vec3 vColor;
     varying float vDust;
@@ -138,6 +143,8 @@ export const GalaxyShader = {
 // 3. PLANET SHADER
 export const PlanetShader = {
   vertexShader: /* glsl */ `
+    precision highp float;
+
     varying vec3 vNormal;
     varying vec3 vViewPosition;
     varying vec3 vWorldPosition;
@@ -152,7 +159,7 @@ export const PlanetShader = {
     }
   `,
   fragmentShader: /* glsl */ `
-    precision mediump float;
+    precision highp float;
 
     varying vec3 vNormal;
     varying vec3 vViewPosition;
@@ -219,6 +226,7 @@ export const PlanetShader = {
 // 4. PLANET RING SHADER
 export const RingShader = {
   vertexShader: /* glsl */ `
+    precision highp float;
     varying vec2 vUv;
     void main() {
       vUv = uv;
@@ -226,7 +234,7 @@ export const RingShader = {
     }
   `,
   fragmentShader: /* glsl */ `
-    precision mediump float;
+    precision highp float;
     varying vec2 vUv;
 
     void main() {
@@ -247,6 +255,7 @@ export const RingShader = {
 // 5. ICY COMET SHADER
 export const CometShader = {
   vertexShader: /* glsl */ `
+    precision highp float;
     attribute float aAlpha;
     varying float vAlpha;
     void main() {
@@ -257,7 +266,7 @@ export const CometShader = {
     }
   `,
   fragmentShader: /* glsl */ `
-    precision mediump float;
+    precision highp float;
     varying float vAlpha;
     void main() {
       vec2 uv = gl_PointCoord - vec2(0.5);
@@ -273,6 +282,7 @@ export const CometShader = {
 // 6. AMBIENT NEBULA SHADER
 export const NebulaShader = {
   vertexShader: /* glsl */ `
+    precision highp float;
     varying vec2 vUv;
     void main() {
       vUv = uv;
@@ -280,7 +290,7 @@ export const NebulaShader = {
     }
   `,
   fragmentShader: /* glsl */ `
-    precision mediump float;
+    precision highp float;
     varying vec2 vUv;
 
     uniform float uTime;
