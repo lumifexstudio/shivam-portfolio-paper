@@ -1,9 +1,9 @@
 /* ==========================================================================
-   SHIVAM MISHRA — UNIVERSE SHADERS (60 FPS ULTRA OPTIMIZED)
-   Featherweight GPU math, crisp round stars, elegant atmospheric glow
+   LUMIFEX — UNIVERSE SHADERS (DIAMOND CORE HDR EDITION)
+   Developer: Shivam Mishra
    ========================================================================== */
 
-// 1. STAR SHADER (ANTI-BOX CIRCULAR PARTICLES)
+// 1. STAR SHADER (HIGH-VISIBILITY ROUND PARTICLES)
 export const StarShader = {
   vertexShader: /* glsl */ `
     attribute float aSize;
@@ -23,15 +23,16 @@ export const StarShader = {
       vColor = aColor;
       vIsNear = aIsNear;
 
-      float tw = 0.75 + 0.25 * sin(uTime * aTwinkle.y + aTwinkle.x);
+      float tw = 0.8 + 0.2 * sin(uTime * aTwinkle.y + aTwinkle.x);
       vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
       float dist = length(mvPosition.xyz);
 
-      float calculatedSize = aSize * uPixelRatio * (720.0 / max(dist, 1.0)) * tw;
-      float pSize = max(2.0 * uPixelRatio, calculatedSize);
+      // Ensures stars never get too small or disappear
+      float calculatedSize = aSize * uPixelRatio * (850.0 / max(dist, 1.0)) * tw;
+      float pSize = max(3.0 * uPixelRatio, calculatedSize);
       pSize *= (1.0 + min(abs(uVelocity) * 0.025, 0.8));
       
-      gl_PointSize = clamp(pSize, 2.0 * uPixelRatio, 50.0);
+      gl_PointSize = clamp(pSize, 2.5 * uPixelRatio, 64.0);
       vPointSize = gl_PointSize;
       gl_Position = projectionMatrix * mvPosition;
     }
@@ -49,17 +50,19 @@ export const StarShader = {
       float r = length(uv - vec2(0.5));
       if (r > 0.5) discard;
 
-      float core = exp(-r * r * 38.0);
-      float halo = exp(-r * 6.0) * 0.35;
-      float alpha = clamp(core + halo, 0.0, 1.0);
+      // Brilliant Diamond Core Glow
+      float core = exp(-r * r * 18.0);
+      float halo = max(0.0, 1.0 - r * 2.0);
+      float alpha = clamp(core * 1.3 + halo * 0.45, 0.0, 1.0);
 
-      vec3 col = vColor;
+      vec3 col = vColor * 1.35;
 
-      if (vIsNear > 0.5 && vPointSize > (4.0 * uPixelRatio)) {
+      // Cross diffraction spikes on bright foreground stars
+      if (vIsNear > 0.5 && vPointSize > (5.0 * uPixelRatio)) {
         vec2 coord = uv - vec2(0.5);
-        float spikeX = max(0.0, 1.0 - abs(coord.y) * 20.0) * max(0.0, 1.0 - abs(coord.x) * 2.2);
-        float spikeY = max(0.0, 1.0 - abs(coord.x) * 20.0) * max(0.0, 1.0 - abs(coord.y) * 2.2);
-        col += vColor * ((spikeX + spikeY) * 1.5);
+        float spikeX = max(0.0, 1.0 - abs(coord.y) * 22.0) * max(0.0, 1.0 - abs(coord.x) * 2.2);
+        float spikeY = max(0.0, 1.0 - abs(coord.x) * 22.0) * max(0.0, 1.0 - abs(coord.y) * 2.2);
+        col += vColor * ((spikeX + spikeY) * 1.6);
       }
 
       gl_FragColor = vec4(col * alpha, alpha);
@@ -67,7 +70,7 @@ export const StarShader = {
   `
 };
 
-// 2. GALAXY SHADER (DIFFERENTIAL ROTATION SPIRAL)
+// 2. GALAXY SHADER
 export const GalaxyShader = {
   vertexShader: /* glsl */ `
     attribute float aRadius;
@@ -100,8 +103,8 @@ export const GalaxyShader = {
       vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
       float dist = length(mvPosition.xyz);
 
-      float pSize = aSize * uPixelRatio * (600.0 / max(dist, 1.0));
-      gl_PointSize = clamp(pSize, 2.0 * uPixelRatio, 20.0);
+      float pSize = aSize * uPixelRatio * (640.0 / max(dist, 1.0));
+      gl_PointSize = clamp(pSize, 2.0 * uPixelRatio, 22.0);
       gl_Position = projectionMatrix * mvPosition;
     }
   `,
@@ -117,8 +120,8 @@ export const GalaxyShader = {
       float r = length(uv - vec2(0.5));
       if (r > 0.5) discard;
 
-      float core = exp(-r * r * 34.0);
-      float halo = exp(-r * 6.5) * 0.35;
+      float core = exp(-r * r * 28.0);
+      float halo = exp(-r * 5.5) * 0.4;
       float alpha = clamp(core + halo, 0.0, 1.0);
 
       vec3 col = vColor;
@@ -127,12 +130,12 @@ export const GalaxyShader = {
       }
       col *= (1.0 - vDust * 0.7);
 
-      gl_FragColor = vec4(col * alpha * 1.25, alpha);
+      gl_FragColor = vec4(col * alpha * 1.35, alpha);
     }
   `
 };
 
-// 3. PLANET SHADER (FRESNEL ATMOSPHERE)
+// 3. PLANET SHADER
 export const PlanetShader = {
   vertexShader: /* glsl */ `
     varying vec3 vNormal;
@@ -236,7 +239,7 @@ export const RingShader = {
       if (r > 0.68 && r < 0.74) density *= 0.1;
 
       vec3 ringColor = mix(vec3(0.8, 0.7, 0.55), vec3(0.5, 0.42, 0.32), density);
-      gl_FragColor = vec4(ringColor * 1.15, density * 0.72);
+      gl_FragColor = vec4(ringColor * 1.25, density * 0.75);
     }
   `
 };
@@ -262,12 +265,12 @@ export const CometShader = {
       if (r > 0.5) discard;
       float glow = exp(-r * r * 28.0);
       vec3 cometCol = mix(vec3(0.2, 0.85, 1.0), vec3(1.0, 1.0, 1.0), glow);
-      gl_FragColor = vec4(cometCol * glow, glow * vAlpha * 0.85);
+      gl_FragColor = vec4(cometCol * glow, glow * vAlpha * 0.9);
     }
   `
 };
 
-// 6. AMBIENT NEBULA SHADER (LIGHTWEIGHT & SAFE)
+// 6. AMBIENT NEBULA SHADER
 export const NebulaShader = {
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -307,7 +310,7 @@ export const NebulaShader = {
       vec3 col = mix(uColorBlue, uColorTeal, smoothstep(0.2, 0.6, clouds));
       col = mix(col, uColorMagenta, smoothstep(0.6, 0.9, clouds));
 
-      gl_FragColor = vec4(col * clouds * uIntensity, clouds * 0.4);
+      gl_FragColor = vec4(col * clouds * uIntensity, clouds * 0.45);
     }
   `
 };
