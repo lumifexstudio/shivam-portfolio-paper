@@ -1,6 +1,6 @@
 /* ==========================================================================
-   LUMIFEX — MASTER APPLICATION ENGINE (120 FPS HIGH REFRESH MOTION)
-   Fluid Visuvate Morphing Dock + Grand Spacious 3D Helical Orbit
+   LUMIFEX — MASTER APPLICATION ENGINE (60-120 FPS FLUID MOTION)
+   Smooth Hero Morphing Dock + Refined 3D Helical Spiral Showcase
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -44,7 +44,7 @@ window.CONTACT = {
       trigger: "body",
       start: "top top",
       end: "bottom bottom",
-      scrub: 1.0,
+      scrub: 1.2,
       onUpdate: (self) => {
         if (window.UNIVERSE && window.UNIVERSE.setScrollProgress) {
           window.UNIVERSE.setScrollProgress(self.progress, self.getVelocity());
@@ -61,56 +61,63 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 3. TRUE VISUVATE MORPHING DOCK (FLUID SCROLL INTERPOLATION)
+// 3. TRUE VISUVATE MORPHING DOCK (SMOOTH SCROLL TRANSITION)
 // ==========================================================================
 (function initSmartNav() {
-  const header = document.getElementById('site-header');
-  const navLinks = document.getElementById('nav-links');
-  const activeLine = document.getElementById('nav-active-line');
-  if (!header) return;
+  function setupNav() {
+    const header = document.getElementById('site-header');
+    const navLinks = document.getElementById('nav-links');
+    const activeLine = document.getElementById('nav-active-line');
+    if (!header || typeof ScrollTrigger === 'undefined') return;
 
-  // Fluid transition between Wide Hero layout and Center Frosted Glass Pill
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 40) {
-      header.classList.add('is-scrolled');
-    } else {
-      header.classList.remove('is-scrolled');
-    }
-  }, { passive: true });
-
-  // Active indicator line tracking
-  if (activeLine && typeof ScrollTrigger !== 'undefined' && typeof gsap !== 'undefined') {
-    const navItems = navLinks ? navLinks.querySelectorAll('.nav-item') : [];
-    const sections = ['about', 'works'];
-
-    sections.forEach(id => {
-      const sec = document.getElementById(id);
-      const link = navLinks ? navLinks.querySelector(`[data-nav="${id}"]`) : null;
-      if (!sec || !link) return;
-
-      ScrollTrigger.create({
-        trigger: sec,
-        start: "top 45%",
-        end: "bottom 45%",
-        onEnter: () => updateLine(link),
-        onEnterBack: () => updateLine(link)
-      });
+    // Smooth Morph: Hero से निकलते वक्त ही नज़ाकत से पिल बनेगा (No sudden snap at 40px!)
+    ScrollTrigger.create({
+      trigger: "#hero",
+      start: "top+=120 top",
+      onEnter: () => header.classList.add('is-scrolled'),
+      onLeaveBack: () => header.classList.remove('is-scrolled')
     });
 
-    function updateLine(link) {
-      navItems.forEach(i => i.classList.remove('is-active'));
-      link.classList.add('is-active');
-      const rect = link.getBoundingClientRect();
-      const parentRect = navLinks.getBoundingClientRect();
-      gsap.to(activeLine, {
-        x: rect.left - parentRect.left,
-        width: rect.width,
-        scaleX: 1,
-        duration: 0.35,
-        ease: "power2.out",
-        overwrite: "auto"
+    // Active indicator line tracking
+    if (activeLine && navLinks) {
+      const navItems = navLinks.querySelectorAll('.nav-item');
+      const sections = ['about', 'works'];
+
+      sections.forEach(id => {
+        const sec = document.getElementById(id);
+        const link = navLinks.querySelector(`[data-nav="${id}"]`);
+        if (!sec || !link) return;
+
+        ScrollTrigger.create({
+          trigger: sec,
+          start: "top 45%",
+          end: "bottom 45%",
+          onEnter: () => updateLine(link),
+          onEnterBack: () => updateLine(link)
+        });
       });
+
+      function updateLine(link) {
+        navItems.forEach(i => i.classList.remove('is-active'));
+        link.classList.add('is-active');
+        const rect = link.getBoundingClientRect();
+        const parentRect = navLinks.getBoundingClientRect();
+        gsap.to(activeLine, {
+          x: rect.left - parentRect.left,
+          width: rect.width,
+          scaleX: 1,
+          duration: 0.35,
+          ease: "power2.out",
+          overwrite: "auto"
+        });
+      }
     }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupNav);
+  } else {
+    setupNav();
   }
 })();
 
@@ -166,8 +173,8 @@ window.CONTACT = {
         y: "0%",
         duration: 0.85,
         ease: "power3.out",
-        stagger: 0.04,
-        delay: 0.25,
+        stagger: 0.035,
+        delay: 0.2,
         onComplete: () => {
           gsap.set(heroWords, { clearProps: "transform,opacity" });
         }
@@ -186,7 +193,7 @@ window.CONTACT = {
           y: "0%",
           duration: 0.85,
           ease: "power3.out",
-          stagger: 0.025,
+          stagger: 0.02,
           scrollTrigger: {
             trigger: "#about",
             start: "top 75%",
@@ -202,40 +209,48 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 5. FOUR CARDS ENTRANCE (ABOUT SECTION)
+// 5. FOUR GLASS CARDS ENTRANCE (ABOUT SECTION REVEAL)
 // ==========================================================================
 (function initCards() {
-  if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+  function setupCards() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
 
-  const cards = document.querySelectorAll('.about-card');
-  const grid = document.getElementById('about-cards-grid');
-  if (!grid || cards.length === 0) return;
+    const cards = document.querySelectorAll('.about-card');
+    const grid = document.getElementById('about-cards-grid');
+    if (!grid || cards.length === 0) return;
 
-  gsap.from(cards, {
-    scrollTrigger: {
-      trigger: grid,
-      start: "top 82%",
-      once: true
-    },
-    y: 50,
-    opacity: 0,
-    duration: 0.95,
-    stagger: 0.12,
-    ease: "power2.out"
-  });
+    // Staggered Slide-Up + Fade-In Reveal on Scroll
+    gsap.fromTo(cards, 
+      { 
+        y: 60, 
+        opacity: 0,
+        scale: 0.96 
+      },
+      {
+        scrollTrigger: {
+          trigger: grid,
+          start: "top 85%",
+          once: true
+        },
+        y: 0,
+        opacity: 1,
+        scale: 1,
+        duration: 0.85,
+        stagger: 0.15,
+        ease: "power3.out"
+      }
+    );
+  }
 
-  cards.forEach(card => {
-    card.addEventListener('mouseenter', () => {
-      gsap.to(card, { y: -5, duration: 0.3, ease: "power2.out", overwrite: "auto" });
-    });
-    card.addEventListener('mouseleave', () => {
-      gsap.to(card, { y: 0, duration: 0.4, ease: "power2.out", overwrite: "auto" });
-    });
-  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupCards);
+  } else {
+    setupCards();
+  }
 })();
 
 // ==========================================================================
-// 6. VISUVATE GRAND 3D HELICAL VORTEX (WIDE CIRCLE & 120 FPS CADENCE)
+// 6. VISUVATE 3D HELICAL STAIRCASE (PERFECT CURVE, ZERO OVERLAP, 60 FPS)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -252,54 +267,60 @@ window.CONTACT = {
 
     if (!worksSection || !stage || !helixContainer || cards.length === 0) return;
 
-    // Desktop/Tablet only (> 900px)
+    // Mobile fallback handled gracefully
     if (window.innerWidth <= 900) return;
 
     const totalCards = cards.length;
-    const angleStep = (Math.PI * 2) / totalCards;
+    // Spaced out along a graceful spiral staircase
+    const angleStep = (Math.PI * 1.6) / totalCards; 
 
-    // GRAND SPACIOUS HELIX DIMENSIONS (Cards have ample room to breathe!)
-    const radiusX = 660; // 32% wider horizontal orbit (no choking!)
-    const radiusZ = 480; // Deep 3D depth dimension
-    const verticalPitch = 135; // Distinct vertical height stagger
+    // Balanced 3D Helix Dimensions (Spacious & Clean)
+    const radiusX = 480;       // Smooth horizontal orbit curve
+    const radiusZ = 340;       // Controlled depth so cards don't blow up in face
+    const verticalPitch = 240; // Proper height gap so cards NEVER overlap!
 
     function updateHelix(progress) {
-      // Calm, majestic rotational velocity
-      const scrollAngle = progress * Math.PI * 1.95;
-      const scrollYOffset = progress * (verticalPitch * totalCards * 0.65);
+      // Rotation angle tied gracefully to scroll progress
+      const scrollAngle = progress * (angleStep * (totalCards - 1));
+      const scrollYOffset = progress * (verticalPitch * (totalCards - 1));
 
       cards.forEach((card, i) => {
         const theta = (i * angleStep) - scrollAngle;
         const x = Math.sin(theta) * radiusX;
         const z = Math.cos(theta) * radiusZ;
         
-        const baseY = (i - (totalCards - 1) / 2) * verticalPitch;
-        const y = baseY - scrollYOffset + (progress * 130);
+        // Helical staircase vertical steps
+        const baseY = (i - 1) * verticalPitch;
+        const y = baseY - scrollYOffset;
 
-        // Camera-facing dynamic banking: Cards stay readable, zero backwards flipping
-        const rotY = -Math.sin(theta) * 36;
-        const rotX = -Math.cos(theta) * 15 + 4;
-        const rotZ = -Math.sin(theta) * 6;
+        // Camera-facing dynamic banking: Cards stay readable, elegant tilt
+        const rotY = -Math.sin(theta) * 28;
+        const rotX = -Math.cos(theta) * 8;
+        const rotZ = -Math.sin(theta) * 4;
 
-        // Depth calculations: Front cards are crisp, distant cards soften
-        const depthFactor = (z + radiusZ) / (2 * radiusZ);
-        const opacity = gsap.utils.clamp(0.48, 1.0, 0.48 + depthFactor * 0.52);
-        const scale = gsap.utils.clamp(0.88, 1.05, 0.88 + depthFactor * 0.17);
+        // Depth calculations: Front card is glowing and focused, background cards soften
+        const depthFactor = (z + radiusZ) / (2 * radiusZ); // 0 (far) to 1 (near)
+        const opacity = gsap.utils.clamp(0.25, 1.0, 0.25 + depthFactor * 0.75);
+        const scale = gsap.utils.clamp(0.78, 1.0, 0.78 + depthFactor * 0.22);
 
-        // Pure GPU hardware-accelerated transform (Zero layout thrashing = 120 FPS)
-        card.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        // Hardware-accelerated 3D Transform
+        card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(2);
+        
+        // Front-most card is easily clickable, back cards don't block mouse
+        card.style.pointerEvents = depthFactor > 0.65 ? 'auto' : 'none';
+        card.style.zIndex = Math.round(depthFactor * 100);
       });
     }
 
-    // Set initial layout
+    // Initialize layout at progress 0
     updateHelix(0);
 
-    // Pin works section cleanly with calm, smooth runway
+    // Pin works section for a smooth, cinematic scroll journey
     ScrollTrigger.create({
       trigger: worksSection,
       start: "top top",
-      end: "+=3800",
+      end: `+=${Math.max(2600, totalCards * 550)}`,
       pin: true,
       scrub: 1.0,
       onUpdate: (self) => {
@@ -314,8 +335,8 @@ window.CONTACT = {
       const my = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
 
       gsap.to(helixContainer, {
-        rotateY: mx * 10,
-        rotateX: -my * 7,
+        rotateY: mx * 7,
+        rotateX: -my * 5,
         duration: 0.6,
         ease: "power2.out",
         overwrite: "auto"
@@ -326,7 +347,7 @@ window.CONTACT = {
       gsap.to(helixContainer, {
         rotateY: 0,
         rotateX: 0,
-        duration: 0.9,
+        duration: 0.8,
         ease: "power2.out",
         overwrite: "auto"
       });
