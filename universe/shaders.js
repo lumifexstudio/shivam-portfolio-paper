@@ -310,4 +310,4 @@ export const NebulaShader = {
       gl_FragColor = vec4(col * clouds * uIntensity, clouds * 0.4);
     }
   `
-};s
+};
