@@ -1,11 +1,10 @@
 /* ==========================================================================
-   LUMIFEX — MASTER APPLICATION ENGINE (60-120 FPS FLUID MOTION)
-   Smooth Hero Morphing Dock + Refined 3D Helical Spiral Showcase
+   LUMIFEX — MASTER APPLICATION ENGINE
+   Gentle Hero Morph + True Helical Staircase Showcase
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
 
-// Global Contact Details
 window.CONTACT = {
   name: "Shivam Mishra",
   email: "8hivammishra8@gmail.com",
@@ -13,9 +12,7 @@ window.CONTACT = {
   instagram: "shivam.0nyx"
 };
 
-// ==========================================================================
-// 1. START 3D UNIVERSE ENGINE
-// ==========================================================================
+// 1. UNIVERSE ENGINE
 (function initCosmicWorld() {
   try {
     const canvas = document.getElementById('universe-canvas');
@@ -29,9 +26,7 @@ window.CONTACT = {
   }
 })();
 
-// ==========================================================================
-// 2. 3D CAMERA SPACE FLIGHT ON SCROLL
-// ==========================================================================
+// 2. CAMERA FLIGHT PROGRESS
 (function initSpaceFlight() {
   function setupFlight() {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
@@ -44,7 +39,7 @@ window.CONTACT = {
       trigger: "body",
       start: "top top",
       end: "bottom bottom",
-      scrub: 1.2,
+      scrub: 1.0,
       onUpdate: (self) => {
         if (window.UNIVERSE && window.UNIVERSE.setScrollProgress) {
           window.UNIVERSE.setScrollProgress(self.progress, self.getVelocity());
@@ -60,9 +55,7 @@ window.CONTACT = {
   }
 })();
 
-// ==========================================================================
-// 3. TRUE VISUVATE MORPHING DOCK (SMOOTH SCROLL TRANSITION)
-// ==========================================================================
+// 3. GENTLE NAVBAR MORPHING (NO RUSH, NO JERK)
 (function initSmartNav() {
   function setupNav() {
     const header = document.getElementById('site-header');
@@ -70,15 +63,14 @@ window.CONTACT = {
     const activeLine = document.getElementById('nav-active-line');
     if (!header || typeof ScrollTrigger === 'undefined') return;
 
-    // Smooth Morph: Hero से निकलते वक्त ही नज़ाकत से पिल बनेगा (No sudden snap at 40px!)
+    // Smooth Morph: Triggers gracefully when hero scrolls halfway up
     ScrollTrigger.create({
       trigger: "#hero",
-      start: "top+=120 top",
+      start: "center top",
       onEnter: () => header.classList.add('is-scrolled'),
       onLeaveBack: () => header.classList.remove('is-scrolled')
     });
 
-    // Active indicator line tracking
     if (activeLine && navLinks) {
       const navItems = navLinks.querySelectorAll('.nav-item');
       const sections = ['about', 'works'];
@@ -121,9 +113,7 @@ window.CONTACT = {
   }
 })();
 
-// ==========================================================================
-// 4. KINETIC WORD REVEAL (HERO & ABOUT TEXT)
-// ==========================================================================
+// 4. KINETIC WORD REVEAL
 (function initWordReveal() {
   if (typeof gsap === 'undefined') return;
 
@@ -208,9 +198,7 @@ window.CONTACT = {
   }
 })();
 
-// ==========================================================================
-// 5. FOUR GLASS CARDS ENTRANCE (ABOUT SECTION REVEAL)
-// ==========================================================================
+// 5. FOUR GLASS CARDS ENTRANCE
 (function initCards() {
   function setupCards() {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
@@ -219,13 +207,8 @@ window.CONTACT = {
     const grid = document.getElementById('about-cards-grid');
     if (!grid || cards.length === 0) return;
 
-    // Staggered Slide-Up + Fade-In Reveal on Scroll
     gsap.fromTo(cards, 
-      { 
-        y: 60, 
-        opacity: 0,
-        scale: 0.96 
-      },
+      { y: 50, opacity: 0, scale: 0.96 },
       {
         scrollTrigger: {
           trigger: grid,
@@ -236,7 +219,7 @@ window.CONTACT = {
         opacity: 1,
         scale: 1,
         duration: 0.85,
-        stagger: 0.15,
+        stagger: 0.12,
         ease: "power3.out"
       }
     );
@@ -250,7 +233,7 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 6. VISUVATE 3D HELICAL STAIRCASE (PERFECT CURVE, ZERO OVERLAP, 60 FPS)
+// 6. TRUE 3D SPIRAL STAIRCASE (REVOLVING HELIX CAROUSEL)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -266,61 +249,56 @@ window.CONTACT = {
     const cards = document.querySelectorAll('.helix-card');
 
     if (!worksSection || !stage || !helixContainer || cards.length === 0) return;
-
-    // Mobile fallback handled gracefully
     if (window.innerWidth <= 900) return;
 
     const totalCards = cards.length;
-    // Spaced out along a graceful spiral staircase
-    const angleStep = (Math.PI * 1.6) / totalCards; 
-
-    // Balanced 3D Helix Dimensions (Spacious & Clean)
-    const radiusX = 480;       // Smooth horizontal orbit curve
-    const radiusZ = 340;       // Controlled depth so cards don't blow up in face
-    const verticalPitch = 240; // Proper height gap so cards NEVER overlap!
+    // Each step is 55 degrees apart along the spiral staircase
+    const stepAngle = (Math.PI * 2) / 6.5; 
+    const radius = 440;       // Spiral cylinder radius
+    const stepHeight = 220;   // Height difference between spiral steps
+    const topOffset = 70;     // Starts comfortably BELOW the 'WORKS' header!
 
     function updateHelix(progress) {
-      // Rotation angle tied gracefully to scroll progress
-      const scrollAngle = progress * (angleStep * (totalCards - 1));
-      const scrollYOffset = progress * (verticalPitch * (totalCards - 1));
+      // Rotation of the entire spiral staircase as you scroll
+      const currentScrollAngle = progress * (stepAngle * (totalCards - 1));
+      const currentScrollY = progress * (stepHeight * (totalCards - 1));
 
       cards.forEach((card, i) => {
-        const theta = (i * angleStep) - scrollAngle;
-        const x = Math.sin(theta) * radiusX;
-        const z = Math.cos(theta) * radiusZ;
+        // Spiral angle for this step
+        const theta = (i * stepAngle) - currentScrollAngle;
         
-        // Helical staircase vertical steps
-        const baseY = (i - 1) * verticalPitch;
-        const y = baseY - scrollYOffset;
+        // Circular cylinder coordinates
+        const x = Math.sin(theta) * radius;
+        const z = Math.cos(theta) * radius;
+        
+        // Staircase step vertical position
+        const y = (i * stepHeight) - currentScrollY + topOffset;
 
-        // Camera-facing dynamic banking: Cards stay readable, elegant tilt
-        const rotY = -Math.sin(theta) * 28;
-        const rotX = -Math.cos(theta) * 8;
-        const rotZ = -Math.sin(theta) * 4;
+        // Realistic spiral tilt (steps bank gracefully along the cylinder tangent)
+        const rotY = -(theta * (180 / Math.PI)) * 0.45;
+        const rotX = 5;
+        const rotZ = Math.sin(theta) * -3;
 
-        // Depth calculations: Front card is glowing and focused, background cards soften
-        const depthFactor = (z + radiusZ) / (2 * radiusZ); // 0 (far) to 1 (near)
-        const opacity = gsap.utils.clamp(0.25, 1.0, 0.25 + depthFactor * 0.75);
-        const scale = gsap.utils.clamp(0.78, 1.0, 0.78 + depthFactor * 0.22);
+        // Front-focused lighting: Front card shines, distant steps recede
+        const depthFactor = (z + radius) / (2 * radius); // 0 (back) to 1 (front)
+        const opacity = gsap.utils.clamp(0.2, 1.0, 0.2 + depthFactor * 0.8);
+        const scale = gsap.utils.clamp(0.75, 1.02, 0.75 + depthFactor * 0.27);
 
-        // Hardware-accelerated 3D Transform
         card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(2);
         
-        // Front-most card is easily clickable, back cards don't block mouse
-        card.style.pointerEvents = depthFactor > 0.65 ? 'auto' : 'none';
+        // Only front-facing active card accepts clicks
+        card.style.pointerEvents = depthFactor > 0.7 ? 'auto' : 'none';
         card.style.zIndex = Math.round(depthFactor * 100);
       });
     }
 
-    // Initialize layout at progress 0
     updateHelix(0);
 
-    // Pin works section for a smooth, cinematic scroll journey
     ScrollTrigger.create({
       trigger: worksSection,
       start: "top top",
-      end: `+=${Math.max(2600, totalCards * 550)}`,
+      end: `+=${Math.max(2800, totalCards * 600)}`,
       pin: true,
       scrub: 1.0,
       onUpdate: (self) => {
@@ -328,15 +306,15 @@ window.CONTACT = {
       }
     });
 
-    // 3D Spatial Mouse Parallax
+    // 3D Mouse Parallax
     stage.addEventListener('mousemove', (e) => {
       const rect = stage.getBoundingClientRect();
       const mx = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
       const my = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
 
       gsap.to(helixContainer, {
-        rotateY: mx * 7,
-        rotateX: -my * 5,
+        rotateY: mx * 6,
+        rotateX: -my * 4,
         duration: 0.6,
         ease: "power2.out",
         overwrite: "auto"
@@ -361,9 +339,7 @@ window.CONTACT = {
   }
 })();
 
-// ==========================================================================
-// 7. 3D MAGNETIC BUTTON TILT
-// ==========================================================================
+// 7. MAGNETIC BUTTON TILT
 (function initTilt() {
   const btns = document.querySelectorAll('.btn-connect, .btn-hero-primary, .btn-hero-secondary');
   btns.forEach(btn => {
