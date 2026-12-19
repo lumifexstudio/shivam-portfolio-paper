@@ -1,6 +1,7 @@
 /* ==========================================================================
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
-   Lenis Smooth Scroll Engine + Butter Nav Morph + Tight Helical Orbit
+   Developer: Shivam Mishra
+   Lenis Smooth Scroll + Cosmic Wave Blur-In + 3D Helical Staircase
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -13,7 +14,7 @@ window.CONTACT = {
 };
 
 // ==========================================================================
-// 1. LENIS SMOOTH SCROLL ENGINE (THE SECRET BEHIND 60-120 FPS BUTTER SCROLL)
+// 1. LENIS SMOOTH SCROLL ENGINE (60-120 FPS MOMENTUM PHYSICS)
 // ==========================================================================
 let lenisInstance = null;
 (function initSmoothScroll() {
@@ -33,7 +34,6 @@ let lenisInstance = null;
     }
     requestAnimationFrame(raf);
 
-    // Sync Lenis with GSAP ScrollTrigger
     if (typeof ScrollTrigger !== 'undefined') {
       lenisInstance.on('scroll', ScrollTrigger.update);
       gsap.ticker.add((time) => {
@@ -61,7 +61,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 3. CAMERA FLIGHT PROGRESS (TIED TO LENIS / SCROLL)
+// 3. CAMERA FLIGHT PROGRESS (TIED TO SCROLL)
 // ==========================================================================
 (function initSpaceFlight() {
   function setupFlight() {
@@ -92,7 +92,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 4. VISUVATE DOCK MORPHING (BUTTERY FLUID SCROLL PROGRESS)
+// 4. VISUVATE DOCK MORPHING & ACTIVE NAV TRACKING
 // ==========================================================================
 (function initSmartNav() {
   function setupNav() {
@@ -101,7 +101,6 @@ let lenisInstance = null;
     const activeLine = document.getElementById('nav-active-line');
     if (!header || typeof ScrollTrigger === 'undefined') return;
 
-    // Smooth Morph: Triggers gracefully when hero scrolls halfway
     ScrollTrigger.create({
       trigger: "#hero",
       start: "center top",
@@ -111,7 +110,8 @@ let lenisInstance = null;
 
     if (activeLine && navLinks) {
       const navItems = navLinks.querySelectorAll('.nav-item');
-      const sections = ['about', 'works'];
+      // Tracks all 4 sections seamlessly:
+      const sections = ['about', 'works', 'skills', 'contact'];
 
       sections.forEach(id => {
         const sec = document.getElementById(id);
@@ -152,7 +152,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 5. KINETIC WORD REVEAL
+// 5. KINETIC WORD REVEAL (HERO & ABOUT TEXT)
 // ==========================================================================
 (function initWordReveal() {
   if (typeof gsap === 'undefined') return;
@@ -239,7 +239,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 6. FOUR OBSIDIAN GLASS CARDS ENTRANCE
+// 6. FOUR OBSIDIAN GLASS CARDS ENTRANCE (ABOUT)
 // ==========================================================================
 (function initCards() {
   function setupCards() {
@@ -275,7 +275,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 7. VISUVATE 3D HELICAL STAIRCASE (TIGHT GAP, SMOOTH ORBIT)
+// 7. VISUVATE 3D HELICAL STAIRCASE (WORKS)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -297,8 +297,6 @@ let lenisInstance = null;
     const stepAngle = (Math.PI * 2) / 6.5; 
     const radius = 430;
     const stepHeight = 210;
-    
-    // TIGHT GAP: Raised by 90px so cards sit right below 'WORKS' heading!
     const topOffset = -20; 
 
     function updateHelix(progress) {
@@ -373,7 +371,64 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 8. 3D MAGNETIC BUTTON TILT
+// 8. SKILLS SECTION: COSMIC WAVE BLUR-IN (DIAGONAL ZERO-G CASCADE)
+// ==========================================================================
+(function initSkillsWaveReveal() {
+  function setupSkills() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+
+    const categories = document.querySelectorAll('.skill-category');
+    const section = document.getElementById('skills');
+    if (!section || categories.length === 0) return;
+
+    categories.forEach((cat, catIdx) => {
+      const cards = cat.querySelectorAll('.skill-card');
+      const totalInCat = cards.length;
+
+      cards.forEach((card, i) => {
+        // DIAGONAL WAVE MATH:
+        // Right-most cards start from DEEPER bottom (y: 85px), left-most from (y: 40px)
+        const waveProgress = i / Math.max(1, totalInCat - 1); // 0 (left) to 1 (right)
+        const yStart = 40 + waveProgress * 48; // Up to 88px deep for right side!
+
+        gsap.fromTo(card, 
+          {
+            opacity: 0,
+            filter: "blur(16px)",
+            y: yStart,
+            scale: 0.92
+          },
+          {
+            scrollTrigger: {
+              trigger: cat,
+              start: "top 82%",
+              once: true
+            },
+            opacity: 1,
+            filter: "blur(0px)",
+            y: 0,
+            scale: 1,
+            duration: 0.95,
+            delay: (totalInCat - 1 - i) * 0.07 + catIdx * 0.12, // Right cards emerge first, cascaded!
+            ease: "power3.out",
+            onComplete: () => {
+              gsap.set(card, { clearProps: "filter" });
+            }
+          }
+        );
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupSkills);
+  } else {
+    setupSkills();
+  }
+})();
+
+// ==========================================================================
+// 9. 3D MAGNETIC BUTTON TILT
 // ==========================================================================
 (function initTilt() {
   const btns = document.querySelectorAll('.btn-connect, .btn-hero-primary, .btn-hero-secondary');
