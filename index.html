@@ -1,188 +1,189 @@
-<!-- SKILLS SECTION -->
-    <section id="skills" class="skills-section">
-      <div class="skills-container">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Shivam Mishra — Web Developer &amp; Creative Technologist</title>
+  <meta name="description" content="Websites, SaaS products and AI-powered apps, designed with care and engineered for speed.">
 
-        <!-- Section Tag -->
+  <!-- Clean Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- GSAP Core & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Lenis 60FPS Smooth Scroll Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.18/lenis.min.js"></script>
+
+  <!-- Modern ES Module Import Map for Three.js 0.169.0 -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- Master Stylesheet -->
+  <link rel="stylesheet" href="style.css?v=65">
+</head>
+<body>
+
+  <!-- Fullscreen WebGL2 Cosmic Canvas -->
+  <canvas id="universe-canvas"></canvas>
+
+  <!-- True Visuvate Floating Frosted Nav Dock -->
+  <header class="site-header" id="site-header">
+    <nav class="nav-container" id="nav-container">
+
+      <!-- Left Brand Wordmark -->
+      <a href="#hero" class="nav-brand" aria-label="Lumifex Home">
+        <span class="brand-dot"></span>
+        <span class="brand-name">Lumifex</span>
+      </a>
+
+      <!-- Center Navigation Links -->
+      <div class="nav-links" id="nav-links">
+        <a href="#about" class="nav-item" data-nav="about">about</a>
+        <a href="#works" class="nav-item" data-nav="works">works</a>
+        <a href="#skills" class="nav-item" data-nav="skills">skills</a>
+        <a href="#contact" class="nav-item" data-nav="contact">contact</a>
+        <span class="nav-active-line" id="nav-active-line" aria-hidden="true"></span>
+      </div>
+
+      <!-- Right Action CTA Button -->
+      <a href="https://wa.me/919899452192?text=Hi%20Shivam,%20let's%20build%20something%20extraordinary." class="btn-connect" target="_blank" rel="noopener noreferrer">
+        <span>Let's Connect</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 11L11 1H3M11 1V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+    </nav>
+  </header>
+
+  <!-- Main Experience -->
+  <main>
+
+    <!-- HERO SECTION -->
+    <section id="hero" class="hero-section">
+      <div class="hero-content">
+
+        <h1 class="hero-title" data-reveal="words">
+          <span class="title-line">A web developer</span>
+          <span class="title-line highlight-text">who loves to build.</span>
+        </h1>
+
+        <p class="hero-subtitle" data-reveal="words">
+          Websites, SaaS products and AI-powered apps, designed with care and engineered for speed.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#works" class="btn-hero-primary">
+            <span>Explore Projects</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="20"></line><polyline points="19 13 12 20 5 13"></polyline></svg>
+          </a>
+          <a href="#contact" class="btn-hero-secondary">
+            <span>Get in Touch</span>
+          </a>
+        </div>
+
+      </div>
+
+      <div class="hero-scroll">
+        <div class="scroll-track">
+          <div class="scroll-pill"></div>
+        </div>
+        <span>scroll</span>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="about-section">
+      <div class="about-container">
+
         <div class="section-tag-wrap">
           <span class="tag-pulse-dot" aria-hidden="true"></span>
-          <span class="section-tag">SKILLS &amp; TECHNOLOGIES</span>
+          <span class="section-tag">ABOUT THE DEVELOPER</span>
         </div>
 
-        <!-- Headline -->
-        <div class="skills-header">
-          <h2 class="skills-headline">
-            The modern stack I use to <span class="highlight-text">engineer fast, interactive experiences.</span>
-          </h2>
-          <p class="skills-subline">
-            From 60 FPS WebGL 3D environments and interactive web applications to Unity game logic and backend systems.
-          </p>
-        </div>
+        <div class="about-grid">
 
-        <!-- 4 Categorized Skill Groups -->
-        <div class="skills-groups">
+          <div class="about-left">
+            <h2 class="about-headline" data-reveal="words">
+              I design and build the <span class="highlight-text">websites, apps and tools</span> that businesses grow on.
+            </h2>
 
-          <!-- Category 1: Frontend & 3D Motion -->
-          <div class="skill-category">
-            <h3 class="category-title">3D, Motion &amp; Frontend</h3>
-            <div class="skills-grid">
-              
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">Three.js &amp; WebGL</span>
-                  <span class="skill-level">3D Canvas &amp; Shaders</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">JavaScript (ES6+)</span>
-                  <span class="skill-level">Async &amp; Architecture</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">GSAP &amp; ScrollTrigger</span>
-                  <span class="skill-level">60 FPS Fluid Physics</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">React &amp; Next.js</span>
-                  <span class="skill-level">Component Architecture</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">HTML5 &amp; Modern CSS</span>
-                  <span class="skill-level">Semantic &amp; Glassmorphic</span>
-                </div>
-              </div>
-
+            <div class="about-exp-pill">
+              <span class="exp-dot" aria-hidden="true"></span>
+              <span class="exp-badge">Available for new projects</span>
             </div>
           </div>
 
-          <!-- Category 2: Game Dev & Creative Tech -->
-          <div class="skill-category">
-            <h3 class="category-title">Game Dev &amp; Creative Tech</h3>
-            <div class="skills-grid">
+          <div class="about-right">
+            <p class="about-p" data-reveal="words">
+              I'm Shivam Mishra, a web developer working with businesses of every size: company websites, e-commerce stores, SaaS products, internal tools and AI-powered apps.
+            </p>
+            <p class="about-p" data-reveal="words">
+              I care about the details clients feel but rarely see: clean architecture, fast load times, smooth motion and interfaces that make the next step obvious. Whatever the idea, I take it from first sketch to a live, production-ready product.
+            </p>
 
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">Unity Engine</span>
-                  <span class="skill-level">2D &amp; 3D Game Dev</span>
+            <div class="about-cards-grid" id="about-cards-grid">
+
+              <div class="about-card" data-card="1">
+                <div class="about-card-inner">
+                  <div class="card-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                  </div>
+                  <h3 class="card-title">Speed &amp; 60 FPS</h3>
+                  <p class="card-desc">Lean, optimized code and silky, GPU-accelerated motion that stays smooth on modern devices.</p>
                 </div>
               </div>
 
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">C# Programming</span>
-                  <span class="skill-level">Gameplay &amp; Systems Logic</span>
+              <div class="about-card" data-card="2">
+                <div class="about-card-inner">
+                  <div class="card-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path>
+                      <path d="M13 13l6 6"></path>
+                    </svg>
+                  </div>
+                  <h3 class="card-title">Conversion-minded UX</h3>
+                  <p class="card-desc">Layouts built around your visitors' next step, so it is clear what to do and easy to do it.</p>
                 </div>
               </div>
 
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">GLSL Shaders</span>
-                  <span class="skill-level">Vertex &amp; Fragment Math</span>
+              <div class="about-card" data-card="3">
+                <div class="about-card-inner">
+                  <div class="card-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                      <circle cx="12" cy="5" r="2"></circle>
+                      <path d="M12 7v4"></path>
+                      <line x1="8" y1="16" x2="8" y2="16"></line>
+                      <line x1="16" y1="16" x2="16" y2="16"></line>
+                    </svg>
+                  </div>
+                  <h3 class="card-title">AI &amp; automation</h3>
+                  <p class="card-desc">Chat assistants, lead capture and smart workflows that take care of the routine work.</p>
                 </div>
               </div>
 
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">Lenis Smooth Motion</span>
-                  <span class="skill-level">Momentum Scroll Physics</span>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- Category 3: Backend & Logic -->
-          <div class="skill-category">
-            <h3 class="category-title">Backend &amp; Logic</h3>
-            <div class="skills-grid">
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">Python</span>
-                  <span class="skill-level">Scripts, Automation &amp; AI</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">Node.js</span>
-                  <span class="skill-level">Server Runtimes &amp; APIs</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">Cloudflare Workers</span>
-                  <span class="skill-level">Edge Serverless Routing</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">RESTful APIs</span>
-                  <span class="skill-level">Endpoints &amp; Webhooks</span>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- Category 4: Workflow & Engineering -->
-          <div class="skill-category">
-            <h3 class="category-title">Workflow &amp; Performance</h3>
-            <div class="skills-grid">
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">Git &amp; GitHub</span>
-                  <span class="skill-level">Version Control &amp; Branches</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">60 FPS GPU Tuning</span>
-                  <span class="skill-level">Hardware Acceleration</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">Responsive Design</span>
-                  <span class="skill-level">Mobile &amp; Desktop Adaptive</span>
-                </div>
-              </div>
-
-              <div class="skill-card">
-                <span class="skill-dot"></span>
-                <div class="skill-info">
-                  <span class="skill-name">Vercel &amp; Cloud</span>
-                  <span class="skill-level">Production Deployments</span>
+              <div class="about-card" data-card="4">
+                <div class="about-card-inner">
+                  <div class="card-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                      <polyline points="2 17 12 22 22 17"></polyline>
+                      <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                  </div>
+                  <h3 class="card-title">Sites, stores &amp; apps</h3>
+                  <p class="card-desc">Company sites, online stores, SaaS products and custom tools, built end to end.</p>
                 </div>
               </div>
 
@@ -193,3 +194,102 @@
 
       </div>
     </section>
+
+    <!-- WORKS SECTION (VISUVATE 3D HELIX STAIRCASE) -->
+    <section id="works" class="visuvate-works-section">
+
+      <div class="works-tag-wrap">
+        <span class="tag-pulse-dot" aria-hidden="true"></span>
+        <span class="section-tag">WORKS</span>
+      </div>
+
+      <div class="visuvate-stage-pin" id="visuvate-stage-pin">
+        <div class="visuvate-stage" id="visuvate-stage">
+          <div class="visuvate-helix" id="visuvate-helix">
+
+            <!-- 01: FileNestKit (SaaS Live Tool) -->
+            <article class="helix-card" data-helix-idx="0">
+              <a href="https://filenestkit.com/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="FileNestKit — Live SaaS Utility">
+                <div class="helix-card-glass">
+                  <div class="helix-media">
+                    <img src="filenest.jpg" alt="FileNestKit Live SaaS" loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
+
+            <!-- 02: Cinder & Cedar Coffee Roasters -->
+            <article class="helix-card" data-helix-idx="1">
+              <a href="https://cinder-cedar-coffee-roasters.vercel.app/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="Cinder & Cedar Coffee Roasters">
+                <div class="helix-card-glass">
+                  <div class="helix-media">
+                    <img src="coffee.jpg" alt="Cinder & Cedar Coffee Roasters" loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
+
+            <!-- 03: Sunstone Valley Comfort Co. -->
+            <article class="helix-card" data-helix-idx="2">
+              <a href="https://sunstone-valley-hva.sm5233476.workers.dev/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="Sunstone Valley Comfort Co.">
+                <div class="helix-card-glass">
+                  <div class="helix-media">
+                    <img src="sunstone.jpg" alt="Sunstone Valley Comfort Co." loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
+
+            <!-- 04: Lumina Dental Studio -->
+            <article class="helix-card" data-helix-idx="3">
+              <a href="https://lumina-dental-studio-iota.vercel.app/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="Lumina Dental Studio">
+                <div class="helix-card-glass">
+                  <div class="helix-media">
+                    <img src="dental.jpg" alt="Lumina Dental Studio" loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
+
+            <!-- 05: Ironcrest Roofing & Restoration -->
+            <article class="helix-card" data-helix-idx="4">
+              <a href="https://roofing-portfolio-two.vercel.app/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="Ironcrest Roofing & Restoration">
+                <div class="helix-card-glass">
+                  <div class="helix-media">
+                    <img src="roofing.jpg" alt="Ironcrest Roofing & Restoration" loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
+
+            <!-- 06: Basil & Fire Neapolitan Pizzeria -->
+            <article class="helix-card" data-helix-idx="5">
+              <a href="https://basil-fire-ordering.vercel.app/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="Basil & Fire Neapolitan Pizzeria">
+                <div class="helix-card-glass">
+                  <div class="helix-media">
+                    <img src="pizzeria.jpg" alt="Basil & Fire Neapolitan Pizzeria" loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
+
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- (Skills & Contact Section slot) -->
+    <div style="height: 40vh;"></div>
+
+  </main>
+
+  <script type="module" src="main.js?v=65"></script>
+</body>
+</html>
