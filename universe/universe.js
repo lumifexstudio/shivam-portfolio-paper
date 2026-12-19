@@ -1,6 +1,7 @@
 /* ==========================================================================
-   LUMIFEX — PURE 60-120 FPS DIRECT WEBGL ENGINE (VISUVATE CALIBRE)
-   Pure Forward IMAX Flight, Zero Bloom Lag, Diamond Core Stars
+   LUMIFEX — MASTER ASTRONOMICAL UNIVERSE (SPHERICAL CELESTIAL DOME EDITION)
+   Developer: Shivam Mishra
+   3D Spherical Orbit Parallax, NASA-Calibre Star Hierarchy, 60-120 FPS
    ========================================================================== */
 
 import * as THREE from 'three';
@@ -15,19 +16,17 @@ import {
 } from './shaders.js';
 
 export const UNIVERSE_SETTINGS = {
-  // Rich Diamond Starfield
-  starBrightness: 1.85,
-  nearStarsCount: 450,
-  midStarsCount: 3500,
-  farStarsCount: 9000,
+  // Rich Realistic Star Balance
+  farStarsCount: 8200,   // Microscopic distant celestial dust
+  midStarsCount: 2600,   // Mid-range twinkling jewel stars
+  nearStarsCount: 300,   // Rare foreground beacon stars with spikes
 
-  // Dispersed Galaxies
-  galaxyBrightness: 1.35,
+  starBrightness: 1.4,
+  galaxyBrightness: 1.25,
   galaxySpeed: 0.27,
 
-  // Soft Clusters & Nebulae
-  clusterBrightness: 1.05,
-  nebulaIntensity: 0.32,
+  clusterBrightness: 0.95,
+  nebulaIntensity: 0.35,
 
   // Colors
   colorTeal: '#2EE6D6',
@@ -36,7 +35,6 @@ export const UNIVERSE_SETTINGS = {
   colorGold: '#FFB44A',
   
   warpStrength: 0.7,
-  mouseParallax: 7.5,
   cameraDamping: 2.8
 };
 
@@ -90,6 +88,7 @@ export class Universe {
     this.scrollVelocity = 0;
     this.dampedVelocity = 0;
 
+    // Smooth Spherical Parallax coordinates
     this.mouseX = 0;
     this.mouseY = 0;
     this.targetMouseX = 0;
@@ -106,7 +105,7 @@ export class Universe {
     this.camera.position.set(0, 0, 850);
     this.camera.lookAt(0, 0, 0);
 
-    // Direct WebGL Renderer (No Tone Mapping to prevent dark crushing!)
+    // Deep Cosmic Navy-Indigo Clear Color (Not Dead Black!)
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: false,
@@ -116,8 +115,8 @@ export class Universe {
       stencil: false
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.NoToneMapping; // Zero black crushing!
-    this.renderer.setClearColor(0x02030a, 1.0);
+    this.renderer.toneMapping = THREE.NoToneMapping;
+    this.renderer.setClearColor(0x02040e, 1.0); // Rich Cosmic Navy
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
 
@@ -148,9 +147,9 @@ export class Universe {
 
     const grad = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
     grad.addColorStop(0.0, 'rgba(255, 255, 255, 1)');
-    grad.addColorStop(0.2, 'rgba(240, 248, 255, 0.95)');
-    grad.addColorStop(0.45, 'rgba(186, 230, 253, 0.7)');
-    grad.addColorStop(0.75, 'rgba(56, 189, 248, 0.25)');
+    grad.addColorStop(0.18, 'rgba(240, 248, 255, 0.95)');
+    grad.addColorStop(0.42, 'rgba(186, 230, 253, 0.65)');
+    grad.addColorStop(0.75, 'rgba(56, 189, 248, 0.2)');
     grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -160,11 +159,41 @@ export class Universe {
     return tex;
   }
 
+  // =========================================================================
+  // REALISTIC NASA STAR HIERARCHY (MICRO-DUST + JEWELS + BEACONS)
+  // =========================================================================
   buildRoundStars() {
     const layers = [
-      { count: UNIVERSE_SETTINGS.farStarsCount, sizeMin: 1.8, sizeMax: 2.8, isNear: 0.0, radiusMin: 1800, radiusMax: 3600 },
-      { count: UNIVERSE_SETTINGS.midStarsCount, sizeMin: 2.8, sizeMax: 4.8, isNear: 0.0, radiusMin: 1000, radiusMax: 2600 },
-      { count: UNIVERSE_SETTINGS.nearStarsCount, sizeMin: 6.0, sizeMax: 10.0, isNear: 1.0, radiusMin: 550, radiusMax: 1800 }
+      // Layer 1: Vast Distant Micro-Dust (8200 Stars — Tiny, Soft, Deep Space Fog)
+      { 
+        count: UNIVERSE_SETTINGS.farStarsCount, 
+        sizeMin: 1.0, 
+        sizeMax: 1.9, 
+        isNear: 0.0, 
+        radiusMin: 1900, 
+        radiusMax: 3800,
+        brightnessMult: 1.0 
+      },
+      // Layer 2: Mid Cosmic Twinkles (2600 Stars — Rich Colorful Jewels)
+      { 
+        count: UNIVERSE_SETTINGS.midStarsCount, 
+        sizeMin: 2.2, 
+        sizeMax: 3.8, 
+        isNear: 0.0, 
+        radiusMin: 1100, 
+        radiusMax: 2700,
+        brightnessMult: 1.35 
+      },
+      // Layer 3: Rare Foreground Diamond Beacons (300 Stars — Bright with Lens Spikes)
+      { 
+        count: UNIVERSE_SETTINGS.nearStarsCount, 
+        sizeMin: 5.5, 
+        sizeMax: 8.5, 
+        isNear: 1.0, 
+        radiusMin: 650, 
+        radiusMax: 1750,
+        brightnessMult: 1.7 
+      }
     ];
 
     layers.forEach(cfg => {
@@ -191,16 +220,16 @@ export class Universe {
 
         sizes[i] = cfg.sizeMin + Math.random() * (cfg.sizeMax - cfg.sizeMin);
 
-        const temp = 3500 + Math.random() * 8500;
+        // Kelvin Spectrum: Warm Gold (3500K) to Ice Cyan (11000K)
+        const temp = 3800 + Math.random() * 7500;
         const c = kelvinToRGB(temp);
 
-        const hdrBoost = cfg.isNear > 0.5 ? 1.8 : 1.25;
-        colors[i3] = c.r * hdrBoost * UNIVERSE_SETTINGS.starBrightness;
-        colors[i3 + 1] = c.g * hdrBoost * UNIVERSE_SETTINGS.starBrightness;
-        colors[i3 + 2] = c.b * hdrBoost * UNIVERSE_SETTINGS.starBrightness;
+        colors[i3] = c.r * cfg.brightnessMult * UNIVERSE_SETTINGS.starBrightness;
+        colors[i3 + 1] = c.g * cfg.brightnessMult * UNIVERSE_SETTINGS.starBrightness;
+        colors[i3 + 2] = c.b * cfg.brightnessMult * UNIVERSE_SETTINGS.starBrightness;
 
         twinkles[i2] = Math.random() * Math.PI * 2;
-        twinkles[i2 + 1] = 0.5 + Math.random() * 2.0;
+        twinkles[i2 + 1] = 0.6 + Math.random() * 2.2;
         isNear[i] = cfg.isNear;
       }
 
@@ -359,7 +388,7 @@ export class Universe {
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 
       const mat = new THREE.PointsMaterial({
-        size: 3.8,
+        size: 3.6,
         vertexColors: true,
         blending: THREE.AdditiveBlending,
         transparent: true,
@@ -511,10 +540,10 @@ export class Universe {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 
     const mat = new THREE.PointsMaterial({
-      size: 2.2,
+      size: 2.0,
       color: 0x93c5fd,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.28,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       map: this.starTexture
@@ -626,6 +655,9 @@ export class Universe {
     this.renderer.setSize(w, h);
   }
 
+  // =========================================================================
+  // ANIMATE: 3D SPHERICAL DOME ORBIT PARALLAX
+  // =========================================================================
   animate() {
     if (this.isPaused) {
       requestAnimationFrame(() => this.animate());
@@ -637,23 +669,41 @@ export class Universe {
     const dt = this.clock.getDelta();
     const elapsedTime = this.clock.getElapsedTime();
 
+    // 1. Flight Progress
     const damp = 1.0 - Math.exp(-dt * UNIVERSE_SETTINGS.cameraDamping);
     this.scrollProgress += (this.targetScrollProgress - this.scrollProgress) * damp;
     this.dampedVelocity += (this.scrollVelocity - this.dampedVelocity) * damp;
 
+    // 2. Smooth Celestial Dome Orbiting (Camera translates along a curved spherical shell)
+    this.mouseX += (this.targetMouseX - this.mouseX) * 0.045;
+    this.mouseY += (this.targetMouseY - this.mouseY) * 0.045;
+
     if (this.cameraPath) {
       const p = this.cameraPath.getPointAt(this.scrollProgress);
-      this.camera.position.set(p.x, p.y, p.z);
-      this.camera.lookAt(p.x * 0.2, p.y * 0.2, p.z - 700);
+
+      // SPHERICAL DOME PARALLAX MATH:
+      // Camera arcs along a 3D dome shell, creating authentic curved celestial depth!
+      const domeRadiusX = 90.0;
+      const domeRadiusY = 60.0;
+      
+      const camX = p.x + this.mouseX * domeRadiusX;
+      const camY = p.y - this.mouseY * domeRadiusY;
+      // Curving slightly back as you move to edges (spherical dome geometry)
+      const camZ = p.z + (Math.cos(this.mouseX * 0.7) - 1.0) * 30.0;
+
+      this.camera.position.set(camX, camY, camZ);
+
+      // Look Target deep in front
+      const lookX = p.x * 0.25 + this.mouseX * 25.0;
+      const lookY = p.y * 0.25 - this.mouseY * 20.0;
+      const lookZ = p.z - 750.0;
+      this.camera.lookAt(lookX, lookY, lookZ);
+
+      // Subtle Spaceship Cockpit Banking Roll (2.2 degrees)
+      this.camera.rotation.z = -this.mouseX * THREE.MathUtils.degToRad(2.2);
     }
 
-    this.mouseX += (this.targetMouseX - this.mouseX) * 0.04;
-    this.mouseY += (this.targetMouseY - this.mouseY) * 0.04;
-
-    const maxRot = THREE.MathUtils.degToRad(UNIVERSE_SETTINGS.mouseParallax);
-    this.camera.rotation.y = -this.mouseX * maxRot;
-    this.camera.rotation.x = -this.mouseY * (maxRot * 0.7);
-
+    // 3. Shaders Update
     this.starLayers.forEach(layer => {
       layer.material.uniforms.uTime.value = elapsedTime;
       layer.material.uniforms.uVelocity.value = this.dampedVelocity * UNIVERSE_SETTINGS.warpStrength;
@@ -691,7 +741,7 @@ export class Universe {
 
     this.updateMeteors();
 
-    // Render directly at 60-120 FPS
+    // 60-120 FPS Direct WebGL Render
     this.renderer.render(this.scene, this.camera);
   }
 }
