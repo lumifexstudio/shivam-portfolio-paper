@@ -16,18 +16,18 @@ import {
 
 export const UNIVERSE_SETTINGS = {
   // Rich Diamond Starfield
-  starBrightness: 1.55,
-  nearStarsCount: 400,
-  midStarsCount: 3200,
-  farStarsCount: 8500,
+  starBrightness: 1.85,
+  nearStarsCount: 450,
+  midStarsCount: 3500,
+  farStarsCount: 9000,
 
   // Dispersed Galaxies
-  galaxyBrightness: 1.25,
+  galaxyBrightness: 1.35,
   galaxySpeed: 0.27,
 
   // Soft Clusters & Nebulae
-  clusterBrightness: 0.95,
-  nebulaIntensity: 0.3,
+  clusterBrightness: 1.05,
+  nebulaIntensity: 0.32,
 
   // Colors
   colorTeal: '#2EE6D6',
@@ -37,8 +37,7 @@ export const UNIVERSE_SETTINGS = {
   
   warpStrength: 0.7,
   mouseParallax: 7.5,
-  cameraDamping: 2.8,
-  exposure: 1.1
+  cameraDamping: 2.8
 };
 
 function kelvinToRGB(kelvin) {
@@ -107,7 +106,7 @@ export class Universe {
     this.camera.position.set(0, 0, 850);
     this.camera.lookAt(0, 0, 0);
 
-    // Direct Pure Hardware Renderer (Zero Post-Processing Stutter)
+    // Direct WebGL Renderer (No Tone Mapping to prevent dark crushing!)
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: false,
@@ -117,15 +116,13 @@ export class Universe {
       stencil: false
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = UNIVERSE_SETTINGS.exposure;
+    this.renderer.toneMapping = THREE.NoToneMapping; // Zero black crushing!
     this.renderer.setClearColor(0x02030a, 1.0);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
 
     this.starTexture = this.createRoundStarSprite();
 
-    // Construct All Celestial Layers
     this.buildRoundStars();
     this.buildScatteredGalaxies();
     this.buildPlummerClusters();
@@ -151,9 +148,9 @@ export class Universe {
 
     const grad = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
     grad.addColorStop(0.0, 'rgba(255, 255, 255, 1)');
-    grad.addColorStop(0.18, 'rgba(240, 248, 255, 0.95)');
-    grad.addColorStop(0.42, 'rgba(186, 230, 253, 0.65)');
-    grad.addColorStop(0.72, 'rgba(56, 189, 248, 0.2)');
+    grad.addColorStop(0.2, 'rgba(240, 248, 255, 0.95)');
+    grad.addColorStop(0.45, 'rgba(186, 230, 253, 0.7)');
+    grad.addColorStop(0.75, 'rgba(56, 189, 248, 0.25)');
     grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -165,9 +162,9 @@ export class Universe {
 
   buildRoundStars() {
     const layers = [
-      { count: UNIVERSE_SETTINGS.farStarsCount, sizeMin: 1.2, sizeMax: 2.2, isNear: 0.0, radiusMin: 1900, radiusMax: 3600 },
-      { count: UNIVERSE_SETTINGS.midStarsCount, sizeMin: 2.0, sizeMax: 3.5, isNear: 0.0, radiusMin: 1100, radiusMax: 2700 },
-      { count: UNIVERSE_SETTINGS.nearStarsCount, sizeMin: 5.0, sizeMax: 8.5, isNear: 1.0, radiusMin: 600, radiusMax: 1800 }
+      { count: UNIVERSE_SETTINGS.farStarsCount, sizeMin: 1.8, sizeMax: 2.8, isNear: 0.0, radiusMin: 1800, radiusMax: 3600 },
+      { count: UNIVERSE_SETTINGS.midStarsCount, sizeMin: 2.8, sizeMax: 4.8, isNear: 0.0, radiusMin: 1000, radiusMax: 2600 },
+      { count: UNIVERSE_SETTINGS.nearStarsCount, sizeMin: 6.0, sizeMax: 10.0, isNear: 1.0, radiusMin: 550, radiusMax: 1800 }
     ];
 
     layers.forEach(cfg => {
@@ -197,7 +194,7 @@ export class Universe {
         const temp = 3500 + Math.random() * 8500;
         const c = kelvinToRGB(temp);
 
-        const hdrBoost = cfg.isNear > 0.5 ? 1.6 : 1.1;
+        const hdrBoost = cfg.isNear > 0.5 ? 1.8 : 1.25;
         colors[i3] = c.r * hdrBoost * UNIVERSE_SETTINGS.starBrightness;
         colors[i3 + 1] = c.g * hdrBoost * UNIVERSE_SETTINGS.starBrightness;
         colors[i3 + 2] = c.b * hdrBoost * UNIVERSE_SETTINGS.starBrightness;
@@ -362,7 +359,7 @@ export class Universe {
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 
       const mat = new THREE.PointsMaterial({
-        size: 3.4,
+        size: 3.8,
         vertexColors: true,
         blending: THREE.AdditiveBlending,
         transparent: true,
@@ -514,10 +511,10 @@ export class Universe {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 
     const mat = new THREE.PointsMaterial({
-      size: 2.0,
+      size: 2.2,
       color: 0x93c5fd,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.35,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       map: this.starTexture
@@ -694,7 +691,7 @@ export class Universe {
 
     this.updateMeteors();
 
-    // Direct WebGL render — Maximum 60-120 FPS throughput
+    // Render directly at 60-120 FPS
     this.renderer.render(this.scene, this.camera);
   }
 }
