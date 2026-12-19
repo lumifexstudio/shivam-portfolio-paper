@@ -1,10 +1,10 @@
 /* ==========================================================================
    LUMIFEX — UNIVERSE SHADERS (PRECISION-LOCKED HIGHP EDITION)
    Developer: Shivam Mishra
-   Zero Precision Mismatch, Instant WebGL Compile, Diamond Core Stars
+   Zero Precision Mismatch, Soft Core Falloff, Deep Atmospheric Nebula
    ========================================================================== */
 
-// 1. STAR SHADER (ANTI-CRASH HIGHP PRECISION)
+// 1. STAR SHADER (BALANCED SOFT CORE & REALISTIC TWINKLE)
 export const StarShader = {
   vertexShader: /* glsl */ `
     precision highp float;
@@ -26,16 +26,17 @@ export const StarShader = {
       vColor = aColor;
       vIsNear = aIsNear;
 
-      float tw = 0.8 + 0.2 * sin(uTime * aTwinkle.y + aTwinkle.x);
+      // Realistic Astronomical Scintillation
+      float tw = 0.75 + 0.25 * sin(uTime * aTwinkle.y + aTwinkle.x);
       vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
       float dist = length(mvPosition.xyz);
 
-      // Ensures stars never get too small or disappear
-      float calculatedSize = aSize * uPixelRatio * (850.0 / max(dist, 1.0)) * tw;
-      float pSize = max(3.0 * uPixelRatio, calculatedSize);
-      pSize *= (1.0 + min(abs(uVelocity) * 0.025, 0.8));
+      // Micro-balanced sizes that won't overwhelm text
+      float calculatedSize = aSize * uPixelRatio * (750.0 / max(dist, 1.0)) * tw;
+      float pSize = max(1.8 * uPixelRatio, calculatedSize);
+      pSize *= (1.0 + min(abs(uVelocity) * 0.025, 0.75));
       
-      gl_PointSize = clamp(pSize, 2.5 * uPixelRatio, 64.0);
+      gl_PointSize = clamp(pSize, 1.8 * uPixelRatio, 52.0);
       vPointSize = gl_PointSize;
       gl_Position = projectionMatrix * mvPosition;
     }
@@ -53,19 +54,19 @@ export const StarShader = {
       float r = length(uv - vec2(0.5));
       if (r > 0.5) discard;
 
-      // Brilliant Diamond Core Glow
-      float core = exp(-r * r * 18.0);
-      float halo = max(0.0, 1.0 - r * 2.0);
-      float alpha = clamp(core * 1.3 + halo * 0.45, 0.0, 1.0);
+      // Soft Natural Gaussian Core (Never harsh or noisy)
+      float core = exp(-r * r * 28.0);
+      float halo = exp(-r * 5.0) * 0.35;
+      float alpha = clamp(core + halo, 0.0, 1.0);
 
-      vec3 col = vColor * 1.35;
+      vec3 col = vColor;
 
-      // Cross diffraction spikes on bright foreground stars
-      if (vIsNear > 0.5 && vPointSize > (5.0 * uPixelRatio)) {
+      // Subtle 4-point cross diffraction on near beacon stars
+      if (vIsNear > 0.5 && vPointSize > (4.5 * uPixelRatio)) {
         vec2 coord = uv - vec2(0.5);
-        float spikeX = max(0.0, 1.0 - abs(coord.y) * 22.0) * max(0.0, 1.0 - abs(coord.x) * 2.2);
-        float spikeY = max(0.0, 1.0 - abs(coord.x) * 22.0) * max(0.0, 1.0 - abs(coord.y) * 2.2);
-        col += vColor * ((spikeX + spikeY) * 1.6);
+        float spikeX = max(0.0, 1.0 - abs(coord.y) * 20.0) * max(0.0, 1.0 - abs(coord.x) * 2.2);
+        float spikeY = max(0.0, 1.0 - abs(coord.x) * 20.0) * max(0.0, 1.0 - abs(coord.y) * 2.2);
+        col += vColor * ((spikeX + spikeY) * 1.4);
       }
 
       gl_FragColor = vec4(col * alpha, alpha);
@@ -279,7 +280,7 @@ export const CometShader = {
   `
 };
 
-// 6. AMBIENT NEBULA SHADER
+// 6. AMBIENT NEBULA SHADER (DEEP COSMIC MIDNIGHT & INDIGO GAS)
 export const NebulaShader = {
   vertexShader: /* glsl */ `
     precision highp float;
@@ -314,13 +315,17 @@ export const NebulaShader = {
     void main() {
       vec2 p = (vUv - 0.5) * 2.0;
       float d = length(p);
-      float clouds = noise(p * 1.5 + vec2(uTime * 0.015)) * 0.6 + noise(p * 3.0 - vec2(uTime * 0.01)) * 0.4;
-      clouds *= smoothstep(1.3, 0.3, d);
+      
+      // Multi-layer organic cosmic gas mist
+      float clouds = noise(p * 1.2 + vec2(uTime * 0.012)) * 0.65 + noise(p * 2.8 - vec2(uTime * 0.01)) * 0.35;
+      clouds *= smoothstep(1.4, 0.25, d);
 
-      vec3 col = mix(uColorBlue, uColorTeal, smoothstep(0.2, 0.6, clouds));
-      col = mix(col, uColorMagenta, smoothstep(0.6, 0.9, clouds));
+      // Deep Space Color Harmonics: Midnight Blue -> Cosmic Teal -> Dust Magenta
+      vec3 col = mix(uColorBlue, uColorTeal, smoothstep(0.2, 0.65, clouds));
+      col = mix(col, uColorMagenta, smoothstep(0.65, 0.95, clouds));
 
-      gl_FragColor = vec4(col * clouds * uIntensity, clouds * 0.45);
+      // Atmospheric soft blending
+      gl_FragColor = vec4(col * clouds * uIntensity, clouds * 0.55);
     }
   `
 };
