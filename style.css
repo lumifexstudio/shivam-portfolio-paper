@@ -765,3 +765,146 @@ main {
   .exp-dot { animation: none; }
   .scroll-pill { animation: none; }
 }
+/* ==========================================================================
+   SKILLS SECTION — VISUVATE OBSIDIAN GLASS GRID
+   ========================================================================== */
+
+.skills-section {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  padding: 10rem 3.5rem 8rem 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  z-index: 10;
+}
+
+.skills-container {
+  max-width: 1360px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.skills-header {
+  max-width: 820px;
+  margin-bottom: 4.5rem;
+}
+
+.skills-headline {
+  font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: var(--text-heading);
+  margin-bottom: 1.2rem;
+}
+
+.skills-subline {
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: var(--text-body);
+  font-weight: 500;
+}
+
+.skills-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+}
+
+.skill-category {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.category-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.category-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.1rem;
+}
+
+/* Individual Obsidian Glass Skill Badge */
+.skill-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  border-radius: 16px;
+  background: rgba(11, 12, 17, 0.72) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.16), 0 12px 28px -8px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  cursor: default;
+  will-change: transform, opacity, filter;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.3s ease, 
+              box-shadow 0.3s ease,
+              background 0.3s ease;
+}
+
+.skill-card:hover {
+  transform: translateY(-4px);
+  background: rgba(16, 18, 26, 0.88) !important;
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.3), 
+              0 20px 40px -10px rgba(0, 0, 0, 0.85),
+              0 0 20px rgba(56, 189, 248, 0.2);
+}
+
+.skill-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 10px var(--accent-cyan);
+  flex-shrink: 0;
+}
+
+.skill-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.skill-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.skill-level {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 768px) {
+  .skills-section { padding: 6rem 1.2rem; }
+  .skills-grid { grid-template-columns: 1fr; }
+}
