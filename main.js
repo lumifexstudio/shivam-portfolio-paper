@@ -1,7 +1,7 @@
 /* ==========================================================================
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Developer: Shivam Mishra
-   Lenis Physics + Non-Stop Continuous Flight + Pocket Galaxy Warp
+   Ultra-Responsive Nav ScrollSpy + Pocket Galaxy + Continuous Flight
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -43,11 +43,9 @@ window.CONTACT = {
     }
   }
 
-  // Native Listeners: Guaranteed to run on every single scroll tick!
   window.addEventListener('scroll', updateFlight, { passive: true });
   window.addEventListener('resize', updateFlight, { passive: true });
 
-  // Lenis Smooth Scroll Engine (Momentum curve with zero loop clash)
   if (typeof Lenis !== 'undefined') {
     const lenis = new Lenis({
       duration: 1.15,
@@ -76,55 +74,102 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 3. VISUVATE DOCK MORPHING & ACTIVE NAV TRACKING
+// 3. ULTRA-RESPONSIVE NAV SCROLLSPY (ABOUT ➔ WORKS ➔ SKILLS ➔ CONTACT)
 // ==========================================================================
 (function initSmartNav() {
   function setupNav() {
     const header = document.getElementById('site-header');
     const navLinks = document.getElementById('nav-links');
     const activeLine = document.getElementById('nav-active-line');
-    if (!header || typeof ScrollTrigger === 'undefined') return;
+    if (!header || !navLinks) return;
 
-    ScrollTrigger.create({
-      trigger: "#hero",
-      start: "center top",
-      onEnter: () => header.classList.add('is-scrolled'),
-      onLeaveBack: () => header.classList.remove('is-scrolled')
-    });
+    const navItems = navLinks.querySelectorAll('.nav-item');
+    const sections = ['about', 'works', 'skills', 'contact'];
+    let currentActiveId = null;
 
-    if (activeLine && navLinks) {
-      const navItems = navLinks.querySelectorAll('.nav-item');
-      const sections = ['about', 'works', 'skills', 'contact'];
+    function setIndicator(link) {
+      if (!activeLine || !link) return;
+      navItems.forEach(i => i.classList.remove('is-active'));
+      link.classList.add('is-active');
 
-      sections.forEach(id => {
-        const sec = document.getElementById(id);
-        const link = navLinks.querySelector(`[data-nav="${id}"]`);
-        if (!sec || !link) return;
+      const linkRect = link.getBoundingClientRect();
+      const parentRect = navLinks.getBoundingClientRect();
 
-        ScrollTrigger.create({
-          trigger: sec,
-          start: "top 45%",
-          end: "bottom 45%",
-          onEnter: () => updateLine(link),
-          onEnterBack: () => updateLine(link)
-        });
+      gsap.to(activeLine, {
+        x: linkRect.left - parentRect.left,
+        width: linkRect.width,
+        scaleX: 1,
+        duration: 0.35,
+        ease: "power2.out",
+        overwrite: "auto"
       });
+    }
 
-      function updateLine(link) {
-        navItems.forEach(i => i.classList.remove('is-active'));
-        link.classList.add('is-active');
-        const rect = link.getBoundingClientRect();
-        const parentRect = navLinks.getBoundingClientRect();
-        gsap.to(activeLine, {
-          x: rect.left - parentRect.left,
-          width: rect.width,
-          scaleX: 1,
-          duration: 0.35,
-          ease: "power2.out",
-          overwrite: "auto"
-        });
+    function clearIndicator() {
+      if (!activeLine) return;
+      navItems.forEach(i => i.classList.remove('is-active'));
+      gsap.to(activeLine, {
+        scaleX: 0,
+        duration: 0.25,
+        ease: "power2.out",
+        overwrite: "auto"
+      });
+      currentActiveId = null;
+    }
+
+    function checkNavScroll() {
+      const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+
+      // 1. Header Pill Morph
+      if (scrollY > 100) {
+        header.classList.add('is-scrolled');
+      } else {
+        header.classList.remove('is-scrolled');
+      }
+
+      // 2. If at Hero (top of page), hide line
+      const hero = document.getElementById('hero');
+      if (hero) {
+        const heroRect = hero.getBoundingClientRect();
+        if (heroRect.bottom > window.innerHeight * 0.55) {
+          if (currentActiveId !== null) clearIndicator();
+          return;
+        }
+      }
+
+      // 3. Accurate Real-Time Section Spy
+      const viewTrigger = window.innerHeight * 0.45;
+      let activeId = null;
+
+      // If near the absolute bottom, lock on contact
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      if (scrollY >= maxScroll - 60) {
+        activeId = 'contact';
+      } else {
+        for (let i = 0; i < sections.length; i++) {
+          const sec = document.getElementById(sections[i]);
+          if (sec) {
+            const rect = sec.getBoundingClientRect();
+            if (rect.top <= viewTrigger && rect.bottom > viewTrigger) {
+              activeId = sections[i];
+              break;
+            }
+          }
+        }
+      }
+
+      if (activeId && activeId !== currentActiveId) {
+        currentActiveId = activeId;
+        const targetLink = navLinks.querySelector(`[data-nav="${activeId}"]`);
+        if (targetLink) {
+          setIndicator(targetLink);
+        }
       }
     }
+
+    window.addEventListener('scroll', checkNavScroll, { passive: true });
+    window.addEventListener('resize', checkNavScroll, { passive: true });
+    checkNavScroll();
   }
 
   if (document.readyState === 'loading') {
@@ -425,7 +470,7 @@ window.CONTACT = {
 
     if (!launchBtn || !terminalWrap || !portalWrap) return;
 
-    // 1. BLUR-IN SCROLL REVEAL (TEXT + ORB + BUTTON)
+    // 1. Blur-In Scroll Reveal on Contact Section
     const revealItems = document.querySelectorAll('.contact-reveal-item');
     if (revealItems.length > 0 && typeof ScrollTrigger !== 'undefined') {
       gsap.fromTo(revealItems, 
@@ -455,7 +500,7 @@ window.CONTACT = {
       );
     }
 
-    // 2. 3D MAGNETIC TILT ON POCKET GALAXY ORB
+    // 2. 3D Magnetic Tilt on Pocket Galaxy Orb
     if (orb) {
       orb.addEventListener('mousemove', (e) => {
         const rect = orb.getBoundingClientRect();
@@ -483,7 +528,7 @@ window.CONTACT = {
       orb.addEventListener('click', triggerShockwaveOpen);
     }
 
-    // 3. SHOCKWAVE WARP TRIGGER (BUTTON & ORB CLICK)
+    // 3. Shockwave Warp Launch
     launchBtn.addEventListener('click', triggerShockwaveOpen);
 
     function triggerShockwaveOpen() {
@@ -522,7 +567,7 @@ window.CONTACT = {
       });
     }
 
-    // 4. CLOSE TERMINAL BACK TO PORTAL
+    // 4. Close Terminal Back to Orb
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
         gsap.to(terminalWrap, {
@@ -554,7 +599,7 @@ window.CONTACT = {
       });
     }
 
-    // 5. 1-CLICK COPY EMAIL UTILITY WITH VISUAL CONFIRMATION
+    // 5. 1-Click Copy Email with Visual Green Toast
     if (copyMailBtn && copyText) {
       copyMailBtn.addEventListener('click', () => {
         navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
@@ -571,7 +616,7 @@ window.CONTACT = {
       });
     }
 
-    // 6. SUBMIT TRANSMISSION
+    // 6. Direct Mailto Project Inquiry
     window.submitTransmission = function() {
       const feedback = document.getElementById('form-feedback');
       const submitBtn = document.getElementById('btn-send-transmission');
