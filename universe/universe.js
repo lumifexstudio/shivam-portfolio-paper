@@ -1,7 +1,7 @@
 /* ==========================================================================
-   LUMIFEX — MASTER ASTRONOMICAL UNIVERSE (SOLID 3D VOLUME & NON-STOP WARP)
+   LUMIFEX — PURE DEEP-SPACE COSMOS (ZERO YELLOW GLARE, NON-STOP WARP)
    Developer: Shivam Mishra
-   Zero Hollow Gap, Continuous Forward Warp from Hero through Contact, 60-120 FPS
+   Full Volumetric Starfield, Smooth Continuous Flight to Contact, 60-120 FPS
    ========================================================================== */
 
 import * as THREE from 'three';
@@ -12,8 +12,7 @@ import {
   PlanetShader, 
   RingShader, 
   CometShader,
-  NebulaShader,
-  BlackHoleShader
+  NebulaShader
 } from './shaders.js';
 
 export const UNIVERSE_SETTINGS = {
@@ -26,7 +25,7 @@ export const UNIVERSE_SETTINGS = {
   galaxySpeed: 0.27,
 
   clusterBrightness: 1.05,
-  nebulaIntensity: 0.38,
+  nebulaIntensity: 0.32,
 
   colorTeal: '#2EE6D6',
   colorBlue: '#1B3BFF',
@@ -76,7 +75,6 @@ export class Universe {
     this.clusters = [];
     this.saturnGroup = null;
     this.earthGroup = null;
-    this.blackHoleGroup = null;
     this.cometMesh = null;
     this.nebulaMesh = null;
     this.dustMesh = null;
@@ -104,6 +102,7 @@ export class Universe {
     this.camera.position.set(0, 0, 900);
     this.camera.lookAt(0, 0, 0);
 
+    // Deep Pure Cosmic Dark Space (Zero Yellow Wash!)
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: false,
@@ -114,28 +113,27 @@ export class Universe {
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
-    this.renderer.setClearColor(0x02040e, 1.0);
+    this.renderer.setClearColor(0x02030a, 1.0); // Pure deep dark space
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
 
     this.starTexture = this.createRoundStarSprite();
 
-    // 1. Natural Volumetric Stars (No Hollow Gap in Center!)
+    // 1. Full 3D Space Star Tunnel
     this.buildVolumetricStars();
 
-    // 2. Cosmic Landmarks
+    // 2. Cosmic Landmarks (Clean, Authentic, No Yellow Glare)
     this.buildHubbleGalaxies();
     this.buildDeepFieldEllipticals();
     this.buildPlummerClusters();
     this.buildSaturnAndRings();
     this.buildEarthAndMoon();
-    this.buildLuminousBlackHole();
     this.buildIcyComet();
     this.buildAmbientNebula();
     this.buildDustMotes();
     this.buildMeteors();
 
-    // 3. Continuous Deep Space Expedition (Non-Stop Warp from Hero to Contact)
+    // 3. Smooth Non-Stop Flight Path through Skills and Contact
     this.initCameraFlyThrough();
     this.bindEvents();
 
@@ -164,40 +162,40 @@ export class Universe {
   }
 
   // =========================================================================
-  // NATURAL VOLUMETRIC STARS (ZERO HOLLOW CENTER GAP — STARS EVERYWHERE)
+  // NATURAL 3D VOLUMETRIC STARS (NO HOLLOW CENTER GAP — SPREAD EVERYWHERE)
   // =========================================================================
   buildVolumetricStars() {
     const layers = [
-      // 1. Far Celestial Micro-Dust (Spread fully across width and depth)
+      // Far Stars (Spread fully from center to edge, along entire z-depth)
       { 
         count: UNIVERSE_SETTINGS.farStarsCount, 
         sizeMin: 1.1, 
         sizeMax: 2.1, 
         isNear: 0.0, 
-        radiusMax: 3400,
-        zMin: -3600,
+        radiusMax: 3200,
+        zMin: -3400,
         zMax: 1100,
         brightnessMult: 1.1 
       },
-      // 2. Mid Twinkling Gems (Evenly distributed through the center and sides)
+      // Mid Twinkles (Evenly distributed)
       { 
         count: UNIVERSE_SETTINGS.midStarsCount, 
         sizeMin: 2.2, 
         sizeMax: 4.0, 
         isNear: 0.0, 
-        radiusMax: 2200,
-        zMin: -3200,
+        radiusMax: 2100,
+        zMin: -3100,
         zMax: 1000,
         brightnessMult: 1.45 
       },
-      // 3. Near Flying Beacon Stars (Pass close to camera with dramatic 3D speed!)
+      // Near Beacon Stars (Whiz past your face continuously as you scroll!)
       { 
         count: UNIVERSE_SETTINGS.nearStarsCount, 
         sizeMin: 5.5, 
         sizeMax: 8.5, 
         isNear: 1.0, 
-        radiusMax: 1400,
-        zMin: -2900,
+        radiusMax: 1300,
+        zMin: -2800,
         zMax: 950,
         brightnessMult: 1.8 
       }
@@ -215,13 +213,12 @@ export class Universe {
         const i3 = i * 3;
         const i2 = i * 2;
 
-        // UNIFORM DISC DISTRIBUTION: Math.sqrt ensures center is naturally filled (No Hollow Donut Hole!)
         const theta = Math.random() * Math.PI * 2;
+        // Math.sqrt guarantees uniform distribution across full circle (NO HOLLOW GAP!)
         const r = Math.sqrt(Math.random()) * cfg.radiusMax;
 
         pos[i3] = Math.cos(theta) * r;
         pos[i3 + 1] = Math.sin(theta) * r;
-        // Continuous distribution along the entire scroll tunnel
         pos[i3 + 2] = cfg.zMin + Math.random() * (cfg.zMax - cfg.zMin);
 
         sizes[i] = cfg.sizeMin + Math.random() * (cfg.sizeMax - cfg.sizeMin);
@@ -351,7 +348,7 @@ export class Universe {
       speed: UNIVERSE_SETTINGS.galaxySpeed
     });
 
-    // 2. Majestic Golden Spiral (Hero Right)
+    // 2. Golden Spiral (Hero Right)
     this.makeGalaxy({
       arms: 4,
       radius: 540,
@@ -362,19 +359,6 @@ export class Universe {
       count: 15000,
       seed: 42,
       speed: -UNIVERSE_SETTINGS.galaxySpeed
-    });
-
-    // 3. Andromeda Violet Spiral (Revealed during Skills & Contact!)
-    this.makeGalaxy({
-      arms: 3,
-      radius: 480,
-      tilt: new THREE.Euler(THREE.MathUtils.degToRad(62), THREE.MathUtils.degToRad(40), THREE.MathUtils.degToRad(15)),
-      pos: new THREE.Vector3(-1400, -850, -2500),
-      colorCore: '#FDE68A',
-      colorArm: '#C084FC',
-      count: 13000,
-      seed: 777,
-      speed: UNIVERSE_SETTINGS.galaxySpeed * 0.9
     });
   }
 
@@ -389,7 +373,7 @@ export class Universe {
       const i3 = i * 3;
       pos[i3] = (Math.random() - 0.5) * 5000;
       pos[i3 + 1] = (Math.random() - 0.5) * 4000;
-      pos[i3 + 2] = -1500 - Math.random() * 3000;
+      pos[i3 + 2] = -1200 - Math.random() * 2600;
 
       const c = new THREE.Color(palette[Math.floor(Math.random() * palette.length)]);
       col[i3] = c.r * 1.3;
@@ -401,11 +385,11 @@ export class Universe {
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 
     const mat = new THREE.PointsMaterial({
-      size: 5.5,
+      size: 5.0,
       vertexColors: true,
       blending: THREE.AdditiveBlending,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.7,
       depthWrite: false,
       map: this.starTexture
     });
@@ -459,7 +443,6 @@ export class Universe {
 
     createPlummerCluster(1800, 36, new THREE.Vector3(-1050, -520, -1500), '#FEF08A', '#38BDF8');
     createPlummerCluster(1600, 32, new THREE.Vector3(1100, -550, -1650), '#FFFBEB', '#93C5FD');
-    createPlummerCluster(2000, 42, new THREE.Vector3(850, -1100, -2600), '#F472B6', '#38BDF8');
   }
 
   buildSaturnAndRings() {
@@ -524,36 +507,6 @@ export class Universe {
     this.scene.add(this.earthGroup);
   }
 
-  buildLuminousBlackHole() {
-    this.blackHoleGroup = new THREE.Group();
-    // Positioned right at Contact destination
-    this.blackHoleGroup.position.set(0, -960, -2850);
-
-    const sphereGeo = new THREE.IcosahedronGeometry(68, 4);
-    const sphereMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
-    const coreMesh = new THREE.Mesh(sphereGeo, sphereMat);
-    this.blackHoleGroup.add(coreMesh);
-
-    const diskGeo = new THREE.PlaneGeometry(420, 420);
-    const diskMat = new THREE.ShaderMaterial({
-      vertexShader: BlackHoleShader.vertexShader,
-      fragmentShader: BlackHoleShader.fragmentShader,
-      uniforms: {
-        uTime: { value: 0 }
-      },
-      side: THREE.DoubleSide,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    });
-    const diskMesh = new THREE.Mesh(diskGeo, diskMat);
-    diskMesh.rotation.x = THREE.MathUtils.degToRad(74);
-    diskMesh.rotation.y = THREE.MathUtils.degToRad(-20);
-    this.blackHoleGroup.add(diskMesh);
-
-    this.scene.add(this.blackHoleGroup);
-  }
-
   buildIcyComet() {
     const cometCount = 650;
     const geo = new THREE.BufferGeometry();
@@ -615,14 +568,14 @@ export class Universe {
   }
 
   buildDustMotes() {
-    const count = 1200;
+    const count = 1100;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
 
     for (let i = 0; i < count * 3; i += 3) {
       pos[i] = (Math.random() - 0.5) * 2000;
       pos[i + 1] = (Math.random() - 0.5) * 2000;
-      pos[i + 2] = -2600 + Math.random() * 3500;
+      pos[i + 2] = -2400 + Math.random() * 3400;
     }
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 
@@ -630,7 +583,7 @@ export class Universe {
       size: 2.0,
       color: 0x93c5fd,
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.28,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       map: this.starTexture
@@ -702,17 +655,17 @@ export class Universe {
   }
 
   // =========================================================================
-  // POWERFUL CONTINUOUS FORWARD EXPEDITION (HERO TO CONTACT)
+  // CONTINUOUS DEEP-SPACE FORWARD EXPEDITION (HERO TO CONTACT)
   // =========================================================================
   initCameraFlyThrough() {
-    // 6 Precise Waypoints: High-Velocity Forward Motion All the Way to Contact!
+    // Smoothly balanced waypoints: Steady forward travel along Z all the way to 1.0!
     const points = [
-      new THREE.Vector3(0, 0, 900),          // 0.00: Hero (Barred Spirals Vista)
-      new THREE.Vector3(-35, -120, 450),     // 0.20: About (Passing Earth)
-      new THREE.Vector3(45, -280, -100),     // 0.45: Works Start (Passing Saturn)
-      new THREE.Vector3(-30, -520, -850),    // 0.70: Works Spiral Release
-      new THREE.Vector3(25, -740, -1700),    // 0.85: Skills (Passing Andromeda & Nebula)
-      new THREE.Vector3(0, -960, -2700)      // 1.00: Contact (Approaching Luminous Singularity)
+      new THREE.Vector3(0, 0, 900),          // 0.00: Hero
+      new THREE.Vector3(-30, -100, 420),     // 0.18: About
+      new THREE.Vector3(40, -250, -50),      // 0.40: Works Start
+      new THREE.Vector3(-20, -480, -700),    // 0.65: Works End
+      new THREE.Vector3(20, -700, -1450),    // 0.85: Skills (Deep Zoom!)
+      new THREE.Vector3(0, -920, -2300)      // 1.00: Contact (Deepest Zoom!)
     ];
 
     this.cameraPath = new THREE.CatmullRomCurve3(points);
@@ -759,7 +712,7 @@ export class Universe {
     const dt = this.clock.getDelta();
     const elapsedTime = this.clock.getElapsedTime();
 
-    // 1. Camera Flight Progress Along Deep Tunnel
+    // 1. Smooth Camera Fly-Through
     const damp = 1.0 - Math.exp(-dt * UNIVERSE_SETTINGS.cameraDamping);
     this.scrollProgress += (this.targetScrollProgress - this.scrollProgress) * damp;
     this.dampedVelocity += (this.scrollVelocity - this.dampedVelocity) * damp;
@@ -771,22 +724,22 @@ export class Universe {
     if (this.cameraPath) {
       const p = this.cameraPath.getPointAt(this.scrollProgress);
 
-      const domeRadiusX = 85.0;
-      const domeRadiusY = 55.0;
+      const domeRadiusX = 80.0;
+      const domeRadiusY = 50.0;
       
       const camX = p.x + this.mouseX * domeRadiusX;
       const camY = p.y - this.mouseY * domeRadiusY;
-      const camZ = p.z + (Math.cos(this.mouseX * 0.7) - 1.0) * 30.0;
+      const camZ = p.z + (Math.cos(this.mouseX * 0.7) - 1.0) * 25.0;
 
       this.camera.position.set(camX, camY, camZ);
 
-      // Camera steadily tracks forward into depth
-      const lookX = p.x * 0.25 + this.mouseX * 25.0;
-      const lookY = p.y * 0.25 - this.mouseY * 20.0;
+      // Camera continuously focuses forward through deep space
+      const lookX = p.x * 0.2 + this.mouseX * 20.0;
+      const lookY = p.y * 0.2 - this.mouseY * 18.0;
       const lookZ = p.z - 750.0;
       this.camera.lookAt(lookX, lookY, lookZ);
 
-      this.camera.rotation.z = -this.mouseX * THREE.MathUtils.degToRad(2.2);
+      this.camera.rotation.z = -this.mouseX * THREE.MathUtils.degToRad(2.0);
     }
 
     // 3. Shaders Update
@@ -801,11 +754,6 @@ export class Universe {
 
     if (this.nebulaMesh) {
       this.nebulaMesh.material.uniforms.uTime.value = elapsedTime;
-    }
-
-    if (this.blackHoleGroup) {
-      this.blackHoleGroup.children[1].material.uniforms.uTime.value = elapsedTime;
-      this.blackHoleGroup.rotation.y = elapsedTime * 0.035;
     }
 
     if (this.saturnGroup) {
