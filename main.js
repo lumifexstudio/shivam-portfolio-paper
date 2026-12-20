@@ -1,20 +1,20 @@
 /* ==========================================================================
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Developer: Shivam Mishra
-   Lenis Smooth Scroll + Cosmic Wave Blur-In + 3D Helical Staircase
+   Direct Lenis Scroll Progress Sync (Never Freezes through Contact)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
 
 window.CONTACT = {
   name: "Shivam Mishra",
-  email: "8hivammishra8@gmail.com",
+  email: "lumifexstudio@gmail.com",
   whatsapp: "919899452192",
-  instagram: "shivam.0nyx"
+  instagram: "lumifexstudio"
 };
 
 // ==========================================================================
-// 1. LENIS SMOOTH SCROLL ENGINE (60-120 FPS MOMENTUM PHYSICS)
+// 1. LENIS SMOOTH SCROLL ENGINE & DIRECT UNIVERSE FLIGHT SYNC
 // ==========================================================================
 let lenisInstance = null;
 (function initSmoothScroll() {
@@ -34,8 +34,20 @@ let lenisInstance = null;
     }
     requestAnimationFrame(raf);
 
+    // KEY FIX: Direct Global Scroll Interpolation (Hero -> About -> Works -> Skills -> Contact)
+    // Never clamps or freezes at Skills!
+    lenisInstance.on('scroll', ({ scroll, limit, velocity }) => {
+      if (typeof ScrollTrigger !== 'undefined') {
+        ScrollTrigger.update();
+      }
+
+      if (window.UNIVERSE && window.UNIVERSE.setScrollProgress) {
+        const globalProgress = limit > 0 ? (scroll / limit) : 0;
+        window.UNIVERSE.setScrollProgress(globalProgress, velocity);
+      }
+    });
+
     if (typeof ScrollTrigger !== 'undefined') {
-      lenisInstance.on('scroll', ScrollTrigger.update);
       gsap.ticker.add((time) => {
         lenisInstance.raf(time * 1000);
       });
@@ -61,38 +73,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 3. CAMERA FLIGHT PROGRESS (TIED TO SCROLL)
-// ==========================================================================
-(function initSpaceFlight() {
-  function setupFlight() {
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
-      setTimeout(setupFlight, 50);
-      return;
-    }
-    gsap.registerPlugin(ScrollTrigger);
-
-    ScrollTrigger.create({
-      trigger: "body",
-      start: "top top",
-      end: "bottom bottom",
-      scrub: 1.0,
-      onUpdate: (self) => {
-        if (window.UNIVERSE && window.UNIVERSE.setScrollProgress) {
-          window.UNIVERSE.setScrollProgress(self.progress, self.getVelocity());
-        }
-      }
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupFlight);
-  } else {
-    setupFlight();
-  }
-})();
-
-// ==========================================================================
-// 4. VISUVATE DOCK MORPHING & ACTIVE NAV TRACKING
+// 3. VISUVATE DOCK MORPHING & ACTIVE NAV TRACKING
 // ==========================================================================
 (function initSmartNav() {
   function setupNav() {
@@ -110,7 +91,6 @@ let lenisInstance = null;
 
     if (activeLine && navLinks) {
       const navItems = navLinks.querySelectorAll('.nav-item');
-      // Tracks all 4 sections seamlessly:
       const sections = ['about', 'works', 'skills', 'contact'];
 
       sections.forEach(id => {
@@ -152,7 +132,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 5. KINETIC WORD REVEAL (HERO & ABOUT TEXT)
+// 4. KINETIC WORD REVEAL (HERO & ABOUT TEXT)
 // ==========================================================================
 (function initWordReveal() {
   if (typeof gsap === 'undefined') return;
@@ -239,7 +219,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 6. FOUR OBSIDIAN GLASS CARDS ENTRANCE (ABOUT)
+// 5. FOUR OBSIDIAN GLASS CARDS ENTRANCE (ABOUT)
 // ==========================================================================
 (function initCards() {
   function setupCards() {
@@ -275,7 +255,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 7. VISUVATE 3D HELICAL STAIRCASE (WORKS)
+// 6. VISUVATE 3D HELICAL STAIRCASE (WORKS)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -371,7 +351,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 8. SKILLS SECTION: COSMIC WAVE BLUR-IN (DIAGONAL ZERO-G CASCADE)
+// 7. SKILLS SECTION: COSMIC WAVE BLUR-IN
 // ==========================================================================
 (function initSkillsWaveReveal() {
   function setupSkills() {
@@ -386,10 +366,8 @@ let lenisInstance = null;
       const totalInCat = cards.length;
 
       cards.forEach((card, i) => {
-        // DIAGONAL WAVE MATH:
-        // Right-most cards start from DEEPER bottom (y: 85px), left-most from (y: 40px)
-        const waveProgress = i / Math.max(1, totalInCat - 1); // 0 (left) to 1 (right)
-        const yStart = 40 + waveProgress * 48; // Up to 88px deep for right side!
+        const waveProgress = i / Math.max(1, totalInCat - 1);
+        const yStart = 40 + waveProgress * 48;
 
         gsap.fromTo(card, 
           {
@@ -409,7 +387,7 @@ let lenisInstance = null;
             y: 0,
             scale: 1,
             duration: 0.95,
-            delay: (totalInCat - 1 - i) * 0.07 + catIdx * 0.12, // Right cards emerge first, cascaded!
+            delay: (totalInCat - 1 - i) * 0.07 + catIdx * 0.12,
             ease: "power3.out",
             onComplete: () => {
               gsap.set(card, { clearProps: "filter" });
@@ -428,26 +406,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 9. 3D MAGNETIC BUTTON TILT
-// ==========================================================================
-(function initTilt() {
-  const btns = document.querySelectorAll('.btn-connect, .btn-hero-primary, .btn-hero-secondary');
-  btns.forEach(btn => {
-    btn.addEventListener('mousemove', (e) => {
-      const rect = btn.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
-      btn.style.transform = `perspective(500px) rotateX(${-(y / (rect.height / 2)) * 10}deg) rotateY(${(x / (rect.width / 2)) * 10}deg) translate3d(${x * 0.08}px, ${y * 0.08}px, 0)`;
-    });
-    btn.addEventListener('mouseleave', () => {
-      btn.style.transform = 'perspective(500px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
-      btn.style.transition = 'transform 0.35s ease';
-      setTimeout(() => { btn.style.transition = ''; }, 350);
-    });
-  });
-})();
-// ==========================================================================
-// 10. COSMIC CONTACT GATEWAY (INTERACTIVE WARP EXPANSION CONTROLLER)
+// 8. COSMIC CONTACT GATEWAY (INTERACTIVE PORTAL & TERMINAL)
 // ==========================================================================
 (function initContactGateway() {
   function setupGateway() {
@@ -460,7 +419,6 @@ let lenisInstance = null;
 
     if (!launchBtn || !terminalWrap || !portalWrap) return;
 
-    // 1. OPEN TERMINAL WITH 3D HYPERDRIVE WARP
     launchBtn.addEventListener('click', () => {
       gsap.to(portalWrap, {
         scale: 0.8,
@@ -479,7 +437,6 @@ let lenisInstance = null;
       });
     });
 
-    // 2. CLOSE TERMINAL BACK TO PORTAL
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
         gsap.to(terminalWrap, {
@@ -501,7 +458,6 @@ let lenisInstance = null;
       });
     }
 
-    // 3. 1-CLICK COPY EMAIL UTILITY WITH VISUAL CONFIRMATION
     if (copyMailBtn && copyText) {
       copyMailBtn.addEventListener('click', () => {
         navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
@@ -518,7 +474,6 @@ let lenisInstance = null;
       });
     }
 
-    // 4. SUBMIT TRANSMISSION FEEDBACK
     window.submitTransmission = function() {
       const feedback = document.getElementById('form-feedback');
       const submitBtn = document.getElementById('btn-send-transmission');
@@ -531,7 +486,6 @@ let lenisInstance = null;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span>Transmitting...</span>';
 
-      // Open email client with pre-filled content safely
       const mailtoUrl = `mailto:lumifexstudio@gmail.com?subject=Project Inquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(msg)}%0A%0AClient Email: ${encodeURIComponent(email)}`;
       window.location.href = mailtoUrl;
 
@@ -549,4 +503,24 @@ let lenisInstance = null;
   } else {
     setupGateway();
   }
+})();
+
+// ==========================================================================
+// 9. 3D MAGNETIC BUTTON TILT
+// ==========================================================================
+(function initTilt() {
+  const btns = document.querySelectorAll('.btn-connect, .btn-hero-primary, .btn-hero-secondary, .btn-portal-launch');
+  btns.forEach(btn => {
+    btn.addEventListener('mousemove', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      btn.style.transform = `perspective(500px) rotateX(${-(y / (rect.height / 2)) * 10}deg) rotateY(${(x / (rect.width / 2)) * 10}deg) translate3d(${x * 0.08}px, ${y * 0.08}px, 0)`;
+    });
+    btn.addEventListener('mouseleave', () => {
+      btn.style.transform = 'perspective(500px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
+      btn.style.transition = 'transform 0.35s ease';
+      setTimeout(() => { btn.style.transition = ''; }, 350);
+    });
+  });
 })();
