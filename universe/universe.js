@@ -1,7 +1,7 @@
 /* ==========================================================================
-   LUMIFEX — PURE DEEP-SPACE COSMOS (ZERO YELLOW GLARE, NON-STOP WARP)
+   LUMIFEX — MASTER ASTRONOMICAL UNIVERSE (ENDLESS FORWARD WARP)
    Developer: Shivam Mishra
-   Full Volumetric Starfield, Smooth Continuous Flight to Contact, 60-120 FPS
+   Zero Glare, Clean Deep Space, Non-Stop Forward Zoom through Contact, 60-120 FPS
    ========================================================================== */
 
 import * as THREE from 'three';
@@ -32,8 +32,8 @@ export const UNIVERSE_SETTINGS = {
   colorMagenta: '#FF4D7A',
   colorGold: '#FFB44A',
   
-  warpStrength: 0.8,
-  cameraDamping: 2.8
+  warpStrength: 0.85,
+  cameraDamping: 3.2
 };
 
 function kelvinToRGB(kelvin) {
@@ -102,7 +102,7 @@ export class Universe {
     this.camera.position.set(0, 0, 900);
     this.camera.lookAt(0, 0, 0);
 
-    // Deep Pure Cosmic Dark Space (Zero Yellow Wash!)
+    // Pure Deep Space Dark Canvas (Zero Yellow Haze!)
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: false,
@@ -113,16 +113,16 @@ export class Universe {
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
-    this.renderer.setClearColor(0x02030a, 1.0); // Pure deep dark space
+    this.renderer.setClearColor(0x02030a, 1.0);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
 
     this.starTexture = this.createRoundStarSprite();
 
-    // 1. Full 3D Space Star Tunnel
+    // 1. Natural Volumetric Star Tunnel (Distributed all the way to -3400)
     this.buildVolumetricStars();
 
-    // 2. Cosmic Landmarks (Clean, Authentic, No Yellow Glare)
+    // 2. Cosmic Landmarks (Clean, Authentic Space)
     this.buildHubbleGalaxies();
     this.buildDeepFieldEllipticals();
     this.buildPlummerClusters();
@@ -133,7 +133,7 @@ export class Universe {
     this.buildDustMotes();
     this.buildMeteors();
 
-    // 3. Smooth Non-Stop Flight Path through Skills and Contact
+    // 3. Complete Deep-Space Flight Path from Hero to Contact
     this.initCameraFlyThrough();
     this.bindEvents();
 
@@ -161,12 +161,8 @@ export class Universe {
     return tex;
   }
 
-  // =========================================================================
-  // NATURAL 3D VOLUMETRIC STARS (NO HOLLOW CENTER GAP — SPREAD EVERYWHERE)
-  // =========================================================================
   buildVolumetricStars() {
     const layers = [
-      // Far Stars (Spread fully from center to edge, along entire z-depth)
       { 
         count: UNIVERSE_SETTINGS.farStarsCount, 
         sizeMin: 1.1, 
@@ -177,7 +173,6 @@ export class Universe {
         zMax: 1100,
         brightnessMult: 1.1 
       },
-      // Mid Twinkles (Evenly distributed)
       { 
         count: UNIVERSE_SETTINGS.midStarsCount, 
         sizeMin: 2.2, 
@@ -188,7 +183,6 @@ export class Universe {
         zMax: 1000,
         brightnessMult: 1.45 
       },
-      // Near Beacon Stars (Whiz past your face continuously as you scroll!)
       { 
         count: UNIVERSE_SETTINGS.nearStarsCount, 
         sizeMin: 5.5, 
@@ -214,7 +208,6 @@ export class Universe {
         const i2 = i * 2;
 
         const theta = Math.random() * Math.PI * 2;
-        // Math.sqrt guarantees uniform distribution across full circle (NO HOLLOW GAP!)
         const r = Math.sqrt(Math.random()) * cfg.radiusMax;
 
         pos[i3] = Math.cos(theta) * r;
@@ -335,7 +328,6 @@ export class Universe {
   }
 
   buildHubbleGalaxies() {
-    // 1. Cyan Barred Spiral (Hero Left)
     this.makeGalaxy({
       arms: 3,
       radius: 340,
@@ -348,7 +340,6 @@ export class Universe {
       speed: UNIVERSE_SETTINGS.galaxySpeed
     });
 
-    // 2. Golden Spiral (Hero Right)
     this.makeGalaxy({
       arms: 4,
       radius: 540,
@@ -655,17 +646,16 @@ export class Universe {
   }
 
   // =========================================================================
-  // CONTINUOUS DEEP-SPACE FORWARD EXPEDITION (HERO TO CONTACT)
+  // CONTINUOUS 3D EXPEDITION (Z: 900 TO -2300 ALL THE WAY THROUGH CONTACT)
   // =========================================================================
   initCameraFlyThrough() {
-    // Smoothly balanced waypoints: Steady forward travel along Z all the way to 1.0!
     const points = [
-      new THREE.Vector3(0, 0, 900),          // 0.00: Hero
-      new THREE.Vector3(-30, -100, 420),     // 0.18: About
-      new THREE.Vector3(40, -250, -50),      // 0.40: Works Start
-      new THREE.Vector3(-20, -480, -700),    // 0.65: Works End
-      new THREE.Vector3(20, -700, -1450),    // 0.85: Skills (Deep Zoom!)
-      new THREE.Vector3(0, -920, -2300)      // 1.00: Contact (Deepest Zoom!)
+      new THREE.Vector3(0, 0, 900),          // 0.00: Hero (Z: 900)
+      new THREE.Vector3(-30, -100, 450),     // 0.18: About (Z: 450)
+      new THREE.Vector3(40, -250, -50),      // 0.40: Works Start (Z: -50)
+      new THREE.Vector3(-20, -480, -700),    // 0.65: Works End (Z: -700)
+      new THREE.Vector3(20, -700, -1450),    // 0.85: Skills (Z: -1450)
+      new THREE.Vector3(0, -920, -2300)      // 1.00: Contact (Z: -2300)
     ];
 
     this.cameraPath = new THREE.CatmullRomCurve3(points);
@@ -712,7 +702,7 @@ export class Universe {
     const dt = this.clock.getDelta();
     const elapsedTime = this.clock.getElapsedTime();
 
-    // 1. Smooth Camera Fly-Through
+    // 1. Smooth Camera Fly-Through Interpolation
     const damp = 1.0 - Math.exp(-dt * UNIVERSE_SETTINGS.cameraDamping);
     this.scrollProgress += (this.targetScrollProgress - this.scrollProgress) * damp;
     this.dampedVelocity += (this.scrollVelocity - this.dampedVelocity) * damp;
@@ -733,7 +723,7 @@ export class Universe {
 
       this.camera.position.set(camX, camY, camZ);
 
-      // Camera continuously focuses forward through deep space
+      // Camera continuously tracks forward into depth
       const lookX = p.x * 0.2 + this.mouseX * 20.0;
       const lookY = p.y * 0.2 - this.mouseY * 18.0;
       const lookZ = p.z - 750.0;
