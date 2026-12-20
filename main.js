@@ -446,3 +446,107 @@ let lenisInstance = null;
     });
   });
 })();
+// ==========================================================================
+// 10. COSMIC CONTACT GATEWAY (INTERACTIVE WARP EXPANSION CONTROLLER)
+// ==========================================================================
+(function initContactGateway() {
+  function setupGateway() {
+    const launchBtn = document.getElementById('btn-portal-launch');
+    const closeBtn = document.getElementById('btn-terminal-close');
+    const portalWrap = document.getElementById('contact-portal-wrap');
+    const terminalWrap = document.getElementById('contact-terminal-wrap');
+    const copyMailBtn = document.getElementById('btn-copy-mail');
+    const copyText = document.getElementById('copy-btn-text');
+
+    if (!launchBtn || !terminalWrap || !portalWrap) return;
+
+    // 1. OPEN TERMINAL WITH 3D HYPERDRIVE WARP
+    launchBtn.addEventListener('click', () => {
+      gsap.to(portalWrap, {
+        scale: 0.8,
+        opacity: 0,
+        duration: 0.5,
+        ease: "power2.in",
+        onComplete: () => {
+          portalWrap.style.display = 'none';
+          terminalWrap.style.display = 'block';
+
+          gsap.fromTo(terminalWrap,
+            { scale: 0.92, opacity: 0, y: 40 },
+            { scale: 1, opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }
+          );
+        }
+      });
+    });
+
+    // 2. CLOSE TERMINAL BACK TO PORTAL
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        gsap.to(terminalWrap, {
+          scale: 0.92,
+          opacity: 0,
+          y: 20,
+          duration: 0.45,
+          ease: "power2.in",
+          onComplete: () => {
+            terminalWrap.style.display = 'none';
+            portalWrap.style.display = 'flex';
+
+            gsap.fromTo(portalWrap,
+              { scale: 0.8, opacity: 0 },
+              { scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" }
+            );
+          }
+        });
+      });
+    }
+
+    // 3. 1-CLICK COPY EMAIL UTILITY WITH VISUAL CONFIRMATION
+    if (copyMailBtn && copyText) {
+      copyMailBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
+          copyText.textContent = "Copied! ✓";
+          copyMailBtn.style.background = "#10b981";
+          copyMailBtn.style.borderColor = "#10b981";
+
+          setTimeout(() => {
+            copyText.textContent = "Copy";
+            copyMailBtn.style.background = "";
+            copyMailBtn.style.borderColor = "";
+          }, 2200);
+        });
+      });
+    }
+
+    // 4. SUBMIT TRANSMISSION FEEDBACK
+    window.submitTransmission = function() {
+      const feedback = document.getElementById('form-feedback');
+      const submitBtn = document.getElementById('btn-send-transmission');
+      const name = document.getElementById('client-name').value;
+      const email = document.getElementById('client-email').value;
+      const msg = document.getElementById('client-message').value;
+
+      if (!feedback || !submitBtn) return;
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Transmitting...</span>';
+
+      // Open email client with pre-filled content safely
+      const mailtoUrl = `mailto:lumifexstudio@gmail.com?subject=Project Inquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(msg)}%0A%0AClient Email: ${encodeURIComponent(email)}`;
+      window.location.href = mailtoUrl;
+
+      setTimeout(() => {
+        feedback.style.color = '#38bdf8';
+        feedback.textContent = 'Transmission initialized! Opening your email client...';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Transmission Sent ✓</span>';
+      }, 800);
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupGateway);
+  } else {
+    setupGateway();
+  }
+})();
