@@ -1,7 +1,7 @@
 /* ==========================================================================
-   LUMIFEX — MASTER APPLICATION ENGINE (BULLETPROOF 60-120 FPS FLUID MOTION)
+   LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Developer: Shivam Mishra
-   Native-Synced Universal Scroll Engine (Continuous Flight from Hero to Contact)
+   Lenis Physics + Non-Stop Continuous Flight + Pocket Galaxy Warp
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -30,7 +30,7 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM ENGINE (NEVER FREEZES)
+// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM ENGINE (NON-STOP HERO TO CONTACT)
 // ==========================================================================
 (function initUniversalFlight() {
   function updateFlight() {
@@ -47,7 +47,7 @@ window.CONTACT = {
   window.addEventListener('scroll', updateFlight, { passive: true });
   window.addEventListener('resize', updateFlight, { passive: true });
 
-  // Optional Lenis Integration (Smooth Physics without crashing the loop)
+  // Lenis Smooth Scroll Engine (Momentum curve with zero loop clash)
   if (typeof Lenis !== 'undefined') {
     const lenis = new Lenis({
       duration: 1.15,
@@ -67,7 +67,6 @@ window.CONTACT = {
       lenis.on('scroll', ScrollTrigger.update);
     }
   } else {
-    // Fallback RAF loop
     function loop() {
       updateFlight();
       requestAnimationFrame(loop);
@@ -410,58 +409,152 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 8. COSMIC CONTACT GATEWAY (INTERACTIVE PORTAL & TERMINAL)
+// 8. COSMIC CONTACT GATEWAY (POCKET GALAXY + SUPERNOVA SHOCKWAVE REVEAL)
 // ==========================================================================
 (function initContactGateway() {
   function setupGateway() {
     const launchBtn = document.getElementById('btn-portal-launch');
+    const orb = document.getElementById('pocket-galaxy-orb');
+    const shockwave = document.getElementById('orb-shockwave');
     const closeBtn = document.getElementById('btn-terminal-close');
     const portalWrap = document.getElementById('contact-portal-wrap');
     const terminalWrap = document.getElementById('contact-terminal-wrap');
     const copyMailBtn = document.getElementById('btn-copy-mail');
     const copyText = document.getElementById('copy-btn-text');
+    const contactSection = document.getElementById('contact');
 
     if (!launchBtn || !terminalWrap || !portalWrap) return;
 
-    launchBtn.addEventListener('click', () => {
+    // 1. BLUR-IN SCROLL REVEAL (TEXT + ORB + BUTTON)
+    const revealItems = document.querySelectorAll('.contact-reveal-item');
+    if (revealItems.length > 0 && typeof ScrollTrigger !== 'undefined') {
+      gsap.fromTo(revealItems, 
+        {
+          opacity: 0,
+          filter: "blur(14px)",
+          y: 40,
+          scale: 0.94
+        },
+        {
+          scrollTrigger: {
+            trigger: contactSection,
+            start: "top 75%",
+            once: true
+          },
+          opacity: 1,
+          filter: "blur(0px)",
+          y: 0,
+          scale: 1,
+          duration: 0.9,
+          stagger: 0.08,
+          ease: "power3.out",
+          onComplete: () => {
+            gsap.set(revealItems, { clearProps: "filter" });
+          }
+        }
+      );
+    }
+
+    // 2. 3D MAGNETIC TILT ON POCKET GALAXY ORB
+    if (orb) {
+      orb.addEventListener('mousemove', (e) => {
+        const rect = orb.getBoundingClientRect();
+        const x = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
+        const y = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
+        gsap.to(orb, {
+          rotateY: x * 22,
+          rotateX: -y * 22,
+          scale: 1.08,
+          duration: 0.35,
+          ease: "power2.out"
+        });
+      });
+
+      orb.addEventListener('mouseleave', () => {
+        gsap.to(orb, {
+          rotateY: 0,
+          rotateX: 0,
+          scale: 1,
+          duration: 0.6,
+          ease: "power2.out"
+        });
+      });
+
+      orb.addEventListener('click', triggerShockwaveOpen);
+    }
+
+    // 3. SHOCKWAVE WARP TRIGGER (BUTTON & ORB CLICK)
+    launchBtn.addEventListener('click', triggerShockwaveOpen);
+
+    function triggerShockwaveOpen() {
+      if (shockwave) {
+        gsap.fromTo(shockwave, 
+          { scale: 0.8, opacity: 1 },
+          { scale: 2.8, opacity: 0, duration: 0.6, ease: "power2.out" }
+        );
+      }
+
       gsap.to(portalWrap, {
-        scale: 0.8,
+        scale: 0.75,
         opacity: 0,
-        duration: 0.5,
+        filter: "blur(10px)",
+        duration: 0.45,
         ease: "power2.in",
         onComplete: () => {
           portalWrap.style.display = 'none';
           terminalWrap.style.display = 'block';
 
           gsap.fromTo(terminalWrap,
-            { scale: 0.92, opacity: 0, y: 40 },
-            { scale: 1, opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }
+            { scale: 0.9, opacity: 0, filter: "blur(14px)", y: 40 },
+            { 
+              scale: 1, 
+              opacity: 1, 
+              filter: "blur(0px)", 
+              y: 0, 
+              duration: 0.7, 
+              ease: "power3.out",
+              onComplete: () => {
+                gsap.set(terminalWrap, { clearProps: "filter" });
+              }
+            }
           );
         }
       });
-    });
+    }
 
+    // 4. CLOSE TERMINAL BACK TO PORTAL
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
         gsap.to(terminalWrap, {
           scale: 0.92,
           opacity: 0,
+          filter: "blur(10px)",
           y: 20,
-          duration: 0.45,
+          duration: 0.4,
           ease: "power2.in",
           onComplete: () => {
             terminalWrap.style.display = 'none';
             portalWrap.style.display = 'flex';
 
             gsap.fromTo(portalWrap,
-              { scale: 0.8, opacity: 0 },
-              { scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" }
+              { scale: 0.85, opacity: 0, filter: "blur(10px)" },
+              { 
+                scale: 1, 
+                opacity: 1, 
+                filter: "blur(0px)", 
+                duration: 0.6, 
+                ease: "power3.out",
+                onComplete: () => {
+                  gsap.set(portalWrap, { clearProps: "filter" });
+                }
+              }
             );
           }
         });
       });
     }
 
+    // 5. 1-CLICK COPY EMAIL UTILITY WITH VISUAL CONFIRMATION
     if (copyMailBtn && copyText) {
       copyMailBtn.addEventListener('click', () => {
         navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
@@ -478,6 +571,7 @@ window.CONTACT = {
       });
     }
 
+    // 6. SUBMIT TRANSMISSION
     window.submitTransmission = function() {
       const feedback = document.getElementById('form-feedback');
       const submitBtn = document.getElementById('btn-send-transmission');
