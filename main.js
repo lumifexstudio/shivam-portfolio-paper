@@ -1,7 +1,7 @@
 /* ==========================================================================
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Developer: Shivam Mishra
-   Ultra-Responsive Nav ScrollSpy + Pocket Galaxy + Continuous Flight
+   Big Headlines (Cinematic Blur-In) + Small Lines (Kinetic Word-Roll)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -30,7 +30,7 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM ENGINE (NON-STOP HERO TO CONTACT)
+// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM ENGINE (HERO TO CONTACT)
 // ==========================================================================
 (function initUniversalFlight() {
   function updateFlight() {
@@ -120,14 +120,12 @@ window.CONTACT = {
     function checkNavScroll() {
       const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
 
-      // 1. Header Pill Morph
       if (scrollY > 100) {
         header.classList.add('is-scrolled');
       } else {
         header.classList.remove('is-scrolled');
       }
 
-      // 2. If at Hero (top of page), hide line
       const hero = document.getElementById('hero');
       if (hero) {
         const heroRect = hero.getBoundingClientRect();
@@ -137,11 +135,9 @@ window.CONTACT = {
         }
       }
 
-      // 3. Accurate Real-Time Section Spy
       const viewTrigger = window.innerHeight * 0.45;
       let activeId = null;
 
-      // If near the absolute bottom, lock on contact
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       if (scrollY >= maxScroll - 60) {
         activeId = 'contact';
@@ -180,11 +176,14 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 4. KINETIC WORD REVEAL (HERO & ABOUT TEXT)
+// 4. DUAL TYPOGRAPHY ENGINE:
+//    BIG HEADINGS = CINEMATIC BLUR-IN
+//    SMALL SUB-LINES = KINETIC ROLLING WORDS
 // ==========================================================================
-(function initWordReveal() {
+(function initDualTypography() {
   if (typeof gsap === 'undefined') return;
 
+  // Splitter utility ONLY for small body lines (Hero Subtitle & About Paragraphs)
   function splitWords(node) {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.textContent;
@@ -212,37 +211,94 @@ window.CONTACT = {
     }
   }
 
-  const heroTitle = document.querySelector('.hero-title');
+  // 1. Prepare small lines for kinetic rolling words
   const heroSub = document.querySelector('.hero-subtitle');
-  const aboutHeadline = document.querySelector('.about-headline');
   const aboutPs = document.querySelectorAll('.about-p');
 
-  if (heroTitle) splitWords(heroTitle);
   if (heroSub) splitWords(heroSub);
-  if (aboutHeadline) splitWords(aboutHeadline);
   aboutPs.forEach(p => splitWords(p));
 
-  const heroWords = document.querySelectorAll('.hero-title .word, .hero-subtitle .word');
-  if (heroWords.length > 0) {
-    gsap.fromTo(heroWords, 
+  // --- A. HERO SECTION ENTRANCE ---
+  // 1. Big Headline: Cinematic Blur-In (Lines de-blur into crisp view!)
+  const heroLines = document.querySelectorAll('.hero-title .title-line');
+  if (heroLines.length > 0) {
+    gsap.fromTo(heroLines,
+      {
+        opacity: 0,
+        filter: "blur(18px)",
+        y: 40,
+        scale: 0.98
+      },
+      {
+        opacity: 1,
+        filter: "blur(0px)",
+        y: 0,
+        scale: 1,
+        duration: 1.15,
+        stagger: 0.18,
+        delay: 0.2,
+        ease: "power3.out",
+        onComplete: () => {
+          gsap.set(heroLines, { clearProps: "filter" });
+        }
+      }
+    );
+  }
+
+  // 2. Small Subtitle: Kinetic Rolling Words (Words roll up from below)
+  const heroSubWords = document.querySelectorAll('.hero-subtitle .word');
+  if (heroSubWords.length > 0) {
+    gsap.fromTo(heroSubWords, 
       { opacity: 0, y: "115%" },
       {
         opacity: 1,
         y: "0%",
         duration: 0.85,
         ease: "power3.out",
-        stagger: 0.035,
-        delay: 0.2,
+        stagger: 0.025,
+        delay: 0.55,
         onComplete: () => {
-          gsap.set(heroWords, { clearProps: "transform,opacity" });
+          gsap.set(heroSubWords, { clearProps: "transform,opacity" });
         }
       }
     );
   }
 
+  // --- B. ABOUT SECTION ON SCROLL ---
   if (typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
-    const aboutWords = document.querySelectorAll('.about-headline .word, .about-p .word');
+
+    // 1. Big Headline: Cinematic Blur-In on Scroll
+    const aboutHeadline = document.querySelector('.about-headline');
+    if (aboutHeadline) {
+      gsap.fromTo(aboutHeadline,
+        {
+          opacity: 0,
+          filter: "blur(18px)",
+          y: 40,
+          scale: 0.98
+        },
+        {
+          scrollTrigger: {
+            trigger: "#about",
+            start: "top 75%",
+            once: true
+          },
+          opacity: 1,
+          filter: "blur(0px)",
+          y: 0,
+          scale: 1,
+          duration: 1.1,
+          ease: "power3.out",
+          onComplete: () => {
+            gsap.set(aboutHeadline, { clearProps: "filter" });
+          }
+        }
+      );
+    }
+
+    // 2. Small Body Paragraphs: Kinetic Rolling Words on Scroll
+    const aboutWords = document.querySelectorAll('.about-p .word');
     if (aboutWords.length > 0) {
       gsap.fromTo(aboutWords,
         { opacity: 0, y: "115%" },
@@ -251,14 +307,41 @@ window.CONTACT = {
           y: "0%",
           duration: 0.85,
           ease: "power3.out",
-          stagger: 0.02,
+          stagger: 0.018,
           scrollTrigger: {
-            trigger: "#about",
-            start: "top 75%",
+            trigger: ".about-right",
+            start: "top 78%",
             once: true
           },
           onComplete: () => {
             gsap.set(aboutWords, { clearProps: "transform,opacity" });
+          }
+        }
+      );
+    }
+
+    // --- C. SKILLS HEADLINE BLUR-IN ---
+    const skillsHeadline = document.querySelector('.skills-headline');
+    if (skillsHeadline) {
+      gsap.fromTo(skillsHeadline,
+        {
+          opacity: 0,
+          filter: "blur(18px)",
+          y: 35
+        },
+        {
+          scrollTrigger: {
+            trigger: "#skills",
+            start: "top 78%",
+            once: true
+          },
+          opacity: 1,
+          filter: "blur(0px)",
+          y: 0,
+          duration: 1.05,
+          ease: "power3.out",
+          onComplete: () => {
+            gsap.set(skillsHeadline, { clearProps: "filter" });
           }
         }
       );
@@ -599,7 +682,7 @@ window.CONTACT = {
       });
     }
 
-    // 5. 1-Click Copy Email with Visual Green Toast
+    // 5. 1-Click Copy Email
     if (copyMailBtn && copyText) {
       copyMailBtn.addEventListener('click', () => {
         navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
@@ -616,7 +699,7 @@ window.CONTACT = {
       });
     }
 
-    // 6. Direct Mailto Project Inquiry
+    // 6. Direct Mailto Inquiry
     window.submitTransmission = function() {
       const feedback = document.getElementById('form-feedback');
       const submitBtn = document.getElementById('btn-send-transmission');
