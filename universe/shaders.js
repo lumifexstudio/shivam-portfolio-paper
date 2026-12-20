@@ -1,10 +1,10 @@
 /* ==========================================================================
-   LUMIFEX — ASTRONOMICAL MASTER SHADERS (HUBBLE & DEEP-SPACE EDITION)
+   LUMIFEX — UNIVERSE SHADERS (CLEAN COSMOS EDITION)
    Developer: Shivam Mishra
-   Precision-Locked, Golden Core Galaxies, Accretion Disk & Diamond Stars
+   Precision-Locked, Golden Core Galaxies, Deep Navy Nebula & Diamond Stars
    ========================================================================== */
 
-// 1. STAR SHADER (BALANCED SOFT CORE & REALISTIC TWINKLE)
+// 1. STAR SHADER
 export const StarShader = {
   vertexShader: /* glsl */ `
     precision highp float;
@@ -70,7 +70,7 @@ export const StarShader = {
   `
 };
 
-// 2. HUBBLE-GRADE GALAXY SHADER (INTENSE GOLDEN CORE + PINK STARBURST KNOTS)
+// 2. GALAXY SHADER
 export const GalaxyShader = {
   vertexShader: /* glsl */ `
     precision highp float;
@@ -97,7 +97,6 @@ export const GalaxyShader = {
       vHII = aHII;
       vRadius = aRadius;
 
-      // Differential Galactic Spin
       float angVel = (1.0 / (aRadius * 0.0055 + 1.0)) * uSpeed;
       float currentAngle = aAngle + uTime * angVel;
 
@@ -126,24 +125,20 @@ export const GalaxyShader = {
       float r = length(uv - vec2(0.5));
       if (r > 0.5) discard;
 
-      // Soft natural round falloff
       float core = exp(-r * r * 24.0);
       float halo = exp(-r * 4.8) * 0.42;
       float alpha = clamp(core + halo, 0.0, 1.0);
 
       vec3 col = vColor;
 
-      // Radiant Golden Core Bloom in Center
       if (vRadius < 110.0) {
         col = mix(col, vec3(1.0, 0.92, 0.65), (1.0 - vRadius / 110.0) * 0.85);
       }
 
-      // Pink HII Star-Forming Regions
       if (vHII > 0.5) {
         col = mix(col, vec3(1.0, 0.32, 0.65), 0.78);
       }
 
-      // Dark Cosmic Dust Lane Absorption
       col *= (1.0 - vDust * 0.72);
 
       gl_FragColor = vec4(col * alpha * 1.45, alpha);
@@ -151,60 +146,7 @@ export const GalaxyShader = {
   `
 };
 
-// 3. BLACK HOLE ACCRETION DISK SHADER (LUMINOUS GRAVITATIONAL ANOMALY)
-export const BlackHoleShader = {
-  vertexShader: /* glsl */ `
-    precision highp float;
-    varying vec2 vUv;
-    varying vec3 vWorldPosition;
-    void main() {
-      vUv = uv;
-      vec4 worldPos = modelMatrix * vec4(position, 1.0);
-      vWorldPosition = worldPos.xyz;
-      gl_Position = projectionMatrix * viewMatrix * worldPos;
-    }
-  `,
-  fragmentShader: /* glsl */ `
-    precision highp float;
-    varying vec2 vUv;
-    varying vec3 vWorldPosition;
-    uniform float uTime;
-
-    float hash(vec2 p) {
-      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-    }
-
-    void main() {
-      vec2 coord = vUv - vec2(0.5);
-      float r = length(coord) * 2.0;
-      float angle = atan(coord.y, coord.x);
-
-      // Event Horizon Void (Pitch Black Inner Core)
-      if (r < 0.36) discard;
-
-      // Swirling Relativistic Plasma Noise
-      float swirl = angle * 2.0 - r * 8.0 + uTime * 0.8;
-      float plasma = sin(swirl) * 0.5 + 0.5;
-      plasma += hash(coord + vec2(uTime * 0.05)) * 0.15;
-
-      // Accretion Ring Boundaries
-      float ring = smoothstep(0.36, 0.44, r) * smoothstep(0.98, 0.55, r);
-
-      // Relativistic Doppler Beaming (Warmer gold on one side, cyan-white on approaching side)
-      vec3 colInner = vec3(1.0, 0.95, 0.8);
-      vec3 colMid = vec3(0.98, 0.65, 0.25);
-      vec3 colOuter = vec3(0.2, 0.75, 1.0);
-
-      vec3 color = mix(colInner, colMid, smoothstep(0.38, 0.62, r));
-      color = mix(color, colOuter, smoothstep(0.62, 0.95, r) * (cos(angle) * 0.35 + 0.65));
-
-      float intensity = ring * (plasma * 0.6 + 0.7);
-      gl_FragColor = vec4(color * intensity * 1.6, ring * 0.85);
-    }
-  `
-};
-
-// 4. PLANET SHADER (FRESNEL ATMOSPHERE)
+// 3. PLANET SHADER
 export const PlanetShader = {
   vertexShader: /* glsl */ `
     precision highp float;
@@ -285,7 +227,7 @@ export const PlanetShader = {
   `
 };
 
-// 5. PLANET RING SHADER
+// 4. PLANET RING SHADER
 export const RingShader = {
   vertexShader: /* glsl */ `
     precision highp float;
@@ -314,7 +256,7 @@ export const RingShader = {
   `
 };
 
-// 6. ICY COMET SHADER (LUMINOUS HEAD & STREAMING TAIL)
+// 5. ICY COMET SHADER
 export const CometShader = {
   vertexShader: /* glsl */ `
     precision highp float;
@@ -341,7 +283,7 @@ export const CometShader = {
   `
 };
 
-// 7. AMBIENT NEBULA SHADER (DEEP SPACE INDIGO & CELESTIAL TEAL)
+// 6. AMBIENT NEBULA SHADER (DEEP SPACE INDIGO & CELESTIAL TEAL)
 export const NebulaShader = {
   vertexShader: /* glsl */ `
     precision highp float;
@@ -383,7 +325,7 @@ export const NebulaShader = {
       vec3 col = mix(uColorBlue, uColorTeal, smoothstep(0.2, 0.65, clouds));
       col = mix(col, uColorMagenta, smoothstep(0.65, 0.95, clouds));
 
-      gl_FragColor = vec4(col * clouds * uIntensity, clouds * 0.5);
+      gl_FragColor = vec4(col * clouds * uIntensity, clouds * 0.45);
     }
   `
 };
