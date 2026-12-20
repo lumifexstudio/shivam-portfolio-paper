@@ -1,7 +1,7 @@
 /* ==========================================================================
-   LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
+   LUMIFEX — MASTER APPLICATION ENGINE (BULLETPROOF 60-120 FPS FLUID MOTION)
    Developer: Shivam Mishra
-   Direct Lenis Scroll Progress Sync (Never Freezes through Contact)
+   Native-Synced Universal Scroll Engine (Continuous Flight from Hero to Contact)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -14,50 +14,7 @@ window.CONTACT = {
 };
 
 // ==========================================================================
-// 1. LENIS SMOOTH SCROLL ENGINE & DIRECT UNIVERSE FLIGHT SYNC
-// ==========================================================================
-let lenisInstance = null;
-(function initSmoothScroll() {
-  if (typeof Lenis !== 'undefined') {
-    lenisInstance = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.5
-    });
-
-    function raf(time) {
-      lenisInstance.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-
-    // KEY FIX: Direct Global Scroll Interpolation (Hero -> About -> Works -> Skills -> Contact)
-    // Never clamps or freezes at Skills!
-    lenisInstance.on('scroll', ({ scroll, limit, velocity }) => {
-      if (typeof ScrollTrigger !== 'undefined') {
-        ScrollTrigger.update();
-      }
-
-      if (window.UNIVERSE && window.UNIVERSE.setScrollProgress) {
-        const globalProgress = limit > 0 ? (scroll / limit) : 0;
-        window.UNIVERSE.setScrollProgress(globalProgress, velocity);
-      }
-    });
-
-    if (typeof ScrollTrigger !== 'undefined') {
-      gsap.ticker.add((time) => {
-        lenisInstance.raf(time * 1000);
-      });
-      gsap.ticker.lagSmoothing(0);
-    }
-  }
-})();
-
-// ==========================================================================
-// 2. 3D UNIVERSE ENGINE
+// 1. 3D UNIVERSE ENGINE INITIALIZATION
 // ==========================================================================
 (function initCosmicWorld() {
   try {
@@ -69,6 +26,53 @@ let lenisInstance = null;
     }
   } catch (err) {
     console.error('Universe Engine Error:', err);
+  }
+})();
+
+// ==========================================================================
+// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM ENGINE (NEVER FREEZES)
+// ==========================================================================
+(function initUniversalFlight() {
+  function updateFlight() {
+    const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+
+    if (window.UNIVERSE && window.UNIVERSE.setScrollProgress) {
+      window.UNIVERSE.setScrollProgress(progress);
+    }
+  }
+
+  // Native Listeners: Guaranteed to run on every single scroll tick!
+  window.addEventListener('scroll', updateFlight, { passive: true });
+  window.addEventListener('resize', updateFlight, { passive: true });
+
+  // Optional Lenis Integration (Smooth Physics without crashing the loop)
+  if (typeof Lenis !== 'undefined') {
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.95
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      updateFlight();
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    if (typeof ScrollTrigger !== 'undefined') {
+      lenis.on('scroll', ScrollTrigger.update);
+    }
+  } else {
+    // Fallback RAF loop
+    function loop() {
+      updateFlight();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
   }
 })();
 
