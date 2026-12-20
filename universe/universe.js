@@ -1,7 +1,7 @@
 /* ==========================================================================
-   LUMIFEX — MASTER ASTRONOMICAL UNIVERSE (INTERSTELLAR EXPEDITION)
+   LUMIFEX — MASTER ASTRONOMICAL UNIVERSE (ENDLESS DEEP SPACE EXPEDITION)
    Developer: Shivam Mishra
-   Barred Spirals, Luminous Black Hole, Deep-Field Ellipticals & Full Flight
+   Continuous Cosmic Warp Tunnel, 60-120 FPS, Infinite Journey through Contact
    ========================================================================== */
 
 import * as THREE from 'three';
@@ -17,23 +17,23 @@ import {
 } from './shaders.js';
 
 export const UNIVERSE_SETTINGS = {
-  farStarsCount: 8500,
-  midStarsCount: 2800,
-  nearStarsCount: 320,
+  farStarsCount: 9500,
+  midStarsCount: 3200,
+  nearStarsCount: 360,
 
-  starBrightness: 1.45,
+  starBrightness: 1.5,
   galaxyBrightness: 1.35,
   galaxySpeed: 0.27,
 
-  clusterBrightness: 1.0,
-  nebulaIntensity: 0.36,
+  clusterBrightness: 1.05,
+  nebulaIntensity: 0.38,
 
   colorTeal: '#2EE6D6',
   colorBlue: '#1B3BFF',
   colorMagenta: '#FF4D7A',
   colorGold: '#FFB44A',
   
-  warpStrength: 0.7,
+  warpStrength: 0.75,
   cameraDamping: 2.8
 };
 
@@ -77,6 +77,7 @@ export class Universe {
     this.saturnGroup = null;
     this.earthGroup = null;
     this.blackHoleGroup = null;
+    this.deepNebulaRift = null;
     this.cometMesh = null;
     this.nebulaMesh = null;
     this.dustMesh = null;
@@ -100,7 +101,7 @@ export class Universe {
     this.canvas = canvas;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 8000);
+    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 9000);
     this.camera.position.set(0, 0, 850);
     this.camera.lookAt(0, 0, 0);
 
@@ -120,20 +121,22 @@ export class Universe {
 
     this.starTexture = this.createRoundStarSprite();
 
-    // Build Entire Cosmic Pantheon
-    this.buildRoundStars();
+    // 1. Continuous Deep Space Star Tunnel (Extending through Contact!)
+    this.buildInfiniteTunnelStars();
+
+    // 2. Celestial Wonders along the Flight Path
     this.buildHubbleGalaxies();
     this.buildDeepFieldEllipticals();
     this.buildPlummerClusters();
     this.buildSaturnAndRings();
     this.buildEarthAndMoon();
-    this.buildLuminousBlackHole();
+    this.buildLuminousBlackHole(); // At Contact Section!
     this.buildIcyComet();
     this.buildAmbientNebula();
     this.buildDustMotes();
     this.buildMeteors();
 
-    // 5-Stage Continuous Deep Flight (Ready for Skills & Contact)
+    // 3. Complete Deep-Space Flight Path from Hero to Contact
     this.initCameraFlyThrough();
     this.bindEvents();
 
@@ -161,11 +164,47 @@ export class Universe {
     return tex;
   }
 
-  buildRoundStars() {
+  // =========================================================================
+  // CONTINUOUS DEEP-SPACE TUNNEL (NEVER RUNS OUT OF STARS ON DEEP SCROLL)
+  // =========================================================================
+  buildInfiniteTunnelStars() {
     const layers = [
-      { count: UNIVERSE_SETTINGS.farStarsCount, sizeMin: 1.0, sizeMax: 1.9, isNear: 0.0, radiusMin: 1900, radiusMax: 3800, brightnessMult: 1.0 },
-      { count: UNIVERSE_SETTINGS.midStarsCount, sizeMin: 2.2, sizeMax: 3.8, isNear: 0.0, radiusMin: 1100, radiusMax: 2700, brightnessMult: 1.35 },
-      { count: UNIVERSE_SETTINGS.nearStarsCount, sizeMin: 5.5, sizeMax: 8.5, isNear: 1.0, radiusMin: 650, radiusMax: 1750, brightnessMult: 1.7 }
+      // Layer 1: Vast Distant Micro-Dust Tunnel (+1000 to -3500 Z-depth)
+      { 
+        count: UNIVERSE_SETTINGS.farStarsCount, 
+        sizeMin: 1.1, 
+        sizeMax: 2.0, 
+        isNear: 0.0, 
+        radiusMin: 1400, 
+        radiusMax: 3600,
+        zMin: -3600,
+        zMax: 1000,
+        brightnessMult: 1.05 
+      },
+      // Layer 2: Mid-Range Twinkling Gems along the Entire Journey
+      { 
+        count: UNIVERSE_SETTINGS.midStarsCount, 
+        sizeMin: 2.2, 
+        sizeMax: 3.8, 
+        isNear: 0.0, 
+        radiusMin: 700, 
+        radiusMax: 2400,
+        zMin: -3200,
+        zMax: 900,
+        brightnessMult: 1.4 
+      },
+      // Layer 3: Passing Beacon Stars with Spikes (Whizzing past as you scroll!)
+      { 
+        count: UNIVERSE_SETTINGS.nearStarsCount, 
+        sizeMin: 5.5, 
+        sizeMax: 8.5, 
+        isNear: 1.0, 
+        radiusMin: 450, 
+        radiusMax: 1600,
+        zMin: -2800,
+        zMax: 850,
+        brightnessMult: 1.75 
+      }
     ];
 
     layers.forEach(cfg => {
@@ -180,15 +219,13 @@ export class Universe {
         const i3 = i * 3;
         const i2 = i * 2;
 
-        const u = Math.random();
-        const v = Math.random();
-        const theta = u * 2.0 * Math.PI;
-        const phi = Math.acos(2.0 * v - 1.0);
+        const theta = Math.random() * Math.PI * 2;
         const r = cfg.radiusMin + Math.random() * (cfg.radiusMax - cfg.radiusMin);
 
-        pos[i3] = r * Math.sin(phi) * Math.cos(theta);
-        pos[i3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-        pos[i3 + 2] = r * Math.cos(phi);
+        pos[i3] = Math.cos(theta) * r;
+        pos[i3 + 1] = Math.sin(theta) * r;
+        // Continuous distribution along the entire scroll tunnel!
+        pos[i3 + 2] = cfg.zMin + Math.random() * (cfg.zMax - cfg.zMin);
 
         sizes[i] = cfg.sizeMin + Math.random() * (cfg.sizeMax - cfg.sizeMin);
 
@@ -229,9 +266,6 @@ export class Universe {
     });
   }
 
-  // =========================================================================
-  // HUBBLE-STYLE BARRED SPIRAL GALAXIES (GOLDEN CORE + BLUE ARMS)
-  // =========================================================================
   makeGalaxy({ arms = 4, radius = 520, tilt = new THREE.Euler(), pos = new THREE.Vector3(), colorCore = '#FFE1A0', colorArm = '#6AA6FF', count = 14000, seed = 1, speed = 0.17 }) {
     let s = seed;
     const geo = new THREE.BufferGeometry();
@@ -307,7 +341,7 @@ export class Universe {
   }
 
   buildHubbleGalaxies() {
-    // 1. Cyan-Ice Barred Galaxy (Top-Left)
+    // 1. Cyan Barred Spiral (Hero Left)
     this.makeGalaxy({
       arms: 3,
       radius: 340,
@@ -320,7 +354,7 @@ export class Universe {
       speed: UNIVERSE_SETTINGS.galaxySpeed
     });
 
-    // 2. Majestic Golden Spiral (Top-Right — Like Reference Image 3!)
+    // 2. Majestic Golden Spiral (Hero Right)
     this.makeGalaxy({
       arms: 4,
       radius: 540,
@@ -332,13 +366,23 @@ export class Universe {
       seed: 42,
       speed: -UNIVERSE_SETTINGS.galaxySpeed
     });
+
+    // 3. NEW: Deep Space Andromeda Spiral (Appears at Skills & Contact!)
+    this.makeGalaxy({
+      arms: 3,
+      radius: 460,
+      tilt: new THREE.Euler(THREE.MathUtils.degToRad(62), THREE.MathUtils.degToRad(40), THREE.MathUtils.degToRad(15)),
+      pos: new THREE.Vector3(-1400, -850, -2600),
+      colorCore: '#FDE68A',
+      colorArm: '#C084FC', // Deep Cosmic Violet/Amethyst Arms
+      count: 12000,
+      seed: 777,
+      speed: UNIVERSE_SETTINGS.galaxySpeed * 0.9
+    });
   }
 
-  // =========================================================================
-  // DEEP FIELD SMUDGES (NASA DISTANT ELLIPTICAL GALAXIES)
-  // =========================================================================
   buildDeepFieldEllipticals() {
-    const count = 45;
+    const count = 55;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
@@ -346,14 +390,14 @@ export class Universe {
 
     for (let i = 0; i < count; i++) {
       const i3 = i * 3;
-      pos[i3] = (Math.random() - 0.5) * 4500;
-      pos[i3 + 1] = (Math.random() - 0.5) * 3500;
-      pos[i3 + 2] = -2200 - Math.random() * 2600;
+      pos[i3] = (Math.random() - 0.5) * 5000;
+      pos[i3 + 1] = (Math.random() - 0.5) * 4000;
+      pos[i3 + 2] = -1500 - Math.random() * 3000;
 
       const c = new THREE.Color(palette[Math.floor(Math.random() * palette.length)]);
-      col[i3] = c.r * 1.2;
-      col[i3 + 1] = c.g * 1.2;
-      col[i3 + 2] = c.b * 1.2;
+      col[i3] = c.r * 1.3;
+      col[i3 + 1] = c.g * 1.3;
+      col[i3 + 2] = c.b * 1.3;
     }
 
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -364,7 +408,7 @@ export class Universe {
       vertexColors: true,
       blending: THREE.AdditiveBlending,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.75,
       depthWrite: false,
       map: this.starTexture
     });
@@ -418,6 +462,8 @@ export class Universe {
 
     createPlummerCluster(1800, 36, new THREE.Vector3(-1050, -520, -1500), '#FEF08A', '#38BDF8');
     createPlummerCluster(1600, 32, new THREE.Vector3(1100, -550, -1650), '#FFFBEB', '#93C5FD');
+    // Cluster greeting you during Contact section!
+    createPlummerCluster(2000, 42, new THREE.Vector3(850, -1100, -2800), '#F472B6', '#38BDF8');
   }
 
   buildSaturnAndRings() {
@@ -483,21 +529,19 @@ export class Universe {
   }
 
   // =========================================================================
-  // LUMINOUS COSMIC SINGULARITY / BLACK HOLE (READY FOR SKILLS & CONTACT!)
+  // LUMINOUS COSMIC SINGULARITY (REVEALED IN DEEP SPACE AT CONTACT SECTION!)
   // =========================================================================
   buildLuminousBlackHole() {
     this.blackHoleGroup = new THREE.Group();
-    // Positioned deep in space along future scroll path
-    this.blackHoleGroup.position.set(220, -780, -2250);
+    // Positioned right ahead at Contact flight destination
+    this.blackHoleGroup.position.set(0, -950, -2950);
 
-    // 1. Pitch Black Event Horizon Sphere
-    const sphereGeo = new THREE.IcosahedronGeometry(62, 4);
+    const sphereGeo = new THREE.IcosahedronGeometry(68, 4);
     const sphereMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
     const coreMesh = new THREE.Mesh(sphereGeo, sphereMat);
     this.blackHoleGroup.add(coreMesh);
 
-    // 2. Relativistic Swirling Accretion Disk
-    const diskGeo = new THREE.PlaneGeometry(360, 360);
+    const diskGeo = new THREE.PlaneGeometry(420, 420);
     const diskMat = new THREE.ShaderMaterial({
       vertexShader: BlackHoleShader.vertexShader,
       fragmentShader: BlackHoleShader.fragmentShader,
@@ -510,8 +554,8 @@ export class Universe {
       blending: THREE.AdditiveBlending
     });
     const diskMesh = new THREE.Mesh(diskGeo, diskMat);
-    diskMesh.rotation.x = THREE.MathUtils.degToRad(72);
-    diskMesh.rotation.y = THREE.MathUtils.degToRad(-25);
+    diskMesh.rotation.x = THREE.MathUtils.degToRad(74);
+    diskMesh.rotation.y = THREE.MathUtils.degToRad(-20);
     this.blackHoleGroup.add(diskMesh);
 
     this.scene.add(this.blackHoleGroup);
@@ -578,14 +622,14 @@ export class Universe {
   }
 
   buildDustMotes() {
-    const count = 1100;
+    const count = 1200;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
 
     for (let i = 0; i < count * 3; i += 3) {
-      pos[i] = (Math.random() - 0.5) * 1800;
-      pos[i + 1] = (Math.random() - 0.5) * 1800;
-      pos[i + 2] = (Math.random() - 0.5) * 1400 + 400;
+      pos[i] = (Math.random() - 0.5) * 2000;
+      pos[i + 1] = (Math.random() - 0.5) * 2000;
+      pos[i + 2] = -2400 + Math.random() * 3200;
     }
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 
@@ -665,20 +709,20 @@ export class Universe {
   }
 
   // =========================================================================
-  // 5-STAGE CONTINUOUS FLIGHT PATH (READY TO UNLOCK SKILLS & CONTACT)
+  // COMPLETE 5-STAGE DEEP SPACE EXPEDITION (HERO TO CONTACT DESTINATION)
   // =========================================================================
   initCameraFlyThrough() {
     const points = [
-      new THREE.Vector3(0, 0, 850),          // 0.0: Hero (Barred Galaxies Vista)
-      new THREE.Vector3(-45, -130, 500),     // 0.25: About (Passing Earth)
-      new THREE.Vector3(60, -300, 150),      // 0.50: Works Start (Passing Saturn)
-      new THREE.Vector3(-30, -540, -450),    // 0.75: Works Spiral (Through Nebula)
-      new THREE.Vector3(0, -820, -1400)      // 1.0: Deep Space Singularity (Skills/Contact)
+      new THREE.Vector3(0, 0, 850),          // 0.00: Hero (Barred Spirals Vista)
+      new THREE.Vector3(-45, -130, 480),     // 0.22: About (Passing Earth)
+      new THREE.Vector3(65, -310, 120),      // 0.48: Works (Orbiting Saturn)
+      new THREE.Vector3(-35, -560, -550),    // 0.72: Skills (Deep Violet Andromeda)
+      new THREE.Vector3(0, -920, -1850)      // 1.00: Contact (Entering Black Hole Orbit!)
     ];
 
     this.cameraPath = new THREE.CatmullRomCurve3(points);
     this.camera.position.copy(points[0]);
-    this.camera.lookAt(0, 0, -700);
+    this.camera.lookAt(0, 0, -800);
   }
 
   setScrollProgress(progress, velocity = 0) {
@@ -720,7 +764,7 @@ export class Universe {
     const dt = this.clock.getDelta();
     const elapsedTime = this.clock.getElapsedTime();
 
-    // 1. Camera Flight Progress
+    // 1. Camera Flight Along Deep Tunnel
     const damp = 1.0 - Math.exp(-dt * UNIVERSE_SETTINGS.cameraDamping);
     this.scrollProgress += (this.targetScrollProgress - this.scrollProgress) * damp;
     this.dampedVelocity += (this.scrollVelocity - this.dampedVelocity) * damp;
@@ -741,6 +785,7 @@ export class Universe {
 
       this.camera.position.set(camX, camY, camZ);
 
+      // Camera continuously focuses forward through the deep tunnel
       const lookX = p.x * 0.25 + this.mouseX * 25.0;
       const lookY = p.y * 0.25 - this.mouseY * 20.0;
       const lookZ = p.z - 750.0;
@@ -792,7 +837,7 @@ export class Universe {
 
     this.updateMeteors();
 
-    // 60-120 FPS Direct Hardware Render
+    // Direct WebGL 60-120 FPS
     this.renderer.render(this.scene, this.camera);
   }
 }
