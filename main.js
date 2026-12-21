@@ -1,7 +1,7 @@
 /* ==========================================================================
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Developer: Shivam Mishra
-   Full Dual-Typography Sync (Hero, About & Skills) + Pocket Galaxy
+   Lenis Physics + Non-Stop Continuous Flight + Pocket Galaxy Warp
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -30,7 +30,7 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM ENGINE (HERO TO CONTACT)
+// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM ENGINE (NON-STOP HERO TO CONTACT)
 // ==========================================================================
 (function initUniversalFlight() {
   function updateFlight() {
@@ -43,9 +43,11 @@ window.CONTACT = {
     }
   }
 
+  // Native Listeners: Guaranteed to run on every single scroll tick!
   window.addEventListener('scroll', updateFlight, { passive: true });
   window.addEventListener('resize', updateFlight, { passive: true });
 
+  // Lenis Smooth Scroll Engine (Momentum curve with zero loop clash)
   if (typeof Lenis !== 'undefined') {
     const lenis = new Lenis({
       duration: 1.15,
@@ -74,98 +76,55 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 3. ULTRA-RESPONSIVE NAV SCROLLSPY (ABOUT ➔ WORKS ➔ SKILLS ➔ CONTACT)
+// 3. VISUVATE DOCK MORPHING & ACTIVE NAV TRACKING
 // ==========================================================================
 (function initSmartNav() {
   function setupNav() {
     const header = document.getElementById('site-header');
     const navLinks = document.getElementById('nav-links');
     const activeLine = document.getElementById('nav-active-line');
-    if (!header || !navLinks) return;
+    if (!header || typeof ScrollTrigger === 'undefined') return;
 
-    const navItems = navLinks.querySelectorAll('.nav-item');
-    const sections = ['about', 'works', 'skills', 'contact'];
-    let currentActiveId = null;
+    ScrollTrigger.create({
+      trigger: "#hero",
+      start: "center top",
+      onEnter: () => header.classList.add('is-scrolled'),
+      onLeaveBack: () => header.classList.remove('is-scrolled')
+    });
 
-    function setIndicator(link) {
-      if (!activeLine || !link) return;
-      navItems.forEach(i => i.classList.remove('is-active'));
-      link.classList.add('is-active');
+    if (activeLine && navLinks) {
+      const navItems = navLinks.querySelectorAll('.nav-item');
+      const sections = ['about', 'works', 'skills', 'contact'];
 
-      const linkRect = link.getBoundingClientRect();
-      const parentRect = navLinks.getBoundingClientRect();
+      sections.forEach(id => {
+        const sec = document.getElementById(id);
+        const link = navLinks.querySelector(`[data-nav="${id}"]`);
+        if (!sec || !link) return;
 
-      gsap.to(activeLine, {
-        x: linkRect.left - parentRect.left,
-        width: linkRect.width,
-        scaleX: 1,
-        duration: 0.35,
-        ease: "power2.out",
-        overwrite: "auto"
+        ScrollTrigger.create({
+          trigger: sec,
+          start: "top 45%",
+          end: "bottom 45%",
+          onEnter: () => updateLine(link),
+          onEnterBack: () => updateLine(link)
+        });
       });
-    }
 
-    function clearIndicator() {
-      if (!activeLine) return;
-      navItems.forEach(i => i.classList.remove('is-active'));
-      gsap.to(activeLine, {
-        scaleX: 0,
-        duration: 0.25,
-        ease: "power2.out",
-        overwrite: "auto"
-      });
-      currentActiveId = null;
-    }
-
-    function checkNavScroll() {
-      const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
-
-      if (scrollY > 100) {
-        header.classList.add('is-scrolled');
-      } else {
-        header.classList.remove('is-scrolled');
-      }
-
-      const hero = document.getElementById('hero');
-      if (hero) {
-        const heroRect = hero.getBoundingClientRect();
-        if (heroRect.bottom > window.innerHeight * 0.55) {
-          if (currentActiveId !== null) clearIndicator();
-          return;
-        }
-      }
-
-      const viewTrigger = window.innerHeight * 0.45;
-      let activeId = null;
-
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      if (scrollY >= maxScroll - 60) {
-        activeId = 'contact';
-      } else {
-        for (let i = 0; i < sections.length; i++) {
-          const sec = document.getElementById(sections[i]);
-          if (sec) {
-            const rect = sec.getBoundingClientRect();
-            if (rect.top <= viewTrigger && rect.bottom > viewTrigger) {
-              activeId = sections[i];
-              break;
-            }
-          }
-        }
-      }
-
-      if (activeId && activeId !== currentActiveId) {
-        currentActiveId = activeId;
-        const targetLink = navLinks.querySelector(`[data-nav="${activeId}"]`);
-        if (targetLink) {
-          setIndicator(targetLink);
-        }
+      function updateLine(link) {
+        navItems.forEach(i => i.classList.remove('is-active'));
+        link.classList.add('is-active');
+        const rect = link.getBoundingClientRect();
+        const parentRect = navLinks.getBoundingClientRect();
+        gsap.to(activeLine, {
+          x: rect.left - parentRect.left,
+          width: rect.width,
+          scaleX: 1,
+          duration: 0.35,
+          ease: "power2.out",
+          overwrite: "auto"
+        });
       }
     }
-
-    window.addEventListener('scroll', checkNavScroll, { passive: true });
-    window.addEventListener('resize', checkNavScroll, { passive: true });
-    checkNavScroll();
   }
 
   if (document.readyState === 'loading') {
@@ -176,11 +135,9 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 4. DUAL TYPOGRAPHY ENGINE (HERO, ABOUT & SKILLS FULLY SYNCED)
-//    BIG HEADINGS = CINEMATIC BLUR-IN
-//    SMALL SUB-LINES = KINETIC ROLLING WORDS
+// 4. KINETIC WORD REVEAL (HERO & ABOUT TEXT)
 // ==========================================================================
-(function initDualTypography() {
+(function initWordReveal() {
   if (typeof gsap === 'undefined') return;
 
   function splitWords(node) {
@@ -210,92 +167,37 @@ window.CONTACT = {
     }
   }
 
-  // 1. Prepare all small sublines for kinetic rolling words
+  const heroTitle = document.querySelector('.hero-title');
   const heroSub = document.querySelector('.hero-subtitle');
+  const aboutHeadline = document.querySelector('.about-headline');
   const aboutPs = document.querySelectorAll('.about-p');
-  const skillsSub = document.querySelector('.skills-subline');
 
+  if (heroTitle) splitWords(heroTitle);
   if (heroSub) splitWords(heroSub);
+  if (aboutHeadline) splitWords(aboutHeadline);
   aboutPs.forEach(p => splitWords(p));
-  if (skillsSub) splitWords(skillsSub);
 
-  // --- A. HERO SECTION ENTRANCE ---
-  const heroLines = document.querySelectorAll('.hero-title .title-line');
-  if (heroLines.length > 0) {
-    gsap.fromTo(heroLines,
-      {
-        opacity: 0,
-        filter: "blur(18px)",
-        y: 40,
-        scale: 0.98
-      },
-      {
-        opacity: 1,
-        filter: "blur(0px)",
-        y: 0,
-        scale: 1,
-        duration: 1.15,
-        stagger: 0.18,
-        delay: 0.2,
-        ease: "power3.out",
-        onComplete: () => {
-          gsap.set(heroLines, { clearProps: "filter" });
-        }
-      }
-    );
-  }
-
-  const heroSubWords = document.querySelectorAll('.hero-subtitle .word');
-  if (heroSubWords.length > 0) {
-    gsap.fromTo(heroSubWords, 
+  const heroWords = document.querySelectorAll('.hero-title .word, .hero-subtitle .word');
+  if (heroWords.length > 0) {
+    gsap.fromTo(heroWords, 
       { opacity: 0, y: "115%" },
       {
         opacity: 1,
         y: "0%",
         duration: 0.85,
         ease: "power3.out",
-        stagger: 0.025,
-        delay: 0.55,
+        stagger: 0.035,
+        delay: 0.2,
         onComplete: () => {
-          gsap.set(heroSubWords, { clearProps: "transform,opacity" });
+          gsap.set(heroWords, { clearProps: "transform,opacity" });
         }
       }
     );
   }
 
-  // --- B. ABOUT SECTION ON SCROLL ---
   if (typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
-
-    const aboutHeadline = document.querySelector('.about-headline');
-    if (aboutHeadline) {
-      gsap.fromTo(aboutHeadline,
-        {
-          opacity: 0,
-          filter: "blur(18px)",
-          y: 40,
-          scale: 0.98
-        },
-        {
-          scrollTrigger: {
-            trigger: "#about",
-            start: "top 75%",
-            once: true
-          },
-          opacity: 1,
-          filter: "blur(0px)",
-          y: 0,
-          scale: 1,
-          duration: 1.1,
-          ease: "power3.out",
-          onComplete: () => {
-            gsap.set(aboutHeadline, { clearProps: "filter" });
-          }
-        }
-      );
-    }
-
-    const aboutWords = document.querySelectorAll('.about-p .word');
+    const aboutWords = document.querySelectorAll('.about-headline .word, .about-p .word');
     if (aboutWords.length > 0) {
       gsap.fromTo(aboutWords,
         { opacity: 0, y: "115%" },
@@ -304,10 +206,10 @@ window.CONTACT = {
           y: "0%",
           duration: 0.85,
           ease: "power3.out",
-          stagger: 0.018,
+          stagger: 0.02,
           scrollTrigger: {
-            trigger: ".about-right",
-            start: "top 78%",
+            trigger: "#about",
+            start: "top 75%",
             once: true
           },
           onComplete: () => {
@@ -315,64 +217,6 @@ window.CONTACT = {
           }
         }
       );
-    }
-
-    // --- C. SKILLS SECTION ON SCROLL (HEADLINE BLUR-IN + SUBLINE WORD ROLL) ---
-    const skillsHeader = document.querySelector('.skills-header');
-    const skillsHeadline = document.querySelector('.skills-headline');
-    const skillsWords = document.querySelectorAll('.skills-subline .word');
-
-    if (skillsHeader) {
-      // 1. Big Skills Headline: Blur-In
-      if (skillsHeadline) {
-        gsap.fromTo(skillsHeadline,
-          {
-            opacity: 0,
-            filter: "blur(18px)",
-            y: 40,
-            scale: 0.98
-          },
-          {
-            scrollTrigger: {
-              trigger: skillsHeader,
-              start: "top 82%",
-              once: true
-            },
-            opacity: 1,
-            filter: "blur(0px)",
-            y: 0,
-            scale: 1,
-            duration: 1.1,
-            ease: "power3.out",
-            onComplete: () => {
-              gsap.set(skillsHeadline, { clearProps: "filter" });
-            }
-          }
-        );
-      }
-
-      // 2. Small Skills Subline: Kinetic Rolling Words
-      if (skillsWords.length > 0) {
-        gsap.fromTo(skillsWords,
-          { opacity: 0, y: "115%" },
-          {
-            scrollTrigger: {
-              trigger: skillsHeader,
-              start: "top 82%",
-              once: true
-            },
-            opacity: 1,
-            y: "0%",
-            duration: 0.85,
-            stagger: 0.018,
-            delay: 0.25,
-            ease: "power3.out",
-            onComplete: () => {
-              gsap.set(skillsWords, { clearProps: "transform,opacity" });
-            }
-          }
-        );
-      }
     }
   }
 })();
@@ -581,6 +425,7 @@ window.CONTACT = {
 
     if (!launchBtn || !terminalWrap || !portalWrap) return;
 
+    // 1. BLUR-IN SCROLL REVEAL (TEXT + ORB + BUTTON)
     const revealItems = document.querySelectorAll('.contact-reveal-item');
     if (revealItems.length > 0 && typeof ScrollTrigger !== 'undefined') {
       gsap.fromTo(revealItems, 
@@ -610,6 +455,7 @@ window.CONTACT = {
       );
     }
 
+    // 2. 3D MAGNETIC TILT ON POCKET GALAXY ORB
     if (orb) {
       orb.addEventListener('mousemove', (e) => {
         const rect = orb.getBoundingClientRect();
@@ -637,6 +483,7 @@ window.CONTACT = {
       orb.addEventListener('click', triggerShockwaveOpen);
     }
 
+    // 3. SHOCKWAVE WARP TRIGGER (BUTTON & ORB CLICK)
     launchBtn.addEventListener('click', triggerShockwaveOpen);
 
     function triggerShockwaveOpen() {
@@ -675,6 +522,7 @@ window.CONTACT = {
       });
     }
 
+    // 4. CLOSE TERMINAL BACK TO PORTAL
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
         gsap.to(terminalWrap, {
@@ -706,6 +554,7 @@ window.CONTACT = {
       });
     }
 
+    // 5. 1-CLICK COPY EMAIL UTILITY WITH VISUAL CONFIRMATION
     if (copyMailBtn && copyText) {
       copyMailBtn.addEventListener('click', () => {
         navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
@@ -722,6 +571,7 @@ window.CONTACT = {
       });
     }
 
+    // 6. SUBMIT TRANSMISSION
     window.submitTransmission = function() {
       const feedback = document.getElementById('form-feedback');
       const submitBtn = document.getElementById('btn-send-transmission');
