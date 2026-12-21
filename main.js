@@ -1,7 +1,7 @@
 /* ==========================================================================
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Developer: Shivam Mishra
-   Big Headlines (Cinematic Blur-In) + Small Lines (Kinetic Word-Roll)
+   Full Dual-Typography Sync (Hero, About & Skills) + Pocket Galaxy
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -176,14 +176,13 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 4. DUAL TYPOGRAPHY ENGINE:
+// 4. DUAL TYPOGRAPHY ENGINE (HERO, ABOUT & SKILLS FULLY SYNCED)
 //    BIG HEADINGS = CINEMATIC BLUR-IN
 //    SMALL SUB-LINES = KINETIC ROLLING WORDS
 // ==========================================================================
 (function initDualTypography() {
   if (typeof gsap === 'undefined') return;
 
-  // Splitter utility ONLY for small body lines (Hero Subtitle & About Paragraphs)
   function splitWords(node) {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.textContent;
@@ -211,15 +210,16 @@ window.CONTACT = {
     }
   }
 
-  // 1. Prepare small lines for kinetic rolling words
+  // 1. Prepare all small sublines for kinetic rolling words
   const heroSub = document.querySelector('.hero-subtitle');
   const aboutPs = document.querySelectorAll('.about-p');
+  const skillsSub = document.querySelector('.skills-subline');
 
   if (heroSub) splitWords(heroSub);
   aboutPs.forEach(p => splitWords(p));
+  if (skillsSub) splitWords(skillsSub);
 
   // --- A. HERO SECTION ENTRANCE ---
-  // 1. Big Headline: Cinematic Blur-In (Lines de-blur into crisp view!)
   const heroLines = document.querySelectorAll('.hero-title .title-line');
   if (heroLines.length > 0) {
     gsap.fromTo(heroLines,
@@ -245,7 +245,6 @@ window.CONTACT = {
     );
   }
 
-  // 2. Small Subtitle: Kinetic Rolling Words (Words roll up from below)
   const heroSubWords = document.querySelectorAll('.hero-subtitle .word');
   if (heroSubWords.length > 0) {
     gsap.fromTo(heroSubWords, 
@@ -268,7 +267,6 @@ window.CONTACT = {
   if (typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
 
-    // 1. Big Headline: Cinematic Blur-In on Scroll
     const aboutHeadline = document.querySelector('.about-headline');
     if (aboutHeadline) {
       gsap.fromTo(aboutHeadline,
@@ -297,7 +295,6 @@ window.CONTACT = {
       );
     }
 
-    // 2. Small Body Paragraphs: Kinetic Rolling Words on Scroll
     const aboutWords = document.querySelectorAll('.about-p .word');
     if (aboutWords.length > 0) {
       gsap.fromTo(aboutWords,
@@ -320,31 +317,62 @@ window.CONTACT = {
       );
     }
 
-    // --- C. SKILLS HEADLINE BLUR-IN ---
+    // --- C. SKILLS SECTION ON SCROLL (HEADLINE BLUR-IN + SUBLINE WORD ROLL) ---
+    const skillsHeader = document.querySelector('.skills-header');
     const skillsHeadline = document.querySelector('.skills-headline');
-    if (skillsHeadline) {
-      gsap.fromTo(skillsHeadline,
-        {
-          opacity: 0,
-          filter: "blur(18px)",
-          y: 35
-        },
-        {
-          scrollTrigger: {
-            trigger: "#skills",
-            start: "top 78%",
-            once: true
+    const skillsWords = document.querySelectorAll('.skills-subline .word');
+
+    if (skillsHeader) {
+      // 1. Big Skills Headline: Blur-In
+      if (skillsHeadline) {
+        gsap.fromTo(skillsHeadline,
+          {
+            opacity: 0,
+            filter: "blur(18px)",
+            y: 40,
+            scale: 0.98
           },
-          opacity: 1,
-          filter: "blur(0px)",
-          y: 0,
-          duration: 1.05,
-          ease: "power3.out",
-          onComplete: () => {
-            gsap.set(skillsHeadline, { clearProps: "filter" });
+          {
+            scrollTrigger: {
+              trigger: skillsHeader,
+              start: "top 82%",
+              once: true
+            },
+            opacity: 1,
+            filter: "blur(0px)",
+            y: 0,
+            scale: 1,
+            duration: 1.1,
+            ease: "power3.out",
+            onComplete: () => {
+              gsap.set(skillsHeadline, { clearProps: "filter" });
+            }
           }
-        }
-      );
+        );
+      }
+
+      // 2. Small Skills Subline: Kinetic Rolling Words
+      if (skillsWords.length > 0) {
+        gsap.fromTo(skillsWords,
+          { opacity: 0, y: "115%" },
+          {
+            scrollTrigger: {
+              trigger: skillsHeader,
+              start: "top 82%",
+              once: true
+            },
+            opacity: 1,
+            y: "0%",
+            duration: 0.85,
+            stagger: 0.018,
+            delay: 0.25,
+            ease: "power3.out",
+            onComplete: () => {
+              gsap.set(skillsWords, { clearProps: "transform,opacity" });
+            }
+          }
+        );
+      }
     }
   }
 })();
@@ -553,7 +581,6 @@ window.CONTACT = {
 
     if (!launchBtn || !terminalWrap || !portalWrap) return;
 
-    // 1. Blur-In Scroll Reveal on Contact Section
     const revealItems = document.querySelectorAll('.contact-reveal-item');
     if (revealItems.length > 0 && typeof ScrollTrigger !== 'undefined') {
       gsap.fromTo(revealItems, 
@@ -583,7 +610,6 @@ window.CONTACT = {
       );
     }
 
-    // 2. 3D Magnetic Tilt on Pocket Galaxy Orb
     if (orb) {
       orb.addEventListener('mousemove', (e) => {
         const rect = orb.getBoundingClientRect();
@@ -611,7 +637,6 @@ window.CONTACT = {
       orb.addEventListener('click', triggerShockwaveOpen);
     }
 
-    // 3. Shockwave Warp Launch
     launchBtn.addEventListener('click', triggerShockwaveOpen);
 
     function triggerShockwaveOpen() {
@@ -650,7 +675,6 @@ window.CONTACT = {
       });
     }
 
-    // 4. Close Terminal Back to Orb
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
         gsap.to(terminalWrap, {
@@ -682,7 +706,6 @@ window.CONTACT = {
       });
     }
 
-    // 5. 1-Click Copy Email
     if (copyMailBtn && copyText) {
       copyMailBtn.addEventListener('click', () => {
         navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
@@ -699,7 +722,6 @@ window.CONTACT = {
       });
     }
 
-    // 6. Direct Mailto Inquiry
     window.submitTransmission = function() {
       const feedback = document.getElementById('form-feedback');
       const submitBtn = document.getElementById('btn-send-transmission');
