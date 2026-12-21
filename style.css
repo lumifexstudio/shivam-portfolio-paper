@@ -1484,3 +1484,24 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .exp-dot, .scroll-pill, .orb-swirl-galaxy, .orb-pulsar-core, .orb-orbit-ring { animation: none; }
 }
+/* ==========================================================================
+   FLUID SMOKE CURSOR LAYER
+   ========================================================================== */
+
+#cursor-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99999;
+  pointer-events: none;
+  background: transparent !important;
+}
+
+/* Hide default cursor on desktop devices so the smoke shines! */
+@media (hover: hover) and (pointer: fine) {
+  body, a, button, input, textarea, select {
+    cursor: none !important;
+  }
+}
