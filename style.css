@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMIFEX — MASTER STYLESHEET (VISUVATE OBSIDIAN GLASS & HOLOGRAPHIC GLARE)
+   LUMIFEX — MASTER STYLESHEET (VISUVATE OBSIDIAN GLASS & SCI-FI HUD COCKPIT)
    Developer: Shivam Mishra
    ========================================================================== */
 
@@ -161,7 +161,6 @@ html, body {
   color: #ffffff;
 }
 
-/* Scrolled Floating Pill Dock */
 .site-header.is-scrolled {
   top: 1.1rem;
   padding: 0 1rem;
@@ -206,7 +205,6 @@ html, body {
   color: #ffffff;
 }
 
-/* Sliding Electric Indicator */
 .nav-active-line {
   position: absolute;
   bottom: 0;
@@ -540,6 +538,7 @@ main {
   margin-top: 1.8rem;
 }
 
+/* VISUVATE SIGNATURE OBSIDIAN GLASS CARDS */
 .about-card {
   position: relative;
   border-radius: 22px;
@@ -604,7 +603,7 @@ main {
 }
 
 /* ==========================================================================
-   WORKS SECTION — 3D HELICAL STAIRCASE & HOLOGRAPHIC GLARE
+   WORKS SECTION — 3D HELICAL STAIRCASE & SOFT HOLOGRAPHIC GLARE
    ========================================================================== */
 
 .visuvate-works-section {
@@ -677,7 +676,6 @@ main {
   text-decoration: none;
 }
 
-/* HOLOGRAPHIC 3D GLASS CARD & LIVING GLARE REFLECTION */
 .helix-card-glass {
   position: relative;
   width: 100%;
@@ -689,21 +687,20 @@ main {
   overflow: hidden;
   will-change: transform;
   transform-style: preserve-3d;
-  /* Smooth reset transition when mouse leaves */
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
               border-color 0.35s ease, 
               box-shadow 0.35s ease;
 }
 
-/* Moving Light Reflection Sheen (Following Mouse) */
+/* SOFT VELVETY HOLOGRAPHIC GLARE (30% Softer & Non-Intrusive!) */
 .helix-card-glass::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle 320px at var(--glare-x, 50%) var(--glare-y, 50%), 
-              rgba(255, 255, 255, 0.26) 0%, 
-              rgba(56, 189, 248, 0.1) 40%, 
-              transparent 75%);
+  background: radial-gradient(circle 300px at var(--glare-x, 50%) var(--glare-y, 50%), 
+              rgba(255, 255, 255, 0.17) 0%, 
+              rgba(56, 189, 248, 0.06) 42%, 
+              transparent 72%);
   opacity: var(--glare-opacity, 0);
   pointer-events: none;
   transition: opacity 0.3s ease;
@@ -1104,20 +1101,26 @@ main {
   animation: pulseOpacity 2s infinite;
 }
 
-/* EXPANDED TERMINAL COCKPIT */
+/* ==========================================================================
+   EXPANDED SCI-FI HUD COMMAND COCKPIT
+   ========================================================================== */
+
 .contact-terminal-wrap {
   width: 100%;
   border-radius: 26px;
-  background: rgba(10, 12, 17, 0.85) !important;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  /* Translucent frosted space shield — Stars drift behind it! */
+  background: rgba(10, 12, 18, 0.78) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), 0 30px 80px -20px rgba(0, 0, 0, 0.95);
   overflow: hidden;
   padding: 2rem 2.5rem 3rem 2.5rem;
   will-change: transform, opacity;
+  position: relative;
 }
 
+/* Sci-Fi Top Telemetry Bar with Live Audio Frequency Waveform */
 .terminal-top-bar {
   display: flex;
   align-items: center;
@@ -1125,6 +1128,7 @@ main {
   padding-bottom: 1.8rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: 2.2rem;
+  gap: 1rem;
 }
 
 .terminal-meta {
@@ -1146,6 +1150,49 @@ main {
   font-weight: 700;
   letter-spacing: 0.14em;
   color: #94a3b8;
+}
+
+/* Live Animated Radio Waveform Bars */
+.terminal-waveform {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 14px;
+  margin-left: 0.5rem;
+}
+
+.freq-bar {
+  width: 2.5px;
+  background: var(--accent-cyan);
+  border-radius: 99px;
+  box-shadow: 0 0 6px var(--accent-cyan);
+  animation: wavePulse 1.2s ease-in-out infinite alternate;
+}
+
+.bar-1 { height: 40%; animation-delay: 0.1s; }
+.bar-2 { height: 90%; animation-delay: 0.3s; }
+.bar-3 { height: 60%; animation-delay: 0.15s; }
+.bar-4 { height: 100%; animation-delay: 0.45s; }
+.bar-5 { height: 35%; animation-delay: 0.2s; }
+
+@keyframes wavePulse {
+  0% { transform: scaleY(0.25); opacity: 0.45; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+/* Telemetry Coordinate Label */
+.terminal-telemetry {
+  font-family: monospace, var(--font-sans);
+  font-size: 0.74rem;
+  color: #64748b;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.telemetry-sep {
+  color: var(--accent-cyan);
 }
 
 .btn-terminal-close {
@@ -1185,7 +1232,7 @@ main {
   gap: 1.3rem;
   padding: 1.4rem 1.6rem;
   border-radius: 18px;
-  background: rgba(14, 16, 24, 0.75);
+  background: rgba(14, 16, 24, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.1);
   text-decoration: none;
   overflow: hidden;
@@ -1199,13 +1246,14 @@ main {
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
 }
 
+/* Pulsing Active Line for WhatsApp */
 .priority-whatsapp {
   border-color: rgba(37, 211, 102, 0.35);
 }
 
 .priority-whatsapp:hover {
   border-color: #25D366;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7), 0 0 25px rgba(37, 211, 102, 0.2);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7), 0 0 25px rgba(37, 211, 102, 0.25);
 }
 
 .card-icon-wrap {
@@ -1344,24 +1392,26 @@ main {
   letter-spacing: 0.02em;
 }
 
+/* QUANTUM GLOWING INPUTFROST FIELDS */
 .form-group input,
 .form-group textarea {
   width: 100%;
   padding: 0.85rem 1.1rem;
   border-radius: 12px;
-  background: rgba(8, 10, 16, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(6, 8, 14, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
   font-family: var(--font-sans);
   font-size: 0.94rem;
   outline: none;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
 .form-group input:focus,
 .form-group textarea:focus {
+  background: rgba(10, 14, 26, 0.88);
   border-color: var(--accent-cyan);
-  box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.15);
 }
 
 .form-group textarea { resize: vertical; }
@@ -1383,7 +1433,7 @@ main {
 
 .btn-send-transmission:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 30px rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 32px rgba(255, 255, 255, 0.5), 0 0 50px rgba(56, 189, 248, 0.3);
 }
 
 .form-feedback {
@@ -1468,6 +1518,8 @@ main {
   .about-left { position: static; }
   .about-headline { font-size: 2.4rem; }
   .works-tag-wrap { left: 2rem; top: 2.5rem; }
+  .terminal-top-bar { flex-wrap: wrap; }
+  .terminal-telemetry { order: 3; width: 100%; justify-content: flex-start; }
   .terminal-grid { grid-template-columns: 1fr; }
   .contact-section { padding: 4rem 2rem 4rem 2rem !important; }
   .site-footer { padding: 1rem 2rem 2.5rem 2rem; }
@@ -1502,5 +1554,5 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .exp-dot, .scroll-pill, .orb-swirl-galaxy, .orb-pulsar-core, .orb-orbit-ring { animation: none; }
+  .exp-dot, .scroll-pill, .orb-swirl-galaxy, .orb-pulsar-core, .orb-orbit-ring, .freq-bar { animation: none; }
 }
