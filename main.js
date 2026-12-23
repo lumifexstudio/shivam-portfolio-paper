@@ -1,7 +1,7 @@
 /* ==========================================================================
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Developer: Shivam Mishra
-   Interactive 3D Card Holographic Glare + Dual Typography + Pocket Galaxy
+   Zero-G Floating 3D Console + Holographic Glare + Dual Typography
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -474,7 +474,6 @@ window.CONTACT = {
       }
     });
 
-    // 3D Spatial Mouse Parallax on Stage
     stage.addEventListener('mousemove', (e) => {
       const rect = stage.getBoundingClientRect();
       const mx = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
@@ -499,7 +498,7 @@ window.CONTACT = {
       });
     });
 
-    // --- HOLOGRAPHIC 3D TILT & MOVING LIGHT GLARE ON CARDS ---
+    // Interactive 3D Card Hover Tilt & Holographic Light Reflection
     cards.forEach(card => {
       const glass = card.querySelector('.helix-card-glass');
       if (!glass) return;
@@ -509,11 +508,9 @@ window.CONTACT = {
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
-        // Position of the radial glare sheen
         const xPct = (x / rect.width) * 100;
         const yPct = (y / rect.height) * 100;
 
-        // Tactile 3D tilt towards mouse
         const tiltX = ((y / rect.height) - 0.5) * -12;
         const tiltY = ((x / rect.width) - 0.5) * 12;
 
@@ -594,7 +591,7 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 8. COSMIC CONTACT GATEWAY (POCKET GALAXY + SUPERNOVA SHOCKWAVE REVEAL)
+// 8. COSMIC CONTACT GATEWAY (ZERO-G 3D CONSOLE TILT + SHOCKWAVE REVEAL)
 // ==========================================================================
 (function initContactGateway() {
   function setupGateway() {
@@ -608,8 +605,9 @@ window.CONTACT = {
     const copyText = document.getElementById('copy-btn-text');
     const contactSection = document.getElementById('contact');
 
-    if (!launchBtn || !terminalWrap || !portalWrap) return;
+    if (!launchBtn || !terminalWrap || !portalWrap || !contactSection) return;
 
+    // 1. Blur-In Scroll Reveal on Contact Section
     const revealItems = document.querySelectorAll('.contact-reveal-item');
     if (revealItems.length > 0 && typeof ScrollTrigger !== 'undefined') {
       gsap.fromTo(revealItems, 
@@ -639,6 +637,7 @@ window.CONTACT = {
       );
     }
 
+    // 2. 3D Magnetic Tilt on Pocket Galaxy Orb
     if (orb) {
       orb.addEventListener('mousemove', (e) => {
         const rect = orb.getBoundingClientRect();
@@ -666,6 +665,7 @@ window.CONTACT = {
       orb.addEventListener('click', triggerShockwaveOpen);
     }
 
+    // 3. Shockwave Warp Launch
     launchBtn.addEventListener('click', triggerShockwaveOpen);
 
     function triggerShockwaveOpen() {
@@ -704,6 +704,35 @@ window.CONTACT = {
       });
     }
 
+    // 4. ZERO-G FLOATING 3D CONSOLE TILT (ELITE AGENCY PHYSICS)
+    contactSection.addEventListener('mousemove', (e) => {
+      // Only tilt when cockpit terminal is open and on desktop
+      if (terminalWrap.style.display === 'none' || window.innerWidth <= 992) return;
+
+      const rect = contactSection.getBoundingClientRect();
+      const x = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
+      const y = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
+
+      gsap.to(terminalWrap, {
+        rotateY: x * 7,
+        rotateX: -y * 7,
+        duration: 0.45,
+        ease: "power2.out",
+        overwrite: "auto"
+      });
+    });
+
+    contactSection.addEventListener('mouseleave', () => {
+      gsap.to(terminalWrap, {
+        rotateY: 0,
+        rotateX: 0,
+        duration: 0.8,
+        ease: "power2.out",
+        overwrite: "auto"
+      });
+    });
+
+    // 5. Close Terminal Back to Orb
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
         gsap.to(terminalWrap, {
@@ -711,6 +740,8 @@ window.CONTACT = {
           opacity: 0,
           filter: "blur(10px)",
           y: 20,
+          rotateY: 0,
+          rotateX: 0,
           duration: 0.4,
           ease: "power2.in",
           onComplete: () => {
@@ -735,6 +766,7 @@ window.CONTACT = {
       });
     }
 
+    // 6. 1-Click Copy Email with Visual Green Toast
     if (copyMailBtn && copyText) {
       copyMailBtn.addEventListener('click', () => {
         navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
@@ -751,6 +783,7 @@ window.CONTACT = {
       });
     }
 
+    // 7. Direct Mailto Inquiry
     window.submitTransmission = function() {
       const feedback = document.getElementById('form-feedback');
       const submitBtn = document.getElementById('btn-send-transmission');
