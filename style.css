@@ -1,7 +1,7 @@
 /* ==========================================================================
-   LUMIFEX — MASTER STYLESHEET (ELITE AGENCY 3D COSMIC GLASS EDITION)
+   LUMIFEX — MASTER STYLESHEET (CLEAN & IMMERSIVE FULLSCREEN COCKPIT)
    Developer: Shivam Mishra
-   True Translucent Shield, 3D Card Depth, Laser Inputs & Soft Glare
+   100% Functional Clicks, Perfectly Framed Cockpit, Zero Broken Transforms
    ========================================================================== */
 
 :root {
@@ -692,7 +692,6 @@ main {
               box-shadow 0.35s ease;
 }
 
-/* SOFT VELVETY HOLOGRAPHIC GLARE */
 .helix-card-glass::after {
   content: '';
   position: absolute;
@@ -883,7 +882,7 @@ main {
 }
 
 /* ==========================================================================
-   CONTACT SECTION — THE POCKET GALAXY & 3D INTERACTIVE MONOLITH
+   CONTACT SECTION — THE POCKET GALAXY IDLE VIEW
    ========================================================================== */
 
 .contact-section {
@@ -896,9 +895,6 @@ main {
   justify-content: center;
   background: transparent;
   z-index: 10;
-  /* 3D Perspective Stage for the Floating Console! */
-  perspective: 1200px;
-  perspective-origin: 50% 50%;
 }
 
 .contact-container {
@@ -908,7 +904,6 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform-style: preserve-3d;
 }
 
 .contact-portal-wrap {
@@ -1106,38 +1101,57 @@ main {
 }
 
 /* ==========================================================================
-   THE ZERO-G FLOATING 3D GLASS CONSOLE (TRUE TRANSLUCENT LIVING GLASS)
+   PERFECT FULLSCREEN IMMERSIVE COCKPIT MODAL (100% CLICKABLE BUTTONS)
    ========================================================================== */
 
+/* Fullscreen Overlay — Takes over cleanly without getting cut off by navbar! */
 .contact-terminal-wrap {
-  width: 100%;
-  border-radius: 26px;
-  /* 65% Translucent Cosmic Shield — Stars visibly drift behind the glass! */
-  background: rgba(8, 10, 16, 0.65) !important;
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.3), 
-              0 30px 80px -20px rgba(0, 0, 0, 0.95),
-              0 0 40px rgba(56, 189, 248, 0.08) !important;
-  overflow: hidden;
-  padding: 2.2rem 2.8rem 3.2rem 2.8rem;
-  will-change: transform, opacity;
-  transform-style: preserve-3d;
-  /* Smooth return when mouse leaves */
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
-              border-color 0.4s ease, 
-              box-shadow 0.4s ease;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 10000 !important; /* Above everything cleanly */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(2, 4, 10, 0.78) !important;
+  backdrop-filter: blur(24px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+  padding: 2rem 3rem !important;
+  overflow-y: auto !important;
+  will-change: opacity, transform;
 }
 
-/* Telemetry & Audio Frequency Waveform */
+/* Centered Floating Cockpit Console */
+.terminal-top-bar,
+.terminal-grid {
+  width: 100%;
+  max-width: 1100px;
+}
+
+.contact-terminal-wrap > * {
+  pointer-events: auto !important;
+}
+
+/* Cockpit Inner Wrapper */
+.contact-terminal-wrap::before {
+  content: '';
+  position: fixed;
+  inset: 1.5rem;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25), 0 0 60px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  z-index: -1;
+}
+
 .terminal-top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 1.8rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 2.2rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 2rem;
   gap: 1rem;
 }
 
@@ -1156,7 +1170,7 @@ main {
 }
 
 .terminal-title {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: #94a3b8;
@@ -1191,7 +1205,7 @@ main {
 
 .terminal-telemetry {
   font-family: monospace, var(--font-sans);
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   color: #64748b;
   letter-spacing: 0.1em;
   display: flex;
@@ -1204,72 +1218,71 @@ main {
 }
 
 .btn-terminal-close {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
   border-radius: 99px;
-  padding: 0.45rem 1rem;
-  color: #CBD5E1;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
+  padding: 0.55rem 1.2rem;
+  color: #ffffff !important;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 100;
   transition: all 0.25s ease;
 }
 
 .btn-terminal-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.3);
+  background: #ffffff !important;
+  color: #02030a !important;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
 }
 
 .terminal-grid {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
-  gap: 3rem;
-  transform-style: preserve-3d;
+  gap: 2.8rem;
+  align-items: start;
 }
 
 .terminal-channels {
   display: flex;
   flex-direction: column;
-  gap: 1.3rem;
-  transform-style: preserve-3d;
+  gap: 1.2rem;
 }
 
-/* 3D TACTILE HOVER ON CHANNELS (Z-AXIS LIFT) */
+/* 100% Clickable & High-Priority Contact Cards */
 .contact-card {
   position: relative;
   display: flex;
   align-items: center;
   gap: 1.3rem;
-  padding: 1.4rem 1.6rem;
+  padding: 1.3rem 1.6rem;
   border-radius: 18px;
-  background: rgba(14, 16, 24, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  text-decoration: none;
+  background: rgba(14, 16, 24, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  text-decoration: none !important;
   overflow: hidden;
-  will-change: transform;
-  transform-style: preserve-3d;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
-              background 0.3s ease, 
-              border-color 0.3s ease, 
-              box-shadow 0.3s ease;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 50;
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Lift 20px forward into 3D space on hover! */
 .contact-card:hover {
-  background: rgba(20, 24, 38, 0.85);
-  border-color: rgba(56, 189, 248, 0.6);
-  transform: translate3d(0, -6px, 20px) scale(1.02);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85), 0 0 25px rgba(56, 189, 248, 0.15);
+  background: rgba(20, 24, 38, 0.95) !important;
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.8);
 }
 
 .priority-whatsapp {
-  border-color: rgba(37, 211, 102, 0.35);
+  border-color: rgba(37, 211, 102, 0.4) !important;
 }
 
 .priority-whatsapp:hover {
-  border-color: #25D366;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85), 0 0 30px rgba(37, 211, 102, 0.3);
+  border-color: #25D366 !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.8), 0 0 25px rgba(37, 211, 102, 0.25) !important;
 }
 
 .card-icon-wrap {
@@ -1287,8 +1300,8 @@ main {
 
 .icon-whatsapp {
   color: #25D366;
-  background: rgba(37, 211, 102, 0.1);
-  border-color: rgba(37, 211, 102, 0.25);
+  background: rgba(37, 211, 102, 0.12);
+  border-color: rgba(37, 211, 102, 0.3);
 }
 
 .card-content { flex: 1; }
@@ -1328,60 +1341,65 @@ main {
 }
 
 .btn-copy-mail {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
   border-radius: 99px;
-  padding: 0.45rem 1rem;
-  color: #ffffff;
-  font-size: 0.8rem;
+  padding: 0.5rem 1.1rem;
+  color: #ffffff !important;
+  font-size: 0.82rem;
   font-weight: 700;
-  cursor: pointer;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 60;
   transition: all 0.25s ease;
 }
 
 .btn-copy-mail:hover {
-  background: #ffffff;
-  color: #02030a;
+  background: #ffffff !important;
+  color: #02030a !important;
 }
 
 .social-hub-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0.9rem;
-  margin-top: 0.4rem;
+  margin-top: 0.2rem;
 }
 
 .social-badge {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.85rem 1.1rem;
+  padding: 0.9rem 1.1rem;
   border-radius: 14px;
-  background: rgba(14, 16, 24, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--text-heading);
-  text-decoration: none;
+  background: rgba(14, 16, 24, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: var(--text-heading) !important;
+  text-decoration: none !important;
   font-size: 0.88rem;
   font-weight: 600;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 50;
   transition: all 0.25s ease;
 }
 
 .social-badge:hover {
-  background: rgba(22, 26, 40, 0.85);
-  border-color: rgba(56, 189, 248, 0.4);
-  color: #ffffff;
+  background: rgba(22, 26, 40, 0.95) !important;
+  border-color: rgba(56, 189, 248, 0.5) !important;
+  color: #ffffff !important;
   transform: translateY(-2px);
 }
 
 .terminal-form-wrap {
-  background: rgba(14, 16, 24, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(14, 16, 24, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 20px;
   padding: 2.2rem;
-  transform-style: preserve-3d;
+  pointer-events: auto !important;
 }
 
-.form-header { margin-bottom: 1.6rem; }
+.form-header { margin-bottom: 1.5rem; }
 
 .form-title {
   font-size: 1.25rem;
@@ -1391,12 +1409,12 @@ main {
 }
 
 .form-sub {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
 }
 
 .form-group {
-  margin-bottom: 1.3rem;
+  margin-bottom: 1.2rem;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -1409,49 +1427,49 @@ main {
   letter-spacing: 0.02em;
 }
 
-/* LASER-TRACK QUANTUM INPUTFROST FIELDS */
 .form-group input,
 .form-group textarea {
   width: 100%;
   padding: 0.85rem 1.1rem;
   border-radius: 12px;
-  background: rgba(6, 8, 14, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: rgba(6, 8, 14, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
   font-family: var(--font-sans);
   font-size: 0.94rem;
   outline: none;
+  pointer-events: auto !important;
   transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
 .form-group input:focus,
 .form-group textarea:focus {
-  background: rgba(10, 14, 26, 0.88);
-  border-color: var(--accent-cyan);
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  background: rgba(10, 14, 26, 0.95) !important;
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
 }
 
 .form-group textarea { resize: vertical; }
 
 .btn-send-transmission {
-  position: relative;
   width: 100%;
-  padding: 0.95rem;
+  padding: 1rem;
   border-radius: 12px;
-  background: #ffffff;
+  background: #ffffff !important;
   border: none;
-  color: #02030a;
+  color: #02030a !important;
   font-family: var(--font-sans);
   font-size: 0.94rem;
   font-weight: 700;
-  cursor: pointer;
+  cursor: pointer !important;
+  pointer-events: auto !important;
   box-shadow: 0 4px 20px rgba(255, 255, 255, 0.25);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .btn-send-transmission:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 35px rgba(255, 255, 255, 0.5), 0 0 55px rgba(56, 189, 248, 0.35);
+  box-shadow: 0 0 32px rgba(255, 255, 255, 0.5), 0 0 50px rgba(56, 189, 248, 0.3);
 }
 
 .form-feedback {
@@ -1538,8 +1556,9 @@ main {
   .works-tag-wrap { left: 2rem; top: 2.5rem; }
   .terminal-top-bar { flex-wrap: wrap; }
   .terminal-telemetry { order: 3; width: 100%; justify-content: flex-start; }
-  .terminal-grid { grid-template-columns: 1fr; }
+  .terminal-grid { grid-template-columns: 1fr; gap: 2rem; }
   .contact-section { padding: 4rem 2rem 4rem 2rem !important; }
+  .contact-terminal-wrap { padding: 1.5rem 1.5rem !important; }
   .site-footer { padding: 1rem 2rem 2.5rem 2rem; }
   .footer-container { flex-direction: column; gap: 1.5rem; text-align: center; }
   .footer-meta { text-align: center; }
@@ -1565,7 +1584,8 @@ main {
   .skills-section { padding: 3.5rem 1.2rem !important; }
   .skills-grid { grid-template-columns: 1fr; }
   .contact-section { padding: 3.5rem 1.2rem 4rem 1.2rem !important; }
-  .contact-terminal-wrap { padding: 1.6rem 1.4rem; }
+  .contact-terminal-wrap { padding: 1.2rem !important; }
+  .contact-terminal-wrap::before { inset: 0.6rem; border-radius: 18px; }
   .social-hub-grid { grid-template-columns: 1fr; }
   .site-footer { padding: 1rem 1.2rem 2rem 1.2rem; }
   .footer-container { padding: 1.6rem 1.4rem; }
