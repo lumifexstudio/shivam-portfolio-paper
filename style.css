@@ -1,6 +1,7 @@
 /* ==========================================================================
-   LUMIFEX — MASTER STYLESHEET (VISUVATE OBSIDIAN GLASS & SCI-FI HUD COCKPIT)
+   LUMIFEX — MASTER STYLESHEET (ELITE AGENCY 3D COSMIC GLASS EDITION)
    Developer: Shivam Mishra
+   True Translucent Shield, 3D Card Depth, Laser Inputs & Soft Glare
    ========================================================================== */
 
 :root {
@@ -538,7 +539,6 @@ main {
   margin-top: 1.8rem;
 }
 
-/* VISUVATE SIGNATURE OBSIDIAN GLASS CARDS */
 .about-card {
   position: relative;
   border-radius: 22px;
@@ -692,7 +692,7 @@ main {
               box-shadow 0.35s ease;
 }
 
-/* SOFT VELVETY HOLOGRAPHIC GLARE (30% Softer & Non-Intrusive!) */
+/* SOFT VELVETY HOLOGRAPHIC GLARE */
 .helix-card-glass::after {
   content: '';
   position: absolute;
@@ -739,7 +739,7 @@ main {
 }
 
 /* ==========================================================================
-   SKILLS SECTION — OBSIDIAN GLASS GRID (TIGHT SEAMLESS SPACING)
+   SKILLS SECTION — OBSIDIAN GLASS GRID
    ========================================================================== */
 
 .skills-section {
@@ -883,7 +883,7 @@ main {
 }
 
 /* ==========================================================================
-   CONTACT SECTION — THE POCKET GALAXY & WARP SHOCKWAVE
+   CONTACT SECTION — THE POCKET GALAXY & 3D INTERACTIVE MONOLITH
    ========================================================================== */
 
 .contact-section {
@@ -896,6 +896,9 @@ main {
   justify-content: center;
   background: transparent;
   z-index: 10;
+  /* 3D Perspective Stage for the Floating Console! */
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
 }
 
 .contact-container {
@@ -905,6 +908,7 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
+  transform-style: preserve-3d;
 }
 
 .contact-portal-wrap {
@@ -1102,25 +1106,31 @@ main {
 }
 
 /* ==========================================================================
-   EXPANDED SCI-FI HUD COMMAND COCKPIT
+   THE ZERO-G FLOATING 3D GLASS CONSOLE (TRUE TRANSLUCENT LIVING GLASS)
    ========================================================================== */
 
 .contact-terminal-wrap {
   width: 100%;
   border-radius: 26px;
-  /* Translucent frosted space shield — Stars drift behind it! */
-  background: rgba(10, 12, 18, 0.78) !important;
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), 0 30px 80px -20px rgba(0, 0, 0, 0.95);
+  /* 65% Translucent Cosmic Shield — Stars visibly drift behind the glass! */
+  background: rgba(8, 10, 16, 0.65) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.3), 
+              0 30px 80px -20px rgba(0, 0, 0, 0.95),
+              0 0 40px rgba(56, 189, 248, 0.08) !important;
   overflow: hidden;
-  padding: 2rem 2.5rem 3rem 2.5rem;
+  padding: 2.2rem 2.8rem 3.2rem 2.8rem;
   will-change: transform, opacity;
-  position: relative;
+  transform-style: preserve-3d;
+  /* Smooth return when mouse leaves */
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.4s ease, 
+              box-shadow 0.4s ease;
 }
 
-/* Sci-Fi Top Telemetry Bar with Live Audio Frequency Waveform */
+/* Telemetry & Audio Frequency Waveform */
 .terminal-top-bar {
   display: flex;
   align-items: center;
@@ -1152,7 +1162,6 @@ main {
   color: #94a3b8;
 }
 
-/* Live Animated Radio Waveform Bars */
 .terminal-waveform {
   display: inline-flex;
   align-items: center;
@@ -1180,7 +1189,6 @@ main {
   100% { transform: scaleY(1); opacity: 1; }
 }
 
-/* Telemetry Coordinate Label */
 .terminal-telemetry {
   font-family: monospace, var(--font-sans);
   font-size: 0.74rem;
@@ -1217,14 +1225,17 @@ main {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   gap: 3rem;
+  transform-style: preserve-3d;
 }
 
 .terminal-channels {
   display: flex;
   flex-direction: column;
   gap: 1.3rem;
+  transform-style: preserve-3d;
 }
 
+/* 3D TACTILE HOVER ON CHANNELS (Z-AXIS LIFT) */
 .contact-card {
   position: relative;
   display: flex;
@@ -1236,24 +1247,29 @@ main {
   border: 1px solid rgba(255, 255, 255, 0.1);
   text-decoration: none;
   overflow: hidden;
-  transition: all 0.3s ease;
+  will-change: transform;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+              background 0.3s ease, 
+              border-color 0.3s ease, 
+              box-shadow 0.3s ease;
 }
 
+/* Lift 20px forward into 3D space on hover! */
 .contact-card:hover {
-  background: rgba(20, 24, 36, 0.85);
-  border-color: rgba(56, 189, 248, 0.5);
-  transform: translateY(-3px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+  background: rgba(20, 24, 38, 0.85);
+  border-color: rgba(56, 189, 248, 0.6);
+  transform: translate3d(0, -6px, 20px) scale(1.02);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85), 0 0 25px rgba(56, 189, 248, 0.15);
 }
 
-/* Pulsing Active Line for WhatsApp */
 .priority-whatsapp {
   border-color: rgba(37, 211, 102, 0.35);
 }
 
 .priority-whatsapp:hover {
   border-color: #25D366;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7), 0 0 25px rgba(37, 211, 102, 0.25);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85), 0 0 30px rgba(37, 211, 102, 0.3);
 }
 
 .card-icon-wrap {
@@ -1362,6 +1378,7 @@ main {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   padding: 2.2rem;
+  transform-style: preserve-3d;
 }
 
 .form-header { margin-bottom: 1.6rem; }
@@ -1392,7 +1409,7 @@ main {
   letter-spacing: 0.02em;
 }
 
-/* QUANTUM GLOWING INPUTFROST FIELDS */
+/* LASER-TRACK QUANTUM INPUTFROST FIELDS */
 .form-group input,
 .form-group textarea {
   width: 100%;
@@ -1411,12 +1428,13 @@ main {
 .form-group textarea:focus {
   background: rgba(10, 14, 26, 0.88);
   border-color: var(--accent-cyan);
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15);
 }
 
 .form-group textarea { resize: vertical; }
 
 .btn-send-transmission {
+  position: relative;
   width: 100%;
   padding: 0.95rem;
   border-radius: 12px;
@@ -1433,7 +1451,7 @@ main {
 
 .btn-send-transmission:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 32px rgba(255, 255, 255, 0.5), 0 0 50px rgba(56, 189, 248, 0.3);
+  box-shadow: 0 0 35px rgba(255, 255, 255, 0.5), 0 0 55px rgba(56, 189, 248, 0.35);
 }
 
 .form-feedback {
@@ -1547,7 +1565,7 @@ main {
   .skills-section { padding: 3.5rem 1.2rem !important; }
   .skills-grid { grid-template-columns: 1fr; }
   .contact-section { padding: 3.5rem 1.2rem 4rem 1.2rem !important; }
-  .contact-terminal-wrap { padding: 1.5rem 1.2rem; }
+  .contact-terminal-wrap { padding: 1.6rem 1.4rem; }
   .social-hub-grid { grid-template-columns: 1fr; }
   .site-footer { padding: 1rem 1.2rem 2rem 1.2rem; }
   .footer-container { padding: 1.6rem 1.4rem; }
