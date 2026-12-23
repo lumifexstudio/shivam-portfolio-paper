@@ -1,7 +1,7 @@
 /* ==========================================================================
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Developer: Shivam Mishra
-   Zero-G Floating 3D Console + Holographic Glare + Dual Typography
+   100% Working Button Clicks + Fullscreen Cockpit Modal + Dual Typography
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -32,6 +32,7 @@ window.CONTACT = {
 // ==========================================================================
 // 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM ENGINE (HERO TO CONTACT)
 // ==========================================================================
+let lenisInstance = null;
 (function initUniversalFlight() {
   function updateFlight() {
     const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
@@ -47,7 +48,7 @@ window.CONTACT = {
   window.addEventListener('resize', updateFlight, { passive: true });
 
   if (typeof Lenis !== 'undefined') {
-    const lenis = new Lenis({
+    lenisInstance = new Lenis({
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
@@ -55,14 +56,14 @@ window.CONTACT = {
     });
 
     function raf(time) {
-      lenis.raf(time);
+      lenisInstance.raf(time);
       updateFlight();
       requestAnimationFrame(raf);
     }
     requestAnimationFrame(raf);
 
     if (typeof ScrollTrigger !== 'undefined') {
-      lenis.on('scroll', ScrollTrigger.update);
+      lenisInstance.on('scroll', ScrollTrigger.update);
     }
   } else {
     function loop() {
@@ -411,7 +412,7 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 6. VISUVATE 3D HELICAL STAIRCASE & HOLOGRAPHIC CARD GLARE
+// 6. VISUVATE 3D HELICAL STAIRCASE & SOFT HOLOGRAPHIC CARD GLARE
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -498,7 +499,7 @@ window.CONTACT = {
       });
     });
 
-    // Interactive 3D Card Hover Tilt & Holographic Light Reflection
+    // Soft Holographic Light Glare on Cards
     cards.forEach(card => {
       const glass = card.querySelector('.helix-card-glass');
       if (!glass) return;
@@ -591,7 +592,7 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 8. COSMIC CONTACT GATEWAY (ZERO-G 3D CONSOLE TILT + SHOCKWAVE REVEAL)
+// 8. COSMIC CONTACT GATEWAY (100% WORKING BUTTONS + FULLSCREEN MODAL)
 // ==========================================================================
 (function initContactGateway() {
   function setupGateway() {
@@ -605,7 +606,7 @@ window.CONTACT = {
     const copyText = document.getElementById('copy-btn-text');
     const contactSection = document.getElementById('contact');
 
-    if (!launchBtn || !terminalWrap || !portalWrap || !contactSection) return;
+    if (!launchBtn || !terminalWrap || !portalWrap) return;
 
     // 1. Blur-In Scroll Reveal on Contact Section
     const revealItems = document.querySelectorAll('.contact-reveal-item');
@@ -637,7 +638,7 @@ window.CONTACT = {
       );
     }
 
-    // 2. 3D Magnetic Tilt on Pocket Galaxy Orb
+    // 2. 3D Magnetic Tilt on Pocket Galaxy Orb (Only on idle orb!)
     if (orb) {
       orb.addEventListener('mousemove', (e) => {
         const rect = orb.getBoundingClientRect();
@@ -662,13 +663,13 @@ window.CONTACT = {
         });
       });
 
-      orb.addEventListener('click', triggerShockwaveOpen);
+      orb.addEventListener('click', openTerminal);
     }
 
-    // 3. Shockwave Warp Launch
-    launchBtn.addEventListener('click', triggerShockwaveOpen);
+    // 3. Launch Fullscreen Cockpit Modal
+    launchBtn.addEventListener('click', openTerminal);
 
-    function triggerShockwaveOpen() {
+    function openTerminal() {
       if (shockwave) {
         gsap.fromTo(shockwave, 
           { scale: 0.8, opacity: 1 },
@@ -676,99 +677,56 @@ window.CONTACT = {
         );
       }
 
-      gsap.to(portalWrap, {
-        scale: 0.75,
+      // Stop page scroll while cockpit modal is open
+      if (lenisInstance) lenisInstance.stop();
+
+      terminalWrap.style.display = 'flex';
+
+      gsap.fromTo(terminalWrap,
+        { opacity: 0, scale: 0.96 },
+        { 
+          opacity: 1, 
+          scale: 1, 
+          duration: 0.4, 
+          ease: "power3.out"
+        }
+      );
+    }
+
+    // 4. Close Fullscreen Cockpit Modal
+    function closeTerminal() {
+      gsap.to(terminalWrap, {
         opacity: 0,
-        filter: "blur(10px)",
-        duration: 0.45,
+        scale: 0.96,
+        duration: 0.3,
         ease: "power2.in",
         onComplete: () => {
-          portalWrap.style.display = 'none';
-          terminalWrap.style.display = 'block';
-
-          gsap.fromTo(terminalWrap,
-            { scale: 0.9, opacity: 0, filter: "blur(14px)", y: 40 },
-            { 
-              scale: 1, 
-              opacity: 1, 
-              filter: "blur(0px)", 
-              y: 0, 
-              duration: 0.7, 
-              ease: "power3.out",
-              onComplete: () => {
-                gsap.set(terminalWrap, { clearProps: "filter" });
-              }
-            }
-          );
+          terminalWrap.style.display = 'none';
+          // Resume smooth page scroll
+          if (lenisInstance) lenisInstance.start();
         }
       });
     }
 
-    // 4. ZERO-G FLOATING 3D CONSOLE TILT (ELITE AGENCY PHYSICS)
-    contactSection.addEventListener('mousemove', (e) => {
-      // Only tilt when cockpit terminal is open and on desktop
-      if (terminalWrap.style.display === 'none' || window.innerWidth <= 992) return;
+    if (closeBtn) closeBtn.addEventListener('click', closeTerminal);
 
-      const rect = contactSection.getBoundingClientRect();
-      const x = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
-      const y = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
-
-      gsap.to(terminalWrap, {
-        rotateY: x * 7,
-        rotateX: -y * 7,
-        duration: 0.45,
-        ease: "power2.out",
-        overwrite: "auto"
-      });
+    // Close on clicking outside the cockpit or pressing Escape
+    terminalWrap.addEventListener('click', (e) => {
+      if (e.target === terminalWrap) {
+        closeTerminal();
+      }
     });
 
-    contactSection.addEventListener('mouseleave', () => {
-      gsap.to(terminalWrap, {
-        rotateY: 0,
-        rotateX: 0,
-        duration: 0.8,
-        ease: "power2.out",
-        overwrite: "auto"
-      });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && terminalWrap.style.display !== 'none') {
+        closeTerminal();
+      }
     });
 
-    // 5. Close Terminal Back to Orb
-    if (closeBtn) {
-      closeBtn.addEventListener('click', () => {
-        gsap.to(terminalWrap, {
-          scale: 0.92,
-          opacity: 0,
-          filter: "blur(10px)",
-          y: 20,
-          rotateY: 0,
-          rotateX: 0,
-          duration: 0.4,
-          ease: "power2.in",
-          onComplete: () => {
-            terminalWrap.style.display = 'none';
-            portalWrap.style.display = 'flex';
-
-            gsap.fromTo(portalWrap,
-              { scale: 0.85, opacity: 0, filter: "blur(10px)" },
-              { 
-                scale: 1, 
-                opacity: 1, 
-                filter: "blur(0px)", 
-                duration: 0.6, 
-                ease: "power3.out",
-                onComplete: () => {
-                  gsap.set(portalWrap, { clearProps: "filter" });
-                }
-              }
-            );
-          }
-        });
-      });
-    }
-
-    // 6. 1-Click Copy Email with Visual Green Toast
+    // 5. 1-Click Copy Email (100% Reliable & Direct)
     if (copyMailBtn && copyText) {
-      copyMailBtn.addEventListener('click', () => {
+      copyMailBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
           copyText.textContent = "Copied! ✓";
           copyMailBtn.style.background = "#10b981";
@@ -783,7 +741,7 @@ window.CONTACT = {
       });
     }
 
-    // 7. Direct Mailto Inquiry
+    // 6. Direct Mailto Inquiry Form
     window.submitTransmission = function() {
       const feedback = document.getElementById('form-feedback');
       const submitBtn = document.getElementById('btn-send-transmission');
@@ -816,7 +774,7 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 9. 3D MAGNETIC BUTTON TILT
+// 9. 3D MAGNETIC BUTTON TILT (PRIMARY CTAS)
 // ==========================================================================
 (function initTilt() {
   const btns = document.querySelectorAll('.btn-connect, .btn-hero-primary, .btn-hero-secondary, .btn-portal-launch');
