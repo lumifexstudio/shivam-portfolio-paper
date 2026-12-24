@@ -1,601 +1,637 @@
-/* ==========================================================================
-   LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
-   Brand: Lumifex Studio
-   Developer: Shivam Mishra
-   Full Navigation Sync + FAQ Accordion + 100% Working Contact Suite
-   ========================================================================== */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Lumifex — Shivam Mishra | High-Performance Creative Web Developer</title>
+  <meta name="description" content="I design and build fast, conversion-focused websites, e-commerce stores, and custom web applications for growing businesses.">
 
-import { Universe } from './universe/universe.js';
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-window.CONTACT = {
-  name: "Shivam Mishra",
-  brand: "Lumifex Studio",
-  email: "lumifexstudio@gmail.com",
-  whatsapp: "919899452192",
-  instagram: "lumifexstudio"
-};
+  <!-- GSAP Core & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
-// ==========================================================================
-// 1. 3D UNIVERSE ENGINE INITIALIZATION
-// ==========================================================================
-(function initCosmicWorld() {
-  try {
-    const canvas = document.getElementById('universe-canvas');
-    if (canvas) {
-      const universe = new Universe();
-      universe.init(canvas);
-      window.__motionReady = true;
-    }
-  } catch (err) {
-    console.error('Universe Engine Error:', err);
-  }
-})();
+  <!-- Lenis 60FPS Smooth Scroll Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.18/lenis.min.js"></script>
 
-// ==========================================================================
-// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM ENGINE (HERO TO CONTACT)
-// ==========================================================================
-let lenisInstance = null;
-(function initUniversalFlight() {
-  function updateFlight() {
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
-
-    if (window.UNIVERSE && window.UNIVERSE.setScrollProgress) {
-      window.UNIVERSE.setScrollProgress(progress);
+  <!-- Modern ES Module Import Map for Three.js 0.169.0 -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
     }
   }
+  </script>
 
-  window.addEventListener('scroll', updateFlight, { passive: true });
-  window.addEventListener('resize', updateFlight, { passive: true });
+  <!-- Master Stylesheet -->
+  <link rel="stylesheet" href="style.css?v=100">
+</head>
+<body>
 
-  if (typeof Lenis !== 'undefined') {
-    lenisInstance = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 0.95
-    });
+  <!-- Fullscreen WebGL2 Cosmic Canvas (Fixed in Background) -->
+  <canvas id="universe-canvas"></canvas>
 
-    function raf(time) {
-      lenisInstance.raf(time);
-      updateFlight();
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
+  <!-- Floating Frosted Nav Dock -->
+  <header class="site-header" id="site-header">
+    <nav class="nav-container" id="nav-container">
 
-    if (typeof ScrollTrigger !== 'undefined') {
-      lenisInstance.on('scroll', ScrollTrigger.update);
-    }
-  } else {
-    function loop() {
-      updateFlight();
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
-  }
-})();
+      <!-- Left Brand Wordmark -->
+      <a href="#hero" class="nav-brand" aria-label="Lumifex Studio">
+        <span class="brand-dot"></span>
+        <span class="brand-name">Lumifex</span>
+      </a>
 
-// ==========================================================================
-// 3. ULTRA-RESPONSIVE NAV SCROLLSPY (ALL 6 SECTIONS)
-// ==========================================================================
-(function initSmartNav() {
-  function setupNav() {
-    const header = document.getElementById('site-header');
-    const navLinks = document.getElementById('nav-links');
-    const activeLine = document.getElementById('nav-active-line');
-    if (!header || !navLinks) return;
+      <!-- Center Navigation Links -->
+      <div class="nav-links" id="nav-links">
+        <a href="#about" class="nav-item" data-nav="about">about</a>
+        <a href="#works" class="nav-item" data-nav="works">works</a>
+        <a href="#services" class="nav-item" data-nav="services">services</a>
+        <a href="#process" class="nav-item" data-nav="process">process</a>
+        <a href="#faq" class="nav-item" data-nav="faq">faq</a>
+        <a href="#contact" class="nav-item" data-nav="contact">contact</a>
+        <span class="nav-active-line" id="nav-active-line" aria-hidden="true"></span>
+      </div>
 
-    const navItems = navLinks.querySelectorAll('.nav-item');
-    const sections = ['about', 'works', 'services', 'process', 'faq', 'contact'];
-    let currentActiveId = null;
+      <!-- Right Action CTA Button -->
+      <a href="https://wa.me/919899452192?text=Hi%20Shivam,%20I%20saw%20your%20portfolio%20and%20would%20love%20to%20discuss%20a%20project." class="btn-connect" target="_blank" rel="noopener noreferrer">
+        <span>Let's Talk</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 11L11 1H3M11 1V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
 
-    function setIndicator(link) {
-      if (!activeLine || !link) return;
-      navItems.forEach(i => i.classList.remove('is-active'));
-      link.classList.add('is-active');
+    </nav>
+  </header>
 
-      const linkRect = link.getBoundingClientRect();
-      const parentRect = navLinks.getBoundingClientRect();
+  <!-- Main Experience -->
+  <main>
 
-      gsap.to(activeLine, {
-        x: linkRect.left - parentRect.left,
-        width: linkRect.width,
-        scaleX: 1,
-        duration: 0.35,
-        ease: "power2.out",
-        overwrite: "auto"
-      });
-    }
+    <!-- 1. HERO SECTION (BUSINESS-CONVERTING VALUE) -->
+    <section id="hero" class="hero-section">
+      <div class="hero-content">
 
-    function clearIndicator() {
-      if (!activeLine) return;
-      navItems.forEach(i => i.classList.remove('is-active'));
-      gsap.to(activeLine, {
-        scaleX: 0,
-        duration: 0.25,
-        ease: "power2.out",
-        overwrite: "auto"
-      });
-      currentActiveId = null;
-    }
+        <div class="hero-badge-wrap">
+          <span class="hero-badge-dot"></span>
+          <span class="hero-badge-text">Available for new client projects &amp; contracts</span>
+        </div>
 
-    function checkNavScroll() {
-      const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        <h1 class="hero-title">
+          <span class="title-line">I build fast websites &amp; tools</span>
+          <span class="title-line highlight-text">that get businesses more clients.</span>
+        </h1>
 
-      // 1. Header Pill Morph
-      if (scrollY > 100) {
-        header.classList.add('is-scrolled');
-      } else {
-        header.classList.remove('is-scrolled');
-      }
+        <p class="hero-subtitle">
+          Specializing in 60 FPS landing pages, e-commerce stores, and custom web applications engineered for speed, clean architecture, and real business results.
+        </p>
 
-      // 2. Hide line if in Hero
-      const hero = document.getElementById('hero');
-      if (hero) {
-        const heroRect = hero.getBoundingClientRect();
-        if (heroRect.bottom > window.innerHeight * 0.55) {
-          if (currentActiveId !== null) clearIndicator();
-          return;
-        }
-      }
+        <div class="hero-actions">
+          <a href="#works" class="btn-hero-primary">
+            <span>Explore Projects</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="20"></line><polyline points="19 13 12 20 5 13"></polyline></svg>
+          </a>
+          <a href="https://wa.me/919899452192?text=Hi%20Shivam,%20let's%20discuss%20a%20website%20project." target="_blank" rel="noopener noreferrer" class="btn-hero-secondary">
+            <span>Chat on WhatsApp ↗</span>
+          </a>
+        </div>
 
-      // 3. Detect current section in viewport
-      const viewTrigger = window.innerHeight * 0.42;
-      let activeId = null;
+      </div>
 
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      if (scrollY >= maxScroll - 60) {
-        activeId = 'contact';
-      } else {
-        for (let i = 0; i < sections.length; i++) {
-          const sec = document.getElementById(sections[i]);
-          if (sec) {
-            const rect = sec.getBoundingClientRect();
-            if (rect.top <= viewTrigger && rect.bottom > viewTrigger) {
-              activeId = sections[i];
-              break;
-            }
-          }
-        }
-      }
+      <div class="hero-scroll">
+        <div class="scroll-track">
+          <div class="scroll-pill"></div>
+        </div>
+        <span>scroll</span>
+      </div>
+    </section>
 
-      if (activeId && activeId !== currentActiveId) {
-        currentActiveId = activeId;
-        const targetLink = navLinks.querySelector(`[data-nav="${activeId}"]`);
-        if (targetLink) {
-          setIndicator(targetLink);
-        }
-      }
-    }
+    <!-- 2. ABOUT SECTION -->
+    <section id="about" class="about-section">
+      <div class="about-container">
 
-    window.addEventListener('scroll', checkNavScroll, { passive: true });
-    window.addEventListener('resize', checkNavScroll, { passive: true });
-    checkNavScroll();
-  }
+        <div class="section-tag-wrap">
+          <span class="tag-pulse-dot" aria-hidden="true"></span>
+          <span class="section-tag">ABOUT THE DEVELOPER</span>
+        </div>
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupNav);
-  } else {
-    setupNav();
-  }
-})();
+        <div class="about-grid">
 
-// ==========================================================================
-// 4. DUAL TYPOGRAPHY ENGINE (HERO & ABOUT TEXT)
-// ==========================================================================
-(function initDualTypography() {
-  if (typeof gsap === 'undefined') return;
+          <div class="about-left">
+            <h2 class="about-headline">
+              Bridging the gap between <span class="highlight-text">high-end design and engineering speed.</span>
+            </h2>
 
-  function splitWords(node) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      const text = node.textContent;
-      if (!text || text.trim() === '') return;
-      const fragment = document.createDocumentFragment();
-      const tokens = text.split(/(\s+)/);
+            <div class="about-exp-pill">
+              <span class="exp-dot" aria-hidden="true"></span>
+              <span class="exp-badge">Founder of Lumifex Studio • Based in India</span>
+            </div>
+          </div>
 
-      tokens.forEach(token => {
-        if (/^\s+$/.test(token)) {
-          fragment.appendChild(document.createTextNode(token));
-        } else if (token.length > 0) {
-          const mask = document.createElement('span');
-          mask.className = 'word-mask';
-          const word = document.createElement('span');
-          word.className = 'word';
-          word.textContent = token;
-          mask.appendChild(word);
-          fragment.appendChild(mask);
-        }
-      });
-      node.parentNode.replaceChild(fragment, node);
-    } else if (node.nodeType === Node.ELEMENT_NODE) {
-      if (node.tagName === 'SCRIPT' || node.tagName === 'SVG') return;
-      Array.from(node.childNodes).forEach(child => splitWords(child));
-    }
-  }
+          <div class="about-right">
+            <p class="about-p">
+              I'm Shivam Mishra, an independent creative web developer. I partner with founders, business owners, and digital agencies to design and build websites that look world-class and load in milliseconds.
+            </p>
+            <p class="about-p">
+              I obsess over the details clients feel: clean architecture, silky 60 FPS motion, responsive mobile layouts, and clear interfaces that guide visitors toward taking action. Whether you need an online store, a high-converting business site, or a custom tool, I take it from concept to live production.
+            </p>
 
-  const heroSub = document.querySelector('.hero-subtitle');
-  const aboutPs = document.querySelectorAll('.about-p');
+            <div class="about-cards-grid" id="about-cards-grid">
 
-  if (heroSub) splitWords(heroSub);
-  aboutPs.forEach(p => splitWords(p));
+              <div class="about-card" data-card="1">
+                <div class="about-card-inner">
+                  <div class="card-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                  </div>
+                  <h3 class="card-title">Speed &amp; 60 FPS</h3>
+                  <p class="card-desc">Lean, optimized code and GPU-accelerated motion that stays butter-smooth on every phone and laptop.</p>
+                </div>
+              </div>
 
-  // --- A. HERO SECTION ENTRANCE ---
-  const heroLines = document.querySelectorAll('.hero-title .title-line');
-  if (heroLines.length > 0) {
-    gsap.fromTo(heroLines,
-      { opacity: 0, filter: "blur(18px)", y: 40, scale: 0.98 },
-      {
-        opacity: 1,
-        filter: "blur(0px)",
-        y: 0,
-        scale: 1,
-        duration: 1.15,
-        stagger: 0.18,
-        delay: 0.2,
-        ease: "power3.out",
-        onComplete: () => gsap.set(heroLines, { clearProps: "filter" })
-      }
-    );
-  }
+              <div class="about-card" data-card="2">
+                <div class="about-card-inner">
+                  <div class="card-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path>
+                      <path d="M13 13l6 6"></path>
+                    </svg>
+                  </div>
+                  <h3 class="card-title">Conversion-Minded UX</h3>
+                  <p class="card-desc">Layouts designed around your visitors' next step, making it effortless for them to inquire and buy.</p>
+                </div>
+              </div>
 
-  const heroSubWords = document.querySelectorAll('.hero-subtitle .word');
-  if (heroSubWords.length > 0) {
-    gsap.fromTo(heroSubWords, 
-      { opacity: 0, y: "115%" },
-      {
-        opacity: 1,
-        y: "0%",
-        duration: 0.85,
-        ease: "power3.out",
-        stagger: 0.025,
-        delay: 0.55,
-        onComplete: () => gsap.set(heroSubWords, { clearProps: "transform,opacity" })
-      }
-    );
-  }
+              <div class="about-card" data-card="3">
+                <div class="about-card-inner">
+                  <div class="card-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                      <circle cx="12" cy="5" r="2"></circle>
+                      <path d="M12 7v4"></path>
+                      <line x1="8" y1="16" x2="8" y2="16"></line>
+                      <line x1="16" y1="16" x2="16" y2="16"></line>
+                    </svg>
+                  </div>
+                  <h3 class="card-title">AI &amp; Automation</h3>
+                  <p class="card-desc">Smart workflows, lead capture systems, and interactive tools that save hours of routine work.</p>
+                </div>
+              </div>
 
-  // --- B. ABOUT SECTION ON SCROLL ---
-  if (typeof ScrollTrigger !== 'undefined') {
-    gsap.registerPlugin(ScrollTrigger);
+              <div class="about-card" data-card="4">
+                <div class="about-card-inner">
+                  <div class="card-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                      <polyline points="2 17 12 22 22 17"></polyline>
+                      <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                  </div>
+                  <h3 class="card-title">Sites, Stores &amp; Apps</h3>
+                  <p class="card-desc">Company sites, online stores, SaaS products, and custom digital tools built end to end.</p>
+                </div>
+              </div>
 
-    const aboutHeadline = document.querySelector('.about-headline');
-    if (aboutHeadline) {
-      gsap.fromTo(aboutHeadline,
-        { opacity: 0, filter: "blur(18px)", y: 40, scale: 0.98 },
-        {
-          scrollTrigger: { trigger: "#about", start: "top 75%", once: true },
-          opacity: 1,
-          filter: "blur(0px)",
-          y: 0,
-          scale: 1,
-          duration: 1.1,
-          ease: "power3.out",
-          onComplete: () => gsap.set(aboutHeadline, { clearProps: "filter" })
-        }
-      );
-    }
+            </div>
+          </div>
 
-    const aboutWords = document.querySelectorAll('.about-p .word');
-    if (aboutWords.length > 0) {
-      gsap.fromTo(aboutWords,
-        { opacity: 0, y: "115%" },
-        {
-          opacity: 1,
-          y: "0%",
-          duration: 0.85,
-          ease: "power3.out",
-          stagger: 0.018,
-          scrollTrigger: { trigger: ".about-right", start: "top 78%", once: true },
-          onComplete: () => gsap.set(aboutWords, { clearProps: "transform,opacity" })
-        }
-      );
-    }
-  }
-})();
+        </div>
 
-// ==========================================================================
-// 5. FOUR OBSIDIAN GLASS CARDS ENTRANCE (ABOUT)
-// ==========================================================================
-(function initCards() {
-  function setupCards() {
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+      </div>
+    </section>
 
-    const cards = document.querySelectorAll('.about-card');
-    const grid = document.getElementById('about-cards-grid');
-    if (!grid || cards.length === 0) return;
+    <!-- 3. WORKS SECTION (3D HELICAL STAIRCASE WITH HONEST BADGES) -->
+    <section id="works" class="visuvate-works-section">
 
-    gsap.fromTo(cards, 
-      { y: 50, opacity: 0, scale: 0.96 },
-      {
-        scrollTrigger: { trigger: grid, start: "top 85%", once: true },
-        y: 0,
-        opacity: 1,
-        scale: 1,
-        duration: 0.85,
-        stagger: 0.12,
-        ease: "power3.out"
-      }
-    );
-  }
+      <div class="works-tag-wrap">
+        <span class="tag-pulse-dot" aria-hidden="true"></span>
+        <span class="section-tag">SELECTED WORKS &amp; PROTOTYPES</span>
+      </div>
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupCards);
-  } else {
-    setupCards();
-  }
-})();
+      <div class="visuvate-stage-pin" id="visuvate-stage-pin">
+        <div class="visuvate-stage" id="visuvate-stage">
+          <div class="visuvate-helix" id="visuvate-helix">
 
-// ==========================================================================
-// 6. VISUVATE 3D HELICAL STAIRCASE & SOFT HOLOGRAPHIC CARD GLARE
-// ==========================================================================
-(function initVisuvateHelix() {
-  function setupHelix() {
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
-      setTimeout(setupHelix, 50);
-      return;
-    }
-    gsap.registerPlugin(ScrollTrigger);
+            <!-- 01: FileNestKit (LIVE PRODUCT) -->
+            <article class="helix-card" data-helix-idx="0">
+              <a href="https://filenestkit.com/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="FileNestKit — Live SaaS Utility">
+                <div class="helix-card-glass">
+                  <div class="card-status-chip chip-live">Live SaaS Tool</div>
+                  <div class="helix-media">
+                    <img src="filenest.jpg" alt="FileNestKit Live SaaS Tool" loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
 
-    const worksSection = document.getElementById('works');
-    const stage = document.getElementById('visuvate-stage');
-    const helixContainer = document.getElementById('visuvate-helix');
-    const cards = document.querySelectorAll('.helix-card');
+            <!-- 02: Cinder & Cedar Coffee Roasters -->
+            <article class="helix-card" data-helix-idx="1">
+              <a href="https://cinder-cedar-coffee-roasters.vercel.app/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="Cinder & Cedar Coffee Roasters">
+                <div class="helix-card-glass">
+                  <div class="card-status-chip">Concept / E-Commerce</div>
+                  <div class="helix-media">
+                    <img src="coffee.jpg" alt="Cinder & Cedar Coffee Roasters" loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
 
-    if (!worksSection || !stage || !helixContainer || cards.length === 0) return;
-    if (window.innerWidth <= 900) return;
+            <!-- 03: Sunstone Valley Comfort Co. -->
+            <article class="helix-card" data-helix-idx="2">
+              <a href="https://sunstone-valley-hva.sm5233476.workers.dev/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="Sunstone Valley Comfort Co.">
+                <div class="helix-card-glass">
+                  <div class="card-status-chip">Concept / Local Service</div>
+                  <div class="helix-media">
+                    <img src="sunstone.jpg" alt="Sunstone Valley Comfort Co." loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
 
-    const totalCards = cards.length;
-    const stepAngle = (Math.PI * 2) / 6.5; 
-    const radius = 430;
-    const stepHeight = 210;
-    const topOffset = -20; 
+            <!-- 04: Lumina Dental Studio -->
+            <article class="helix-card" data-helix-idx="3">
+              <a href="https://lumina-dental-studio-iota.vercel.app/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="Lumina Dental Studio">
+                <div class="helix-card-glass">
+                  <div class="card-status-chip">Concept / Medical Studio</div>
+                  <div class="helix-media">
+                    <img src="dental.jpg" alt="Lumina Dental Studio" loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
 
-    function updateHelix(progress) {
-      const currentScrollAngle = progress * (stepAngle * (totalCards - 1));
-      const currentScrollY = progress * (stepHeight * (totalCards - 1));
+            <!-- 05: Ironcrest Roofing & Restoration -->
+            <article class="helix-card" data-helix-idx="4">
+              <a href="https://roofing-portfolio-two.vercel.app/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="Ironcrest Roofing & Restoration">
+                <div class="helix-card-glass">
+                  <div class="card-status-chip">Concept / Contractor</div>
+                  <div class="helix-media">
+                    <img src="roofing.jpg" alt="Ironcrest Roofing & Restoration" loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
 
-      cards.forEach((card, i) => {
-        const theta = (i * stepAngle) - currentScrollAngle;
-        const x = Math.sin(theta) * radius;
-        const z = Math.cos(theta) * radius;
-        const y = (i * stepHeight) - currentScrollY + topOffset;
+            <!-- 06: Basil & Fire Neapolitan Pizzeria -->
+            <article class="helix-card" data-helix-idx="5">
+              <a href="https://basil-fire-ordering.vercel.app/" target="_blank" rel="noopener noreferrer" class="helix-card-link" title="Basil & Fire Neapolitan Pizzeria">
+                <div class="helix-card-glass">
+                  <div class="card-status-chip">Concept / Ordering App</div>
+                  <div class="helix-media">
+                    <img src="pizzeria.jpg" alt="Basil & Fire Neapolitan Pizzeria" loading="lazy">
+                    <div class="helix-media-shine"></div>
+                  </div>
+                </div>
+              </a>
+            </article>
 
-        const rotY = -(theta * (180 / Math.PI)) * 0.45;
-        const rotX = 5;
-        const rotZ = Math.sin(theta) * -3;
+          </div>
+        </div>
+      </div>
 
-        const depthFactor = (z + radius) / (2 * radius);
-        const opacity = gsap.utils.clamp(0.2, 1.0, 0.2 + depthFactor * 0.8);
-        const scale = gsap.utils.clamp(0.75, 1.02, 0.75 + depthFactor * 0.27);
+    </section>
 
-        card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-        card.style.opacity = opacity.toFixed(2);
+    <!-- 4. SERVICES SECTION (WHAT I ACTUALLY BUILD FOR CLIENTS) -->
+    <section id="services" class="services-section">
+      <div class="services-container">
+
+        <div class="section-tag-wrap">
+          <span class="tag-pulse-dot" aria-hidden="true"></span>
+          <span class="section-tag">CAPABILITIES &amp; SERVICES</span>
+        </div>
+
+        <div class="services-header">
+          <h2 class="services-headline">
+            Tailored digital solutions built for <span class="highlight-text">real business growth.</span>
+          </h2>
+          <p class="services-subline">
+            Whether you need a high-converting website, an online store, or a custom tool, everything is built end-to-end with speed and clarity.
+          </p>
+        </div>
+
+        <div class="services-grid">
+
+          <div class="service-card">
+            <div class="service-num">01</div>
+            <h3 class="service-title">Business &amp; Company Websites</h3>
+            <p class="service-desc">
+              High-ticket landing pages and corporate sites designed to build immediate credibility, explain your value, and turn visitors into qualified inquiries.
+            </p>
+            <div class="service-tags">
+              <span>Lead Generation</span>
+              <span>Fast Load Speed</span>
+              <span>Mobile-First</span>
+            </div>
+          </div>
+
+          <div class="service-card">
+            <div class="service-num">02</div>
+            <h3 class="service-title">E-Commerce &amp; Online Stores</h3>
+            <p class="service-desc">
+              Aesthetic, friction-free online stores with lightning-fast product search, slide-out carts, and checkout flows optimized for high order value.
+            </p>
+            <div class="service-tags">
+              <span>Product Drawers</span>
+              <span>Payment Gateways</span>
+              <span>Catalog Filters</span>
+            </div>
+          </div>
+
+          <div class="service-card">
+            <div class="service-num">03</div>
+            <h3 class="service-title">Web Apps &amp; SaaS Products</h3>
+            <p class="service-desc">
+              Interactive web software, utility tools, client portals, and web app dashboards engineered with clean architecture (like FileNestKit).
+            </p>
+            <div class="service-tags">
+              <span>Full-Stack Logic</span>
+              <span>Database Sync</span>
+              <span>Custom Features</span>
+            </div>
+          </div>
+
+          <div class="service-card">
+            <div class="service-num">04</div>
+            <h3 class="service-title">3D &amp; Creative Interactive Motion</h3>
+            <p class="service-desc">
+              GPU-accelerated Three.js WebGL visuals, scroll-driven storytelling, and smooth 60 FPS motion that makes your brand unforgettable.
+            </p>
+            <div class="service-tags">
+              <span>Three.js / WebGL</span>
+              <span>GSAP ScrollTrigger</span>
+              <span>60 FPS Tuning</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. PROCESS SECTION (HOW WE WORK TOGETHER) -->
+    <section id="process" class="process-section">
+      <div class="process-container">
+
+        <div class="section-tag-wrap">
+          <span class="tag-pulse-dot" aria-hidden="true"></span>
+          <span class="section-tag">HOW WE WORK</span>
+        </div>
+
+        <div class="process-header">
+          <h2 class="process-headline">
+            A simple, transparent 4-step path <span class="highlight-text">from first idea to launch.</span>
+          </h2>
+          <p class="process-subline">
+            No endless meetings, no technical jargon. Just clear communication and rapid execution.
+          </p>
+        </div>
+
+        <div class="process-grid">
+
+          <div class="process-card">
+            <span class="process-step">STEP 01</span>
+            <h3 class="process-title">Discovery &amp; Strategy</h3>
+            <p class="process-desc">
+              We discuss your business goals, target audience, and required features over a direct WhatsApp chat or call. We define a fixed timeline and clear scope.
+            </p>
+          </div>
+
+          <div class="process-card">
+            <span class="process-step">STEP 02</span>
+            <h3 class="process-title">Design &amp; Prototyping</h3>
+            <p class="process-desc">
+              I create a clean visual direction and wireframe layout tailored to your brand, ensuring the user experience is intuitive and conversion-focused.
+            </p>
+          </div>
+
+          <div class="process-card">
+            <span class="process-step">STEP 03</span>
+            <h3 class="process-title">Development &amp; Motion</h3>
+            <p class="process-desc">
+              I write lean, clean code with buttery 60 FPS animations. Every page is rigorously tested across iPhones, Androids, tablets, and laptops.
+            </p>
+          </div>
+
+          <div class="process-card">
+            <span class="process-step">STEP 04</span>
+            <h3 class="process-title">Launch &amp; Support</h3>
+            <p class="process-desc">
+              We connect your custom domain, set up SEO tags, and push live. I provide 30 days of free post-launch support to ensure everything runs perfectly.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 6. FAQ SECTION (COMMON CLIENT QUESTIONS ANSWERED) -->
+    <section id="faq" class="faq-section">
+      <div class="faq-container">
+
+        <div class="section-tag-wrap">
+          <span class="tag-pulse-dot" aria-hidden="true"></span>
+          <span class="section-tag">FREQUENTLY ASKED QUESTIONS</span>
+        </div>
+
+        <div class="faq-header">
+          <h2 class="faq-headline">
+            Everything you need to know <span class="highlight-text">before getting started.</span>
+          </h2>
+        </div>
+
+        <div class="faq-list">
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>How long does a website take to build?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Most landing pages and company websites take between 5 to 10 days from initial discussion to final launch. More complex web apps or multi-page stores typically take 2 to 3 weeks depending on features.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>How does pricing work?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Every project has unique requirements, so I provide a transparent, fixed-price quote based on your exact scope and timeline. There are never any hidden costs or surprise hourly overages.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>Will my website work fast on mobile phones?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Yes, 100%. Over 70% of web traffic comes from mobile devices today. Every site I engineer is mobile-first, lightweight, and tested to ensure silky 60 FPS scrolling and rapid load times on modern phones.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>What if I need changes after the website is live?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Every project includes 30 days of post-launch warranty and technical support. If anything needs adjusting, updating, or fixing, I handle it immediately at zero extra cost.</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 7. CONTACT SECTION (DIRECT, OPEN & 100% WORKING — ZERO FRICTION) -->
+    <section id="contact" class="contact-section">
+      <div class="contact-container">
+
+        <div class="section-tag-wrap" style="justify-content: center; width: 100%;">
+          <span class="tag-pulse-dot" aria-hidden="true"></span>
+          <span class="section-tag">START A CONVERSATION</span>
+        </div>
+
+        <div class="contact-header">
+          <h2 class="contact-headline">
+            Have a project in mind? <span class="highlight-text">Let's build something great.</span>
+          </h2>
+          <p class="contact-subline">
+            Reach out directly through WhatsApp, send an email, or fill out the quick project brief below. Usually responds within 1–2 hours.
+          </p>
+        </div>
+
+        <!-- OPEN DIRECT CONTACT TERMINAL (NO HIDDEN BUTTONS!) -->
+        <div class="contact-terminal-wrap" id="contact-terminal-wrap">
+          
+          <div class="terminal-grid">
+
+            <!-- Left Column: Fast-Track Channels -->
+            <div class="terminal-channels">
+
+              <!-- WhatsApp Direct Priority -->
+              <a href="https://wa.me/919899452192?text=Hi%20Shivam,%20I%20saw%20your%20portfolio%20and%20would%20love%20to%20discuss%20a%20website%20project." target="_blank" rel="noopener noreferrer" class="contact-card priority-whatsapp">
+                <div class="card-icon-wrap icon-whatsapp">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                </div>
+                <div class="card-content">
+                  <div class="card-badge">Fastest Response</div>
+                  <h3 class="card-heading">Chat on WhatsApp</h3>
+                  <p class="card-detail">+91 9899452192 (Direct message)</p>
+                </div>
+                <span class="card-action-arrow">↗</span>
+              </a>
+
+              <!-- Official Studio Gmail with 1-Click Copy -->
+              <div class="contact-card email-card">
+                <div class="card-icon-wrap">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <div class="card-content">
+                  <div class="card-badge">Official Inbox</div>
+                  <h3 class="card-heading">lumifexstudio@gmail.com</h3>
+                  <p class="card-detail">Contracts, briefs &amp; detailed RFPs</p>
+                </div>
+                <button type="button" class="btn-copy-mail" id="btn-copy-mail" title="Copy Email">
+                  <span id="copy-btn-text">Copy</span>
+                </button>
+              </div>
+
+              <!-- Social Profiles -->
+              <div class="social-hub-grid">
+                <a href="https://linkedin.com/in/lumifexstudio" target="_blank" rel="noopener noreferrer" class="social-badge" title="LinkedIn Profile">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                  <span>LinkedIn</span>
+                </a>
+
+                <a href="https://github.com/lumifexstudio" target="_blank" rel="noopener noreferrer" class="social-badge" title="GitHub Repositories">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                  <span>GitHub</span>
+                </a>
+
+                <a href="https://instagram.com/lumifexstudio" target="_blank" rel="noopener noreferrer" class="social-badge" title="Instagram">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                  <span>Instagram</span>
+                </a>
+
+                <a href="tel:+919899452192" class="social-badge" title="Direct Phone Call">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <span>Call Direct</span>
+                </a>
+              </div>
+
+            </div>
+
+            <!-- Right Column: Direct Inquiry Form -->
+            <div class="terminal-form-wrap">
+              <form class="terminal-form" id="contact-form" onsubmit="event.preventDefault(); window.submitTransmission();">
+                <div class="form-header">
+                  <h4 class="form-title">Send a Direct Message</h4>
+                  <p class="form-sub">Tell me about your project, timeline, or requirements.</p>
+                </div>
+
+                <div class="form-group">
+                  <label for="client-name">Your Name</label>
+                  <input type="text" id="client-name" name="name" placeholder="Devansh Sharma" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="client-email">Email Address</label>
+                  <input type="email" id="client-email" name="email" placeholder="devansh@company.com" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="client-message">Project Description</label>
+                  <textarea id="client-message" name="message" rows="4" placeholder="I need a modern website for my business / SaaS tool..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-send-transmission" id="btn-send-transmission">
+                  <span>Send Project Message ✦</span>
+                </button>
+                <div id="form-feedback" class="form-feedback"></div>
+              </form>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 8. MASTER FOOTER (FLOATING OBSIDIAN GLASS ISLAND) -->
+    <footer class="site-footer">
+      <div class="footer-container">
         
-        card.style.pointerEvents = depthFactor > 0.7 ? 'auto' : 'none';
-        card.style.zIndex = Math.round(depthFactor * 100);
-      });
-    }
+        <div class="footer-brand">
+          <div class="brand-wrap">
+            <span class="brand-dot"></span>
+            <span class="footer-title">Lumifex Studio</span>
+          </div>
+          <p class="footer-tagline">Engineered by Shivam Mishra • Architected for speed &amp; real business results.</p>
+        </div>
 
-    updateHelix(0);
+        <div class="footer-meta">
+          <p>© 2026 Shivam Mishra. All rights reserved.</p>
+          <p class="footer-loc">📍 New Delhi, India (IST) • Partnering with businesses worldwide</p>
+        </div>
 
-    ScrollTrigger.create({
-      trigger: worksSection,
-      start: "top top",
-      end: `+=${Math.max(2800, totalCards * 600)}`,
-      pin: true,
-      scrub: 1.0,
-      onUpdate: (self) => {
-        updateHelix(self.progress);
-      }
-    });
+      </div>
+    </footer>
 
-    stage.addEventListener('mousemove', (e) => {
-      const rect = stage.getBoundingClientRect();
-      const mx = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
-      const my = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
+  </main>
 
-      gsap.to(helixContainer, {
-        rotateY: mx * 6,
-        rotateX: -my * 4,
-        duration: 0.6,
-        ease: "power2.out",
-        overwrite: "auto"
-      });
-    });
-
-    stage.addEventListener('mouseleave', () => {
-      gsap.to(helixContainer, {
-        rotateY: 0,
-        rotateX: 0,
-        duration: 0.8,
-        ease: "power2.out",
-        overwrite: "auto"
-      });
-    });
-
-    // Soft Holographic Light Glare on Cards
-    cards.forEach(card => {
-      const glass = card.querySelector('.helix-card-glass');
-      if (!glass) return;
-
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        const xPct = (x / rect.width) * 100;
-        const yPct = (y / rect.height) * 100;
-
-        const tiltX = ((y / rect.height) - 0.5) * -12;
-        const tiltY = ((x / rect.width) - 0.5) * 12;
-
-        glass.style.setProperty('--glare-x', `${xPct.toFixed(1)}%`);
-        glass.style.setProperty('--glare-y', `${yPct.toFixed(1)}%`);
-        glass.style.setProperty('--glare-opacity', '1');
-
-        glass.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-5px) scale(1.02)`;
-      });
-
-      card.addEventListener('mouseleave', () => {
-        glass.style.transform = '';
-        glass.style.setProperty('--glare-opacity', '0');
-      });
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupHelix);
-  } else {
-    setupHelix();
-  }
-})();
-
-// ==========================================================================
-// 7. SERVICES & PROCESS ENTRANCE REVEAL (ON SCROLL)
-// ==========================================================================
-(function initSectionReveals() {
-  function setup() {
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
-
-    // Services Cards
-    const serviceCards = document.querySelectorAll('.service-card');
-    if (serviceCards.length > 0) {
-      gsap.from(serviceCards, {
-        scrollTrigger: { trigger: '.services-grid', start: 'top 82%', once: true },
-        y: 45,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.12,
-        ease: 'power3.out'
-      });
-    }
-
-    // Process Cards
-    const processCards = document.querySelectorAll('.process-card');
-    if (processCards.length > 0) {
-      gsap.from(processCards, {
-        scrollTrigger: { trigger: '.process-grid', start: 'top 82%', once: true },
-        y: 45,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.12,
-        ease: 'power3.out'
-      });
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setup);
-  } else {
-    setup();
-  }
-})();
-
-// ==========================================================================
-// 8. FAQ ACCORDION CONTROLLER (SMOOTH EXPAND / COLLAPSE)
-// ==========================================================================
-(function initFAQ() {
-  function setupFAQ() {
-    const faqItems = document.querySelectorAll('.faq-item');
-    if (faqItems.length === 0) return;
-
-    faqItems.forEach(item => {
-      const btn = item.querySelector('.faq-question');
-      if (!btn) return;
-
-      btn.addEventListener('click', () => {
-        const isOpen = item.classList.contains('is-open');
-        // Close other items for a clean accordion effect
-        faqItems.forEach(i => i.classList.remove('is-open'));
-        if (!isOpen) {
-          item.classList.add('is-open');
-        }
-      });
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupFAQ);
-  } else {
-    setupFAQ();
-  }
-})();
-
-// ==========================================================================
-// 9. 100% WORKING DIRECT CONTACT & COPY EMAIL UTILITY
-// ==========================================================================
-(function initDirectContact() {
-  function setupContact() {
-    const copyMailBtn = document.getElementById('btn-copy-mail');
-    const copyText = document.getElementById('copy-btn-text');
-
-    // 1-Click Copy Email
-    if (copyMailBtn && copyText) {
-      copyMailBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
-          copyText.textContent = "Copied! ✓";
-          copyMailBtn.style.background = "#10b981";
-          copyMailBtn.style.borderColor = "#10b981";
-
-          setTimeout(() => {
-            copyText.textContent = "Copy";
-            copyMailBtn.style.background = "";
-            copyMailBtn.style.borderColor = "";
-          }, 2200);
-        });
-      });
-    }
-
-    // Direct Mailto Submission
-    window.submitTransmission = function() {
-      const feedback = document.getElementById('form-feedback');
-      const submitBtn = document.getElementById('btn-send-transmission');
-      const name = document.getElementById('client-name').value;
-      const email = document.getElementById('client-email').value;
-      const msg = document.getElementById('client-message').value;
-
-      if (!feedback || !submitBtn) return;
-
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span>Opening Mail Client...</span>';
-
-      const mailtoUrl = `mailto:lumifexstudio@gmail.com?subject=Project Inquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(msg)}%0A%0AClient Email: ${encodeURIComponent(email)}`;
-      window.location.href = mailtoUrl;
-
-      setTimeout(() => {
-        feedback.style.color = '#38bdf8';
-        feedback.textContent = 'Transmission opened! Looking forward to your email.';
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>Message Sent ✦</span>';
-      }, 800);
-    };
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupContact);
-  } else {
-    setupContact();
-  }
-})();
-
-// ==========================================================================
-// 10. 3D MAGNETIC BUTTON TILT (PRIMARY CTAS)
-// ==========================================================================
-(function initTilt() {
-  const btns = document.querySelectorAll('.btn-connect, .btn-hero-primary, .btn-hero-secondary, .btn-send-transmission');
-  btns.forEach(btn => {
-    btn.addEventListener('mousemove', (e) => {
-      const rect = btn.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
-      btn.style.transform = `perspective(500px) rotateX(${-(y / (rect.height / 2)) * 10}deg) rotateY(${(x / (rect.width / 2)) * 10}deg) translate3d(${x * 0.08}px, ${y * 0.08}px, 0)`;
-    });
-    btn.addEventListener('mouseleave', () => {
-      btn.style.transform = 'perspective(500px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
-      btn.style.transition = 'transform 0.35s ease';
-      setTimeout(() => { btn.style.transition = ''; }, 350);
-    });
-  });
-})();
+  <script type="module" src="main.js?v=100"></script>
+</body>
+</html>
