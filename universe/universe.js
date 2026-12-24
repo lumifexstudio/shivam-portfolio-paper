@@ -33,7 +33,7 @@ export const UNIVERSE_SETTINGS = {
   colorGold: '#FFB44A',
   
   warpStrength: 0.95,
-  cameraDamping: 7.1
+  cameraDamping: 3.2
 };
 
 function kelvinToRGB(kelvin) {
@@ -165,7 +165,7 @@ export class Universe {
     const layers = [
       { 
         count: UNIVERSE_SETTINGS.farStarsCount, 
-        sizeMin: 1.5, 
+        sizeMin: 1.9, 
         sizeMax: 2.1, 
         isNear: 0.0, 
         radiusMax: 3200,
@@ -175,7 +175,7 @@ export class Universe {
       },
       { 
         count: UNIVERSE_SETTINGS.midStarsCount, 
-        sizeMin: 2.9, 
+        sizeMin: 3.5, 
         sizeMax: 4.0, 
         isNear: 0.0, 
         radiusMax: 2100,
@@ -185,7 +185,7 @@ export class Universe {
       },
       { 
         count: UNIVERSE_SETTINGS.nearStarsCount, 
-        sizeMin: 5.5, 
+        sizeMin: 5.9, 
         sizeMax: 8.5, 
         isNear: 1.0, 
         radiusMax: 1300,
