@@ -16,15 +16,15 @@ import {
 } from './shaders.js';
 
 export const UNIVERSE_SETTINGS = {
-  farStarsCount: 9500,
-  midStarsCount: 3200,
-  nearStarsCount: 380,
+  farStarsCount: 9900,
+  midStarsCount: 3500,
+  nearStarsCount: 400,
 
-  starBrightness: 1.5,
-  galaxyBrightness: 1.35,
-  galaxySpeed: 0.27,
+  starBrightness: 1.7,
+  galaxyBrightness: 1.55,
+  galaxySpeed: 0.47,
 
-  clusterBrightness: 1.05,
+  clusterBrightness: 1.09,
   nebulaIntensity: 0.32,
 
   colorTeal: '#2EE6D6',
@@ -32,8 +32,8 @@ export const UNIVERSE_SETTINGS = {
   colorMagenta: '#FF4D7A',
   colorGold: '#FFB44A',
   
-  warpStrength: 0.85,
-  cameraDamping: 3.2
+  warpStrength: 0.95,
+  cameraDamping: 3.5
 };
 
 function kelvinToRGB(kelvin) {
@@ -142,7 +142,7 @@ export class Universe {
   }
 
   createRoundStarSprite() {
-    const size = 128;
+    const size = 168;
     const c = document.createElement('canvas');
     c.width = size; c.height = size;
     const ctx = c.getContext('2d');
@@ -165,7 +165,7 @@ export class Universe {
     const layers = [
       { 
         count: UNIVERSE_SETTINGS.farStarsCount, 
-        sizeMin: 1.1, 
+        sizeMin: 1.5, 
         sizeMax: 2.1, 
         isNear: 0.0, 
         radiusMax: 3200,
@@ -175,7 +175,7 @@ export class Universe {
       },
       { 
         count: UNIVERSE_SETTINGS.midStarsCount, 
-        sizeMin: 2.2, 
+        sizeMin: 2.9, 
         sizeMax: 4.0, 
         isNear: 0.0, 
         radiusMax: 2100,
