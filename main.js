@@ -1,13 +1,15 @@
 /* ==========================================================================
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
+   Brand: Lumifex Studio
    Developer: Shivam Mishra
-   100% Working Button Clicks + Fullscreen Cockpit Modal + Dual Typography
+   Full Navigation Sync + FAQ Accordion + 100% Working Contact Suite
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
 
 window.CONTACT = {
   name: "Shivam Mishra",
+  brand: "Lumifex Studio",
   email: "lumifexstudio@gmail.com",
   whatsapp: "919899452192",
   instagram: "lumifexstudio"
@@ -75,7 +77,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 3. ULTRA-RESPONSIVE NAV SCROLLSPY (ABOUT ➔ WORKS ➔ SKILLS ➔ CONTACT)
+// 3. ULTRA-RESPONSIVE NAV SCROLLSPY (ALL 6 SECTIONS)
 // ==========================================================================
 (function initSmartNav() {
   function setupNav() {
@@ -85,7 +87,7 @@ let lenisInstance = null;
     if (!header || !navLinks) return;
 
     const navItems = navLinks.querySelectorAll('.nav-item');
-    const sections = ['about', 'works', 'skills', 'contact'];
+    const sections = ['about', 'works', 'services', 'process', 'faq', 'contact'];
     let currentActiveId = null;
 
     function setIndicator(link) {
@@ -121,12 +123,14 @@ let lenisInstance = null;
     function checkNavScroll() {
       const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
 
+      // 1. Header Pill Morph
       if (scrollY > 100) {
         header.classList.add('is-scrolled');
       } else {
         header.classList.remove('is-scrolled');
       }
 
+      // 2. Hide line if in Hero
       const hero = document.getElementById('hero');
       if (hero) {
         const heroRect = hero.getBoundingClientRect();
@@ -136,7 +140,8 @@ let lenisInstance = null;
         }
       }
 
-      const viewTrigger = window.innerHeight * 0.45;
+      // 3. Detect current section in viewport
+      const viewTrigger = window.innerHeight * 0.42;
       let activeId = null;
 
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -177,9 +182,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 4. DUAL TYPOGRAPHY ENGINE (HERO, ABOUT & SKILLS FULLY SYNCED)
-//    BIG HEADINGS = CINEMATIC BLUR-IN
-//    SMALL SUB-LINES = KINETIC ROLLING WORDS
+// 4. DUAL TYPOGRAPHY ENGINE (HERO & ABOUT TEXT)
 // ==========================================================================
 (function initDualTypography() {
   if (typeof gsap === 'undefined') return;
@@ -213,22 +216,15 @@ let lenisInstance = null;
 
   const heroSub = document.querySelector('.hero-subtitle');
   const aboutPs = document.querySelectorAll('.about-p');
-  const skillsSub = document.querySelector('.skills-subline');
 
   if (heroSub) splitWords(heroSub);
   aboutPs.forEach(p => splitWords(p));
-  if (skillsSub) splitWords(skillsSub);
 
   // --- A. HERO SECTION ENTRANCE ---
   const heroLines = document.querySelectorAll('.hero-title .title-line');
   if (heroLines.length > 0) {
     gsap.fromTo(heroLines,
-      {
-        opacity: 0,
-        filter: "blur(18px)",
-        y: 40,
-        scale: 0.98
-      },
+      { opacity: 0, filter: "blur(18px)", y: 40, scale: 0.98 },
       {
         opacity: 1,
         filter: "blur(0px)",
@@ -238,9 +234,7 @@ let lenisInstance = null;
         stagger: 0.18,
         delay: 0.2,
         ease: "power3.out",
-        onComplete: () => {
-          gsap.set(heroLines, { clearProps: "filter" });
-        }
+        onComplete: () => gsap.set(heroLines, { clearProps: "filter" })
       }
     );
   }
@@ -256,9 +250,7 @@ let lenisInstance = null;
         ease: "power3.out",
         stagger: 0.025,
         delay: 0.55,
-        onComplete: () => {
-          gsap.set(heroSubWords, { clearProps: "transform,opacity" });
-        }
+        onComplete: () => gsap.set(heroSubWords, { clearProps: "transform,opacity" })
       }
     );
   }
@@ -270,27 +262,16 @@ let lenisInstance = null;
     const aboutHeadline = document.querySelector('.about-headline');
     if (aboutHeadline) {
       gsap.fromTo(aboutHeadline,
+        { opacity: 0, filter: "blur(18px)", y: 40, scale: 0.98 },
         {
-          opacity: 0,
-          filter: "blur(18px)",
-          y: 40,
-          scale: 0.98
-        },
-        {
-          scrollTrigger: {
-            trigger: "#about",
-            start: "top 75%",
-            once: true
-          },
+          scrollTrigger: { trigger: "#about", start: "top 75%", once: true },
           opacity: 1,
           filter: "blur(0px)",
           y: 0,
           scale: 1,
           duration: 1.1,
           ease: "power3.out",
-          onComplete: () => {
-            gsap.set(aboutHeadline, { clearProps: "filter" });
-          }
+          onComplete: () => gsap.set(aboutHeadline, { clearProps: "filter" })
         }
       );
     }
@@ -305,72 +286,10 @@ let lenisInstance = null;
           duration: 0.85,
           ease: "power3.out",
           stagger: 0.018,
-          scrollTrigger: {
-            trigger: ".about-right",
-            start: "top 78%",
-            once: true
-          },
-          onComplete: () => {
-            gsap.set(aboutWords, { clearProps: "transform,opacity" });
-          }
+          scrollTrigger: { trigger: ".about-right", start: "top 78%", once: true },
+          onComplete: () => gsap.set(aboutWords, { clearProps: "transform,opacity" })
         }
       );
-    }
-
-    // --- C. SKILLS SECTION ON SCROLL ---
-    const skillsHeader = document.querySelector('.skills-header');
-    const skillsHeadline = document.querySelector('.skills-headline');
-    const skillsWords = document.querySelectorAll('.skills-subline .word');
-
-    if (skillsHeader) {
-      if (skillsHeadline) {
-        gsap.fromTo(skillsHeadline,
-          {
-            opacity: 0,
-            filter: "blur(18px)",
-            y: 40,
-            scale: 0.98
-          },
-          {
-            scrollTrigger: {
-              trigger: skillsHeader,
-              start: "top 82%",
-              once: true
-            },
-            opacity: 1,
-            filter: "blur(0px)",
-            y: 0,
-            scale: 1,
-            duration: 1.1,
-            ease: "power3.out",
-            onComplete: () => {
-              gsap.set(skillsHeadline, { clearProps: "filter" });
-            }
-          }
-        );
-      }
-
-      if (skillsWords.length > 0) {
-        gsap.fromTo(skillsWords,
-          { opacity: 0, y: "115%" },
-          {
-            scrollTrigger: {
-              trigger: skillsHeader,
-              start: "top 82%",
-              once: true
-            },
-            opacity: 1,
-            y: "0%",
-            duration: 0.85,
-            stagger: 0.018,
-            delay: 0.25,
-            ease: "power3.out",
-            onComplete: () => {
-              gsap.set(skillsWords, { clearProps: "transform,opacity" });
-            }
-          }
-        );
-      }
     }
   }
 })();
@@ -389,11 +308,7 @@ let lenisInstance = null;
     gsap.fromTo(cards, 
       { y: 50, opacity: 0, scale: 0.96 },
       {
-        scrollTrigger: {
-          trigger: grid,
-          start: "top 85%",
-          once: true
-        },
+        scrollTrigger: { trigger: grid, start: "top 85%", once: true },
         y: 0,
         opacity: 1,
         scale: 1,
@@ -537,193 +452,85 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 7. SKILLS SECTION: COSMIC WAVE BLUR-IN
+// 7. SERVICES & PROCESS ENTRANCE REVEAL (ON SCROLL)
 // ==========================================================================
-(function initSkillsWaveReveal() {
-  function setupSkills() {
+(function initSectionReveals() {
+  function setup() {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
 
-    const categories = document.querySelectorAll('.skill-category');
-    const section = document.getElementById('skills');
-    if (!section || categories.length === 0) return;
+    // Services Cards
+    const serviceCards = document.querySelectorAll('.service-card');
+    if (serviceCards.length > 0) {
+      gsap.from(serviceCards, {
+        scrollTrigger: { trigger: '.services-grid', start: 'top 82%', once: true },
+        y: 45,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.12,
+        ease: 'power3.out'
+      });
+    }
 
-    categories.forEach((cat, catIdx) => {
-      const cards = cat.querySelectorAll('.skill-card');
-      const totalInCat = cards.length;
+    // Process Cards
+    const processCards = document.querySelectorAll('.process-card');
+    if (processCards.length > 0) {
+      gsap.from(processCards, {
+        scrollTrigger: { trigger: '.process-grid', start: 'top 82%', once: true },
+        y: 45,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.12,
+        ease: 'power3.out'
+      });
+    }
+  }
 
-      cards.forEach((card, i) => {
-        const waveProgress = i / Math.max(1, totalInCat - 1);
-        const yStart = 40 + waveProgress * 48;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setup);
+  } else {
+    setup();
+  }
+})();
 
-        gsap.fromTo(card, 
-          {
-            opacity: 0,
-            filter: "blur(16px)",
-            y: yStart,
-            scale: 0.92
-          },
-          {
-            scrollTrigger: {
-              trigger: cat,
-              start: "top 82%",
-              once: true
-            },
-            opacity: 1,
-            filter: "blur(0px)",
-            y: 0,
-            scale: 1,
-            duration: 0.95,
-            delay: (totalInCat - 1 - i) * 0.07 + catIdx * 0.12,
-            ease: "power3.out",
-            onComplete: () => {
-              gsap.set(card, { clearProps: "filter" });
-            }
-          }
-        );
+// ==========================================================================
+// 8. FAQ ACCORDION CONTROLLER (SMOOTH EXPAND / COLLAPSE)
+// ==========================================================================
+(function initFAQ() {
+  function setupFAQ() {
+    const faqItems = document.querySelectorAll('.faq-item');
+    if (faqItems.length === 0) return;
+
+    faqItems.forEach(item => {
+      const btn = item.querySelector('.faq-question');
+      if (!btn) return;
+
+      btn.addEventListener('click', () => {
+        const isOpen = item.classList.contains('is-open');
+        // Close other items for a clean accordion effect
+        faqItems.forEach(i => i.classList.remove('is-open'));
+        if (!isOpen) {
+          item.classList.add('is-open');
+        }
       });
     });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupSkills);
+    document.addEventListener('DOMContentLoaded', setupFAQ);
   } else {
-    setupSkills();
+    setupFAQ();
   }
 })();
 
 // ==========================================================================
-// 8. COSMIC CONTACT GATEWAY (100% WORKING BUTTONS + FULLSCREEN MODAL)
+// 9. 100% WORKING DIRECT CONTACT & COPY EMAIL UTILITY
 // ==========================================================================
-(function initContactGateway() {
-  function setupGateway() {
-    const launchBtn = document.getElementById('btn-portal-launch');
-    const orb = document.getElementById('pocket-galaxy-orb');
-    const shockwave = document.getElementById('orb-shockwave');
-    const closeBtn = document.getElementById('btn-terminal-close');
-    const portalWrap = document.getElementById('contact-portal-wrap');
-    const terminalWrap = document.getElementById('contact-terminal-wrap');
+(function initDirectContact() {
+  function setupContact() {
     const copyMailBtn = document.getElementById('btn-copy-mail');
     const copyText = document.getElementById('copy-btn-text');
-    const contactSection = document.getElementById('contact');
 
-    if (!launchBtn || !terminalWrap || !portalWrap) return;
-
-    // 1. Blur-In Scroll Reveal on Contact Section
-    const revealItems = document.querySelectorAll('.contact-reveal-item');
-    if (revealItems.length > 0 && typeof ScrollTrigger !== 'undefined') {
-      gsap.fromTo(revealItems, 
-        {
-          opacity: 0,
-          filter: "blur(14px)",
-          y: 40,
-          scale: 0.94
-        },
-        {
-          scrollTrigger: {
-            trigger: contactSection,
-            start: "top 75%",
-            once: true
-          },
-          opacity: 1,
-          filter: "blur(0px)",
-          y: 0,
-          scale: 1,
-          duration: 0.9,
-          stagger: 0.08,
-          ease: "power3.out",
-          onComplete: () => {
-            gsap.set(revealItems, { clearProps: "filter" });
-          }
-        }
-      );
-    }
-
-    // 2. 3D Magnetic Tilt on Pocket Galaxy Orb (Only on idle orb!)
-    if (orb) {
-      orb.addEventListener('mousemove', (e) => {
-        const rect = orb.getBoundingClientRect();
-        const x = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
-        const y = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
-        gsap.to(orb, {
-          rotateY: x * 22,
-          rotateX: -y * 22,
-          scale: 1.08,
-          duration: 0.35,
-          ease: "power2.out"
-        });
-      });
-
-      orb.addEventListener('mouseleave', () => {
-        gsap.to(orb, {
-          rotateY: 0,
-          rotateX: 0,
-          scale: 1,
-          duration: 0.6,
-          ease: "power2.out"
-        });
-      });
-
-      orb.addEventListener('click', openTerminal);
-    }
-
-    // 3. Launch Fullscreen Cockpit Modal
-    launchBtn.addEventListener('click', openTerminal);
-
-    function openTerminal() {
-      if (shockwave) {
-        gsap.fromTo(shockwave, 
-          { scale: 0.8, opacity: 1 },
-          { scale: 2.8, opacity: 0, duration: 0.6, ease: "power2.out" }
-        );
-      }
-
-      // Stop page scroll while cockpit modal is open
-      if (lenisInstance) lenisInstance.stop();
-
-      terminalWrap.style.display = 'flex';
-
-      gsap.fromTo(terminalWrap,
-        { opacity: 0, scale: 0.96 },
-        { 
-          opacity: 1, 
-          scale: 1, 
-          duration: 0.4, 
-          ease: "power3.out"
-        }
-      );
-    }
-
-    // 4. Close Fullscreen Cockpit Modal
-    function closeTerminal() {
-      gsap.to(terminalWrap, {
-        opacity: 0,
-        scale: 0.96,
-        duration: 0.3,
-        ease: "power2.in",
-        onComplete: () => {
-          terminalWrap.style.display = 'none';
-          // Resume smooth page scroll
-          if (lenisInstance) lenisInstance.start();
-        }
-      });
-    }
-
-    if (closeBtn) closeBtn.addEventListener('click', closeTerminal);
-
-    // Close on clicking outside the cockpit or pressing Escape
-    terminalWrap.addEventListener('click', (e) => {
-      if (e.target === terminalWrap) {
-        closeTerminal();
-      }
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && terminalWrap.style.display !== 'none') {
-        closeTerminal();
-      }
-    });
-
-    // 5. 1-Click Copy Email (100% Reliable & Direct)
+    // 1-Click Copy Email
     if (copyMailBtn && copyText) {
       copyMailBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -741,7 +548,7 @@ let lenisInstance = null;
       });
     }
 
-    // 6. Direct Mailto Inquiry Form
+    // Direct Mailto Submission
     window.submitTransmission = function() {
       const feedback = document.getElementById('form-feedback');
       const submitBtn = document.getElementById('btn-send-transmission');
@@ -752,32 +559,32 @@ let lenisInstance = null;
       if (!feedback || !submitBtn) return;
 
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span>Transmitting...</span>';
+      submitBtn.innerHTML = '<span>Opening Mail Client...</span>';
 
       const mailtoUrl = `mailto:lumifexstudio@gmail.com?subject=Project Inquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(msg)}%0A%0AClient Email: ${encodeURIComponent(email)}`;
       window.location.href = mailtoUrl;
 
       setTimeout(() => {
         feedback.style.color = '#38bdf8';
-        feedback.textContent = 'Transmission initialized! Opening your email client...';
+        feedback.textContent = 'Transmission opened! Looking forward to your email.';
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>Transmission Sent ✓</span>';
+        submitBtn.innerHTML = '<span>Message Sent ✦</span>';
       }, 800);
     };
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupGateway);
+    document.addEventListener('DOMContentLoaded', setupContact);
   } else {
-    setupGateway();
+    setupContact();
   }
 })();
 
 // ==========================================================================
-// 9. 3D MAGNETIC BUTTON TILT (PRIMARY CTAS)
+// 10. 3D MAGNETIC BUTTON TILT (PRIMARY CTAS)
 // ==========================================================================
 (function initTilt() {
-  const btns = document.querySelectorAll('.btn-connect, .btn-hero-primary, .btn-hero-secondary, .btn-portal-launch');
+  const btns = document.querySelectorAll('.btn-connect, .btn-hero-primary, .btn-hero-secondary, .btn-send-transmission');
   btns.forEach(btn => {
     btn.addEventListener('mousemove', (e) => {
       const rect = btn.getBoundingClientRect();
