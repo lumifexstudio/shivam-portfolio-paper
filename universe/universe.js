@@ -16,8 +16,8 @@ import {
 } from './shaders.js';
 
 export const UNIVERSE_SETTINGS = {
-  farStarsCount: 9900,
-  midStarsCount: 3500,
+  farStarsCount: 9700,
+  midStarsCount: 3400,
   nearStarsCount: 400,
 
   starBrightness: 1.7,
@@ -33,7 +33,7 @@ export const UNIVERSE_SETTINGS = {
   colorGold: '#FFB44A',
   
   warpStrength: 0.95,
-  cameraDamping: 3.5
+  cameraDamping: 7.1
 };
 
 function kelvinToRGB(kelvin) {
