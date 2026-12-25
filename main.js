@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Universal Typography Engine (All Headlines Blur-In + All Sublines Word-Roll)
+   100% Guaranteed Typography Engine (Headlines Blur-In + Sublines Word-Roll)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -179,151 +179,161 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 4. UNIVERSAL TYPOGRAPHY ENGINE ACROSS ENTIRE WEBSITE:
-//    ALL BIG HEADLINES = CINEMATIC BLUR-IN
-//    ALL SMALL SUBLINES = KINETIC ROLLING WORDS
+// 4. GUARANTEED UNIVERSAL TYPOGRAPHY ENGINE (BLUR-IN & KINETIC ROLLS)
 // ==========================================================================
-(function initUniversalTypography() {
-  if (typeof gsap === 'undefined') return;
-
-  // Kinetic Word Splitting Utility for all sublines
-  function splitWords(node) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      const text = node.textContent;
-      if (!text || text.trim() === '') return;
-      const fragment = document.createDocumentFragment();
-      const tokens = text.split(/(\s+)/);
-
-      tokens.forEach(token => {
-        if (/^\s+$/.test(token)) {
-          fragment.appendChild(document.createTextNode(token));
-        } else if (token.length > 0) {
-          const mask = document.createElement('span');
-          mask.className = 'word-mask';
-          const word = document.createElement('span');
-          word.className = 'word';
-          word.textContent = token;
-          mask.appendChild(word);
-          fragment.appendChild(mask);
-        }
-      });
-      node.parentNode.replaceChild(fragment, node);
-    } else if (node.nodeType === Node.ELEMENT_NODE) {
-      if (node.tagName === 'SCRIPT' || node.tagName === 'SVG') return;
-      Array.from(node.childNodes).forEach(child => splitWords(child));
+(function initGuaranteedTypography() {
+  function startTypography() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+      setTimeout(startTypography, 50);
+      return;
     }
-  }
 
-  // 1. Prepare All Small Sublines Across Site
-  const heroSub = document.querySelector('.hero-subtitle');
-  const aboutPs = document.querySelectorAll('.about-p');
-  const servicesSub = document.querySelector('.services-subline');
-  const processSub = document.querySelector('.process-subline');
-  const contactSub = document.querySelector('.contact-subline');
-
-  if (heroSub) splitWords(heroSub);
-  aboutPs.forEach(p => splitWords(p));
-  if (servicesSub) splitWords(servicesSub);
-  if (processSub) splitWords(processSub);
-  if (contactSub) splitWords(contactSub);
-
-  // --- A. HERO SECTION ENTRANCE ---
-  // Big Title: Blur-In
-  const heroLines = document.querySelectorAll('.hero-title .title-line');
-  if (heroLines.length > 0) {
-    gsap.fromTo(heroLines,
-      { opacity: 0, filter: "blur(18px)", y: 40, scale: 0.98 },
-      {
-        opacity: 1,
-        filter: "blur(0px)",
-        y: 0,
-        scale: 1,
-        duration: 1.15,
-        stagger: 0.18,
-        delay: 0.2,
-        ease: "power3.out",
-        onComplete: () => gsap.set(heroLines, { clearProps: "filter" })
-      }
-    );
-  }
-
-  // Small Subtitle: Kinetic Word-Roll
-  const heroSubWords = document.querySelectorAll('.hero-subtitle .word');
-  if (heroSubWords.length > 0) {
-    gsap.fromTo(heroSubWords, 
-      { opacity: 0, y: "115%" },
-      {
-        opacity: 1,
-        y: "0%",
-        duration: 0.85,
-        ease: "power3.out",
-        stagger: 0.025,
-        delay: 0.55,
-        onComplete: () => gsap.set(heroSubWords, { clearProps: "transform,opacity" })
-      }
-    );
-  }
-
-  // --- B. SCROLL-TRIGGERED TYPOGRAPHY FOR ALL SECTIONS ---
-  if (typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
 
-    // Helper: Blur-In Headline
-    function registerHeadlineBlurIn(selector, triggerEl) {
-      const el = document.querySelector(selector);
-      if (!el) return;
-      gsap.fromTo(el,
+    // Reliable Tree-Walking Splitter for sublines
+    function splitWords(node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent;
+        if (!text || text.trim() === '') return;
+        const fragment = document.createDocumentFragment();
+        const tokens = text.split(/(\s+)/);
+
+        tokens.forEach(token => {
+          if (/^\s+$/.test(token)) {
+            fragment.appendChild(document.createTextNode(token));
+          } else if (token.length > 0) {
+            const mask = document.createElement('span');
+            mask.className = 'word-mask';
+            const word = document.createElement('span');
+            word.className = 'word';
+            word.textContent = token;
+            mask.appendChild(word);
+            fragment.appendChild(mask);
+          }
+        });
+        node.parentNode.replaceChild(fragment, node);
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        if (node.tagName === 'SCRIPT' || node.tagName === 'SVG') return;
+        Array.from(node.childNodes).forEach(child => splitWords(child));
+      }
+    }
+
+    // 1. Split all small descriptive text into kinetic words
+    const sublineSelectors = [
+      '.hero-subtitle',
+      '.about-p',
+      '.services-subline',
+      '.process-subline',
+      '.contact-subline'
+    ];
+
+    sublineSelectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => splitWords(el));
+    });
+
+    // 2. HERO SECTION IMMEDIATE ENTRANCE
+    const heroLines = document.querySelectorAll('.hero-title .title-line');
+    if (heroLines.length > 0) {
+      gsap.fromTo(heroLines,
         { opacity: 0, filter: "blur(18px)", y: 40, scale: 0.98 },
         {
-          scrollTrigger: { trigger: triggerEl || el, start: "top 78%", once: true },
           opacity: 1,
           filter: "blur(0px)",
           y: 0,
           scale: 1,
-          duration: 1.1,
+          duration: 1.15,
+          stagger: 0.18,
+          delay: 0.15,
           ease: "power3.out",
-          onComplete: () => gsap.set(el, { clearProps: "filter" })
+          onComplete: () => gsap.set(heroLines, { clearProps: "filter" })
         }
       );
     }
 
-    // Helper: Kinetic Word-Roll Subline
-    function registerSublineWordRoll(selector, triggerEl, delay = 0.2) {
-      const words = document.querySelectorAll(selector);
-      if (words.length === 0) return;
-      gsap.fromTo(words,
+    const heroSubWords = document.querySelectorAll('.hero-subtitle .word');
+    if (heroSubWords.length > 0) {
+      gsap.fromTo(heroSubWords, 
         { opacity: 0, y: "115%" },
         {
-          scrollTrigger: { trigger: triggerEl || words[0], start: "top 78%", once: true },
           opacity: 1,
           y: "0%",
           duration: 0.85,
-          stagger: 0.018,
-          delay: delay,
+          stagger: 0.02,
+          delay: 0.45,
           ease: "power3.out",
-          onComplete: () => gsap.set(words, { clearProps: "transform,opacity" })
+          onComplete: () => gsap.set(heroSubWords, { clearProps: "transform,opacity" })
         }
       );
     }
 
-    // 1. About Section
-    registerHeadlineBlurIn('.about-headline', '#about');
-    registerSublineWordRoll('.about-p .word', '.about-right', 0.25);
+    // 3. SCROLL-TRIGGERED HEADLINES (BLUR-IN 18PX) & SUBLINES (WORD-ROLL)
+    function setupSectionTypography(headlineSel, sublineSel, triggerSel) {
+      const triggerEl = document.querySelector(triggerSel);
+      if (!triggerEl) return;
 
-    // 2. Services Section
-    registerHeadlineBlurIn('.services-headline', '.services-header');
-    registerSublineWordRoll('.services-subline .word', '.services-header', 0.25);
+      // A. Big Headline: Cinematic Blur-In
+      const headlineEl = document.querySelector(headlineSel);
+      if (headlineEl) {
+        gsap.fromTo(headlineEl,
+          { opacity: 0, filter: "blur(18px)", y: 35, scale: 0.98 },
+          {
+            scrollTrigger: {
+              trigger: triggerEl,
+              start: "top 85%",
+              once: true
+            },
+            opacity: 1,
+            filter: "blur(0px)",
+            y: 0,
+            scale: 1,
+            duration: 1.05,
+            ease: "power3.out",
+            onComplete: () => gsap.set(headlineEl, { clearProps: "filter" })
+          }
+        );
+      }
 
-    // 3. Process Section
-    registerHeadlineBlurIn('.process-headline', '.process-header');
-    registerSublineWordRoll('.process-subline .word', '.process-header', 0.25);
+      // B. Small Subline: Kinetic Rolling Words
+      if (sublineSel) {
+        const words = triggerEl.querySelectorAll(`${sublineSel} .word`);
+        if (words.length > 0) {
+          gsap.fromTo(words,
+            { opacity: 0, y: "115%" },
+            {
+              scrollTrigger: {
+                trigger: triggerEl,
+                start: "top 85%",
+                once: true
+              },
+              opacity: 1,
+              y: "0%",
+              duration: 0.8,
+              stagger: 0.015,
+              delay: 0.2,
+              ease: "power3.out",
+              onComplete: () => gsap.set(words, { clearProps: "transform,opacity" })
+            }
+          );
+        }
+      }
+    }
 
-    // 4. FAQ Section
-    registerHeadlineBlurIn('.faq-headline', '.faq-header');
+    // Register All Sections across the site
+    setupSectionTypography('.about-headline', '.about-p', '#about');
+    setupSectionTypography('.services-headline', '.services-subline', '#services');
+    setupSectionTypography('.process-headline', '.process-subline', '#process');
+    setupSectionTypography('.faq-headline', null, '#faq');
+    setupSectionTypography('.contact-headline', '.contact-subline', '#contact');
 
-    // 5. Contact Section
-    registerHeadlineBlurIn('.contact-headline', '.contact-header');
-    registerSublineWordRoll('.contact-subline .word', '.contact-header', 0.25);
+    // Force Recalculate ScrollTrigger Geometry
+    ScrollTrigger.refresh();
+    setTimeout(() => ScrollTrigger.refresh(), 400);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startTypography);
+  } else {
+    startTypography();
   }
 })();
 
@@ -447,7 +457,7 @@ let lenisInstance = null;
       });
     });
 
-    // Clean 3D Card Hover Tilt (Zero Glare Stains!)
+    // Clean 3D Card Hover Tilt
     cards.forEach(card => {
       const glass = card.querySelector('.helix-card-glass');
       if (!glass) return;
@@ -567,7 +577,6 @@ let lenisInstance = null;
     const copyMailBtn = document.getElementById('btn-copy-mail');
     const copyText = document.getElementById('copy-btn-text');
 
-    // 1-Click Copy Email to Clipboard
     if (copyMailBtn && copyText) {
       copyMailBtn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -586,7 +595,6 @@ let lenisInstance = null;
       });
     }
 
-    // Direct Mailto Submission
     window.submitTransmission = function() {
       const feedback = document.getElementById('form-feedback');
       const submitBtn = document.getElementById('btn-send-transmission');
