@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Full Navigation Sync + FAQ Accordion + 100% Working Contact Suite
+   Universal Typography Engine (All Headlines Blur-In + All Sublines Word-Roll)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -65,7 +65,7 @@ let lenisInstance = null;
     requestAnimationFrame(raf);
 
     if (typeof ScrollTrigger !== 'undefined') {
-      lenisInstance.on('scroll', ScrollTrigger.update);
+      lenis.on('scroll', ScrollTrigger.update);
     }
   } else {
     function loop() {
@@ -123,14 +123,12 @@ let lenisInstance = null;
     function checkNavScroll() {
       const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
 
-      // 1. Header Pill Morph
       if (scrollY > 100) {
         header.classList.add('is-scrolled');
       } else {
         header.classList.remove('is-scrolled');
       }
 
-      // 2. Hide line if in Hero
       const hero = document.getElementById('hero');
       if (hero) {
         const heroRect = hero.getBoundingClientRect();
@@ -140,7 +138,6 @@ let lenisInstance = null;
         }
       }
 
-      // 3. Detect current section in viewport
       const viewTrigger = window.innerHeight * 0.42;
       let activeId = null;
 
@@ -182,11 +179,14 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 4. DUAL TYPOGRAPHY ENGINE (HERO & ABOUT TEXT)
+// 4. UNIVERSAL TYPOGRAPHY ENGINE ACROSS ENTIRE WEBSITE:
+//    ALL BIG HEADLINES = CINEMATIC BLUR-IN
+//    ALL SMALL SUBLINES = KINETIC ROLLING WORDS
 // ==========================================================================
-(function initDualTypography() {
+(function initUniversalTypography() {
   if (typeof gsap === 'undefined') return;
 
+  // Kinetic Word Splitting Utility for all sublines
   function splitWords(node) {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.textContent;
@@ -214,13 +214,21 @@ let lenisInstance = null;
     }
   }
 
+  // 1. Prepare All Small Sublines Across Site
   const heroSub = document.querySelector('.hero-subtitle');
   const aboutPs = document.querySelectorAll('.about-p');
+  const servicesSub = document.querySelector('.services-subline');
+  const processSub = document.querySelector('.process-subline');
+  const contactSub = document.querySelector('.contact-subline');
 
   if (heroSub) splitWords(heroSub);
   aboutPs.forEach(p => splitWords(p));
+  if (servicesSub) splitWords(servicesSub);
+  if (processSub) splitWords(processSub);
+  if (contactSub) splitWords(contactSub);
 
   // --- A. HERO SECTION ENTRANCE ---
+  // Big Title: Blur-In
   const heroLines = document.querySelectorAll('.hero-title .title-line');
   if (heroLines.length > 0) {
     gsap.fromTo(heroLines,
@@ -239,6 +247,7 @@ let lenisInstance = null;
     );
   }
 
+  // Small Subtitle: Kinetic Word-Roll
   const heroSubWords = document.querySelectorAll('.hero-subtitle .word');
   if (heroSubWords.length > 0) {
     gsap.fromTo(heroSubWords, 
@@ -255,42 +264,66 @@ let lenisInstance = null;
     );
   }
 
-  // --- B. ABOUT SECTION ON SCROLL ---
+  // --- B. SCROLL-TRIGGERED TYPOGRAPHY FOR ALL SECTIONS ---
   if (typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
 
-    const aboutHeadline = document.querySelector('.about-headline');
-    if (aboutHeadline) {
-      gsap.fromTo(aboutHeadline,
+    // Helper: Blur-In Headline
+    function registerHeadlineBlurIn(selector, triggerEl) {
+      const el = document.querySelector(selector);
+      if (!el) return;
+      gsap.fromTo(el,
         { opacity: 0, filter: "blur(18px)", y: 40, scale: 0.98 },
         {
-          scrollTrigger: { trigger: "#about", start: "top 75%", once: true },
+          scrollTrigger: { trigger: triggerEl || el, start: "top 78%", once: true },
           opacity: 1,
           filter: "blur(0px)",
           y: 0,
           scale: 1,
           duration: 1.1,
           ease: "power3.out",
-          onComplete: () => gsap.set(aboutHeadline, { clearProps: "filter" })
+          onComplete: () => gsap.set(el, { clearProps: "filter" })
         }
       );
     }
 
-    const aboutWords = document.querySelectorAll('.about-p .word');
-    if (aboutWords.length > 0) {
-      gsap.fromTo(aboutWords,
+    // Helper: Kinetic Word-Roll Subline
+    function registerSublineWordRoll(selector, triggerEl, delay = 0.2) {
+      const words = document.querySelectorAll(selector);
+      if (words.length === 0) return;
+      gsap.fromTo(words,
         { opacity: 0, y: "115%" },
         {
+          scrollTrigger: { trigger: triggerEl || words[0], start: "top 78%", once: true },
           opacity: 1,
           y: "0%",
           duration: 0.85,
-          ease: "power3.out",
           stagger: 0.018,
-          scrollTrigger: { trigger: ".about-right", start: "top 78%", once: true },
-          onComplete: () => gsap.set(aboutWords, { clearProps: "transform,opacity" })
+          delay: delay,
+          ease: "power3.out",
+          onComplete: () => gsap.set(words, { clearProps: "transform,opacity" })
         }
       );
     }
+
+    // 1. About Section
+    registerHeadlineBlurIn('.about-headline', '#about');
+    registerSublineWordRoll('.about-p .word', '.about-right', 0.25);
+
+    // 2. Services Section
+    registerHeadlineBlurIn('.services-headline', '.services-header');
+    registerSublineWordRoll('.services-subline .word', '.services-header', 0.25);
+
+    // 3. Process Section
+    registerHeadlineBlurIn('.process-headline', '.process-header');
+    registerSublineWordRoll('.process-subline .word', '.process-header', 0.25);
+
+    // 4. FAQ Section
+    registerHeadlineBlurIn('.faq-headline', '.faq-header');
+
+    // 5. Contact Section
+    registerHeadlineBlurIn('.contact-headline', '.contact-header');
+    registerSublineWordRoll('.contact-subline .word', '.contact-header', 0.25);
   }
 })();
 
@@ -327,7 +360,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 6. VISUVATE 3D HELICAL STAIRCASE & SOFT HOLOGRAPHIC CARD GLARE
+// 6. VISUVATE 3D HELICAL STAIRCASE & PURE 3D CARD TILT (ZERO GLARE SMUDGE)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -414,7 +447,7 @@ let lenisInstance = null;
       });
     });
 
-    // Soft Holographic Light Glare on Cards
+    // Clean 3D Card Hover Tilt (Zero Glare Stains!)
     cards.forEach(card => {
       const glass = card.querySelector('.helix-card-glass');
       if (!glass) return;
@@ -424,22 +457,14 @@ let lenisInstance = null;
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
-        const xPct = (x / rect.width) * 100;
-        const yPct = (y / rect.height) * 100;
-
         const tiltX = ((y / rect.height) - 0.5) * -12;
         const tiltY = ((x / rect.width) - 0.5) * 12;
-
-        glass.style.setProperty('--glare-x', `${xPct.toFixed(1)}%`);
-        glass.style.setProperty('--glare-y', `${yPct.toFixed(1)}%`);
-        glass.style.setProperty('--glare-opacity', '1');
 
         glass.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-5px) scale(1.02)`;
       });
 
       card.addEventListener('mouseleave', () => {
         glass.style.transform = '';
-        glass.style.setProperty('--glare-opacity', '0');
       });
     });
   }
@@ -458,7 +483,7 @@ let lenisInstance = null;
   function setup() {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
 
-    // Services Cards
+    // Services Cards Stagger Reveal
     const serviceCards = document.querySelectorAll('.service-card');
     if (serviceCards.length > 0) {
       gsap.from(serviceCards, {
@@ -471,7 +496,7 @@ let lenisInstance = null;
       });
     }
 
-    // Process Cards
+    // Process Cards Stagger Reveal
     const processCards = document.querySelectorAll('.process-card');
     if (processCards.length > 0) {
       gsap.from(processCards, {
@@ -480,6 +505,19 @@ let lenisInstance = null;
         opacity: 0,
         duration: 0.85,
         stagger: 0.12,
+        ease: 'power3.out'
+      });
+    }
+
+    // FAQ Items Reveal
+    const faqItems = document.querySelectorAll('.faq-item');
+    if (faqItems.length > 0) {
+      gsap.from(faqItems, {
+        scrollTrigger: { trigger: '.faq-list', start: 'top 82%', once: true },
+        y: 35,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.1,
         ease: 'power3.out'
       });
     }
@@ -506,7 +544,6 @@ let lenisInstance = null;
 
       btn.addEventListener('click', () => {
         const isOpen = item.classList.contains('is-open');
-        // Close other items for a clean accordion effect
         faqItems.forEach(i => i.classList.remove('is-open'));
         if (!isOpen) {
           item.classList.add('is-open');
@@ -523,16 +560,17 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 9. 100% WORKING DIRECT CONTACT & COPY EMAIL UTILITY
+// 9. 100% DIRECT WORKING CONTACT & 1-CLICK COPY EMAIL UTILITY
 // ==========================================================================
 (function initDirectContact() {
   function setupContact() {
     const copyMailBtn = document.getElementById('btn-copy-mail');
     const copyText = document.getElementById('copy-btn-text');
 
-    // 1-Click Copy Email
+    // 1-Click Copy Email to Clipboard
     if (copyMailBtn && copyText) {
       copyMailBtn.addEventListener('click', (e) => {
+        e.preventDefault();
         e.stopPropagation();
         navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
           copyText.textContent = "Copied! ✓";
