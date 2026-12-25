@@ -64,8 +64,8 @@ let lenisInstance = null;
     }
     requestAnimationFrame(raf);
 
-    if (typeof ScrollTrigger !== 'undefined') {
-      lenis.on('scroll', ScrollTrigger.update);
+    if (typeof ScrollTrigger !== 'undefined' && lenisInstance) {
+      lenisInstance.on('scroll', ScrollTrigger.update);
     }
   } else {
     function loop() {
@@ -190,7 +190,7 @@ let lenisInstance = null;
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // Reliable Tree-Walking Splitter for sublines
+    // Reliable Tree-Walking Splitter for kinetic subline words
     function splitWords(node) {
       if (node.nodeType === Node.TEXT_NODE) {
         const text = node.textContent;
@@ -213,7 +213,14 @@ let lenisInstance = null;
         });
         node.parentNode.replaceChild(fragment, node);
       } else if (node.nodeType === Node.ELEMENT_NODE) {
-        if (node.tagName === 'SCRIPT' || node.tagName === 'SVG') return;
+        if (
+          node.tagName === 'SCRIPT' || 
+          node.tagName === 'SVG' || 
+          node.classList.contains('word-mask') || 
+          node.classList.contains('word')
+        ) {
+          return;
+        }
         Array.from(node.childNodes).forEach(child => splitWords(child));
       }
     }
@@ -224,6 +231,7 @@ let lenisInstance = null;
       '.about-p',
       '.services-subline',
       '.process-subline',
+      '.faq-subline',
       '.contact-subline'
     ];
 
@@ -232,9 +240,12 @@ let lenisInstance = null;
     });
 
     // 2. HERO SECTION IMMEDIATE ENTRANCE
-    const heroLines = document.querySelectorAll('.hero-title .title-line');
-    if (heroLines.length > 0) {
-      gsap.fromTo(heroLines,
+    const heroTitle = document.querySelector('.hero-title');
+    if (heroTitle) {
+      const heroLines = heroTitle.querySelectorAll('.title-line');
+      const targets = heroLines.length > 0 ? heroLines : [heroTitle];
+
+      gsap.fromTo(targets,
         { opacity: 0, filter: "blur(18px)", y: 40, scale: 0.98 },
         {
           opacity: 1,
@@ -242,10 +253,10 @@ let lenisInstance = null;
           y: 0,
           scale: 1,
           duration: 1.15,
-          stagger: 0.18,
+          stagger: 0.16,
           delay: 0.15,
           ease: "power3.out",
-          onComplete: () => gsap.set(heroLines, { clearProps: "filter" })
+          onComplete: () => gsap.set(targets, { clearProps: "filter" })
         }
       );
     }
@@ -266,20 +277,27 @@ let lenisInstance = null;
       );
     }
 
-    // 3. SCROLL-TRIGGERED HEADLINES (BLUR-IN 18PX) & SUBLINES (WORD-ROLL)
-    function setupSectionTypography(headlineSel, sublineSel, triggerSel) {
-      const triggerEl = document.querySelector(triggerSel);
-      if (!triggerEl) return;
+    // 3. ALL SECTION HEADINGS: CINEMATIC BLUR-IN (18PX TO 0PX)
+    const headingSelectors = [
+      '.about-headline',
+      '.services-headline',
+      '.process-headline',
+      '.faq-headline',
+      '.contact-headline'
+    ];
 
-      // A. Big Headline: Cinematic Blur-In
-      const headlineEl = document.querySelector(headlineSel);
+    headingSelectors.forEach(sel => {
+      const headlineEl = document.querySelector(sel);
       if (headlineEl) {
-        gsap.fromTo(headlineEl,
+        const lines = headlineEl.querySelectorAll('.title-line');
+        const targetElements = lines.length > 0 ? lines : [headlineEl];
+
+        gsap.fromTo(targetElements,
           { opacity: 0, filter: "blur(18px)", y: 35, scale: 0.98 },
           {
             scrollTrigger: {
-              trigger: triggerEl,
-              start: "top 85%",
+              trigger: headlineEl,
+              start: "top 88%",
               once: true
             },
             opacity: 1,
@@ -287,43 +305,41 @@ let lenisInstance = null;
             y: 0,
             scale: 1,
             duration: 1.05,
+            stagger: lines.length > 0 ? 0.14 : 0,
             ease: "power3.out",
-            onComplete: () => gsap.set(headlineEl, { clearProps: "filter" })
+            onComplete: () => gsap.set(targetElements, { clearProps: "filter" })
           }
         );
       }
+    });
 
-      // B. Small Subline: Kinetic Rolling Words
-      if (sublineSel) {
-        const words = triggerEl.querySelectorAll(`${sublineSel} .word`);
-        if (words.length > 0) {
-          gsap.fromTo(words,
-            { opacity: 0, y: "115%" },
-            {
-              scrollTrigger: {
-                trigger: triggerEl,
-                start: "top 85%",
-                once: true
-              },
-              opacity: 1,
-              y: "0%",
-              duration: 0.8,
-              stagger: 0.015,
-              delay: 0.2,
-              ease: "power3.out",
-              onComplete: () => gsap.set(words, { clearProps: "transform,opacity" })
-            }
-          );
-        }
+    // 4. ALL SECTION SUBLINES: KINETIC WORD-ROLL (UPWARD REVEAL)
+    const rollingSublines = document.querySelectorAll(
+      '.about-p, .services-subline, .process-subline, .faq-subline, .contact-subline'
+    );
+
+    rollingSublines.forEach(subline => {
+      const words = subline.querySelectorAll('.word');
+      if (words.length > 0) {
+        gsap.fromTo(words,
+          { opacity: 0, y: "115%" },
+          {
+            scrollTrigger: {
+              trigger: subline,
+              start: "top 88%",
+              once: true
+            },
+            opacity: 1,
+            y: "0%",
+            duration: 0.8,
+            stagger: 0.015,
+            delay: 0.08,
+            ease: "power3.out",
+            onComplete: () => gsap.set(words, { clearProps: "transform,opacity" })
+          }
+        );
       }
-    }
-
-    // Register All Sections across the site
-    setupSectionTypography('.about-headline', '.about-p', '#about');
-    setupSectionTypography('.services-headline', '.services-subline', '#services');
-    setupSectionTypography('.process-headline', '.process-subline', '#process');
-    setupSectionTypography('.faq-headline', null, '#faq');
-    setupSectionTypography('.contact-headline', '.contact-subline', '#contact');
+    });
 
     // Force Recalculate ScrollTrigger Geometry
     ScrollTrigger.refresh();
