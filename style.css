@@ -1,8 +1,8 @@
 /* ==========================================================================
-   LUMIFEX — MASTER STYLESHEET (UNIVERSAL LIVING OBSIDIAN GLASS EDITION)
+   LUMIFEX — MASTER STYLESHEET (TRUE CRYSTAL SEE-THROUGH GLASS SUITE)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   100% Unified Translucent Glass across ALL Boxes, Contact & Footer
+   Ultra-Translucent Glass (Stars Visible Behind All Cards, Contact & Footer)
    ========================================================================== */
 
 :root {
@@ -126,7 +126,6 @@ html, body {
               box-shadow 0.4s ease;
 }
 
-/* Pure Lumifex Brand */
 .nav-brand {
   display: inline-flex;
   align-items: center;
@@ -163,10 +162,10 @@ html, body {
   justify-content: space-between;
   gap: 1.4rem;
   padding: 0.45rem 0.6rem 0.45rem 1.4rem;
-  background: rgba(11, 14, 26, 0.72) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(10, 14, 28, 0.45) !important;
+  backdrop-filter: blur(8px) saturate(160%);
+  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.85), inset 0 1px 1px 0 rgba(255, 255, 255, 0.25) !important;
 }
 
@@ -272,10 +271,10 @@ main {
   gap: 0.65rem;
   padding: 0.45rem 1.1rem;
   border-radius: 9999px;
-  background: rgba(10, 14, 26, 0.65);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 14, 26, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
   margin-bottom: 2rem;
 }
@@ -358,7 +357,7 @@ main {
   align-items: center;
   padding: 0.9rem 2.2rem;
   border-radius: 9999px;
-  background: rgba(14, 22, 44, 0.7);
+  background: rgba(14, 22, 44, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
   font-family: var(--font-sans);
@@ -418,7 +417,7 @@ main {
 }
 
 /* ==========================================================================
-   2. ABOUT SECTION (TRUE LIVING GLASS)
+   2. ABOUT SECTION
    ========================================================================== */
 
 .about-section {
@@ -497,9 +496,9 @@ main {
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 1.4rem;
-  background: rgba(10, 14, 26, 0.65);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(10, 14, 26, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.2);
   border-radius: 9999px;
@@ -550,20 +549,23 @@ main {
   margin-top: 1.8rem;
 }
 
-/* MASTER LIVING OBSIDIAN GLASS FORMULA */
+/* ==========================================================================
+   MASTER TRUE LIVING GLASS (STARS SWIM VISIBLY THROUGH THE GLASS!)
+   Formula: 30% Translucent tint + 6px Crisp Blur (Never kills stars!)
+   ========================================================================== */
 .about-card,
 .service-card,
 .process-card,
 .faq-item {
   position: relative;
   border-radius: 22px;
-  /* 62% Translucent Living Glass — Stars Drift Visibly Behind! */
-  background: rgba(10, 14, 26, 0.62) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  /* Ultra-Translucent Glass: 70% light transmission so stars shine right through! */
+  background: rgba(10, 15, 30, 0.32) !important;
+  backdrop-filter: blur(6px) saturate(150%);
+  -webkit-backdrop-filter: blur(6px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), 
-              0 20px 45px -10px rgba(0, 0, 0, 0.85) !important;
+              0 18px 40px -10px rgba(0, 0, 0, 0.75) !important;
   overflow: hidden;
   cursor: pointer;
   will-change: transform;
@@ -577,11 +579,11 @@ main {
 .service-card:hover,
 .process-card:hover {
   transform: translateY(-5px);
-  background: rgba(14, 18, 34, 0.82) !important;
-  border-color: rgba(56, 189, 248, 0.55) !important;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.35), 
-              0 25px 55px -10px rgba(0, 0, 0, 0.95), 
-              0 0 25px rgba(56, 189, 248, 0.15) !important;
+  background: rgba(16, 22, 45, 0.5) !important;
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4), 
+              0 24px 50px -10px rgba(0, 0, 0, 0.9), 
+              0 0 25px rgba(56, 189, 248, 0.2) !important;
 }
 
 .about-card-inner {
@@ -710,7 +712,6 @@ main {
               box-shadow 0.35s ease;
 }
 
-/* ZERO GLARE SMUDGE */
 .helix-card-glass::after {
   display: none !important;
 }
@@ -732,10 +733,10 @@ main {
   letter-spacing: 0.04em;
   padding: 0.24rem 0.58rem;
   border-radius: 9999px;
-  background: rgba(10, 14, 28, 0.68) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(10, 14, 28, 0.5) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
   color: #F1F5F9;
   display: inline-flex;
@@ -783,7 +784,7 @@ main {
 }
 
 /* ==========================================================================
-   4. SERVICES SECTION (LIVING GLASS CARDS)
+   4. SERVICES SECTION
    ========================================================================== */
 
 .services-section {
@@ -844,12 +845,12 @@ main {
   color: #94a3b8;
   padding: 0.3rem 0.7rem;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 /* ==========================================================================
-   5. PROCESS SECTION (LIVING GLASS STEPS)
+   5. PROCESS SECTION
    ========================================================================== */
 
 .process-section {
@@ -899,7 +900,7 @@ main {
 }
 
 /* ==========================================================================
-   6. FAQ SECTION (LIVING GLASS ACCORDION)
+   6. FAQ SECTION
    ========================================================================== */
 
 .faq-section {
@@ -973,7 +974,7 @@ main {
 }
 
 /* ==========================================================================
-   7. CONTACT SECTION (DIRECT, OPEN & TRANSLUCENT LIVING GLASS)
+   7. CONTACT SECTION (TRUE TRANSLUCENT LIVING GLASS)
    ========================================================================== */
 
 .contact-section {
@@ -990,19 +991,19 @@ main {
   margin: 0 auto 3.5rem auto;
 }
 
-/* Living Glass Contact Terminal Frame — Stars swim right through! */
+/* Ultra-Translucent Contact Box: 30% tint so stars drift visibly behind! */
 .contact-terminal-wrap {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   border-radius: 26px;
-  background: rgba(8, 11, 22, 0.62) !important;
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.28), 
-              0 30px 80px -20px rgba(0, 0, 0, 0.95),
-              0 0 40px rgba(56, 189, 248, 0.08) !important;
+  background: rgba(8, 12, 26, 0.32) !important;
+  backdrop-filter: blur(8px) saturate(160%);
+  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.3), 
+              0 24px 60px -20px rgba(0, 0, 0, 0.9),
+              0 0 35px rgba(56, 189, 248, 0.1) !important;
   padding: 2.8rem;
 }
 
@@ -1019,7 +1020,6 @@ main {
   gap: 1.2rem;
 }
 
-/* Living Glass Channel Cards */
 .contact-card {
   position: relative;
   display: flex;
@@ -1027,11 +1027,11 @@ main {
   gap: 1.3rem;
   padding: 1.3rem 1.6rem;
   border-radius: 18px;
-  background: rgba(12, 16, 30, 0.62) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.11) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 12px 28px rgba(0, 0, 0, 0.6);
+  background: rgba(10, 15, 30, 0.32) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 12px 28px rgba(0, 0, 0, 0.6);
   text-decoration: none !important;
   overflow: hidden;
   cursor: pointer !important;
@@ -1039,19 +1039,19 @@ main {
 }
 
 .contact-card:hover {
-  background: rgba(18, 24, 44, 0.82) !important;
+  background: rgba(16, 22, 45, 0.55) !important;
   border-color: rgba(56, 189, 248, 0.6) !important;
   transform: translateY(-3px);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 18px 40px rgba(0, 0, 0, 0.85);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 18px 40px rgba(0, 0, 0, 0.85);
 }
 
 .priority-whatsapp {
-  border-color: rgba(37, 211, 102, 0.35) !important;
+  border-color: rgba(37, 211, 102, 0.4) !important;
 }
 
 .priority-whatsapp:hover {
   border-color: #25D366 !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 18px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(37, 211, 102, 0.25) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 18px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(37, 211, 102, 0.25) !important;
 }
 
 .card-icon-wrap {
@@ -1139,10 +1139,10 @@ main {
   gap: 0.75rem;
   padding: 0.9rem 1.1rem;
   border-radius: 14px;
-  background: rgba(12, 16, 28, 0.55) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(10, 15, 30, 0.32) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: var(--text-heading) !important;
   text-decoration: none !important;
   font-size: 0.88rem;
@@ -1152,18 +1152,18 @@ main {
 }
 
 .social-badge:hover {
-  background: rgba(20, 26, 44, 0.85) !important;
+  background: rgba(16, 22, 45, 0.55) !important;
   border-color: rgba(56, 189, 248, 0.5) !important;
   color: #ffffff !important;
   transform: translateY(-2px);
 }
 
 .terminal-form-wrap {
-  background: rgba(12, 16, 30, 0.62) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18);
+  background: rgba(10, 15, 30, 0.32) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
   border-radius: 20px;
   padding: 2.2rem;
 }
@@ -1201,8 +1201,8 @@ main {
   width: 100%;
   padding: 0.85rem 1.1rem;
   border-radius: 12px;
-  background: rgba(6, 8, 16, 0.75) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(6, 8, 16, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   color: #ffffff !important;
   font-family: var(--font-sans);
   font-size: 0.94rem;
@@ -1212,7 +1212,7 @@ main {
 
 .form-group input:focus,
 .form-group textarea:focus {
-  background: rgba(10, 14, 28, 0.9) !important;
+  background: rgba(10, 15, 30, 0.8) !important;
   border-color: var(--accent-cyan) !important;
   box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
 }
@@ -1247,7 +1247,7 @@ main {
 }
 
 /* ==========================================================================
-   8. MASTER FOOTER (TRUE TRANSLUCENT LIVING GLASS ISLAND)
+   8. MASTER FOOTER — TRUE TRANSLUCENT LIVING GLASS ISLAND
    ========================================================================== */
 
 .site-footer {
@@ -1267,12 +1267,12 @@ main {
   padding: 2rem 2.8rem;
   border-radius: 24px;
   /* Exact Same Living Glass Formula */
-  background: rgba(10, 14, 26, 0.62) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(10, 15, 30, 0.32) !important;
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), 
-              0 20px 45px -10px rgba(0, 0, 0, 0.85) !important;
+              0 18px 40px -10px rgba(0, 0, 0, 0.75) !important;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1282,7 +1282,7 @@ main {
 .footer-container:hover {
   border-color: rgba(56, 189, 248, 0.4) !important;
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.35), 
-              0 25px 50px -10px rgba(0, 0, 0, 0.95), 
+              0 24px 50px -10px rgba(0, 0, 0, 0.9), 
               0 0 25px rgba(56, 189, 248, 0.15) !important;
 }
 
