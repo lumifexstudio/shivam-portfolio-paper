@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   100% Guaranteed Typography Engine (Headlines Blur-In + Sublines Word-Roll)
+   Master Engine (Synced Lenis Ticker + Works Pin + Blur-In & Word-Roll)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -32,22 +32,27 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM ENGINE (HERO TO CONTACT)
+// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM & LENIS 60-120 FPS SYNC
 // ==========================================================================
 let lenisInstance = null;
-(function initUniversalFlight() {
-  function updateFlight() {
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
 
-    if (window.UNIVERSE && window.UNIVERSE.setScrollProgress) {
-      window.UNIVERSE.setScrollProgress(progress);
-    }
+function updateFlight() {
+  const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+
+  if (window.UNIVERSE && window.UNIVERSE.setScrollProgress) {
+    window.UNIVERSE.setScrollProgress(progress);
   }
+}
 
-  window.addEventListener('scroll', updateFlight, { passive: true });
-  window.addEventListener('resize', updateFlight, { passive: true });
+window.addEventListener('scroll', updateFlight, { passive: true });
+window.addEventListener('resize', updateFlight, { passive: true });
+
+(function initUniversalFlight() {
+  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+  }
 
   if (typeof Lenis !== 'undefined') {
     lenisInstance = new Lenis({
@@ -57,15 +62,26 @@ let lenisInstance = null;
       wheelMultiplier: 0.95
     });
 
-    function raf(time) {
-      lenisInstance.raf(time);
+    lenisInstance.on('scroll', () => {
+      if (typeof ScrollTrigger !== 'undefined') {
+        ScrollTrigger.update();
+      }
       updateFlight();
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
+    });
 
-    if (typeof ScrollTrigger !== 'undefined' && lenisInstance) {
-      lenisInstance.on('scroll', ScrollTrigger.update);
+    // Sync Lenis directly to GSAP central ticker (Guarantees zero-lag 60-120 FPS)
+    if (typeof gsap !== 'undefined') {
+      gsap.ticker.add((time) => {
+        lenisInstance.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      function raf(time) {
+        lenisInstance.raf(time);
+        updateFlight();
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
     }
   } else {
     function loop() {
@@ -179,214 +195,7 @@ let lenisInstance = null;
 })();
 
 // ==========================================================================
-// 4. GUARANTEED UNIVERSAL TYPOGRAPHY ENGINE (BLUR-IN & KINETIC ROLLS)
-// ==========================================================================
-(function initGuaranteedTypography() {
-  function startTypography() {
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
-      setTimeout(startTypography, 50);
-      return;
-    }
-
-    gsap.registerPlugin(ScrollTrigger);
-
-    // Reliable Tree-Walking Splitter for kinetic subline words
-    function splitWords(node) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.textContent;
-        if (!text || text.trim() === '') return;
-        const fragment = document.createDocumentFragment();
-        const tokens = text.split(/(\s+)/);
-
-        tokens.forEach(token => {
-          if (/^\s+$/.test(token)) {
-            fragment.appendChild(document.createTextNode(token));
-          } else if (token.length > 0) {
-            const mask = document.createElement('span');
-            mask.className = 'word-mask';
-            const word = document.createElement('span');
-            word.className = 'word';
-            word.textContent = token;
-            mask.appendChild(word);
-            fragment.appendChild(mask);
-          }
-        });
-        node.parentNode.replaceChild(fragment, node);
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        if (
-          node.tagName === 'SCRIPT' || 
-          node.tagName === 'SVG' || 
-          node.classList.contains('word-mask') || 
-          node.classList.contains('word')
-        ) {
-          return;
-        }
-        Array.from(node.childNodes).forEach(child => splitWords(child));
-      }
-    }
-
-    // 1. Split all small descriptive text into kinetic words
-    const sublineSelectors = [
-      '.hero-subtitle',
-      '.about-p',
-      '.services-subline',
-      '.process-subline',
-      '.faq-subline',
-      '.contact-subline'
-    ];
-
-    sublineSelectors.forEach(sel => {
-      document.querySelectorAll(sel).forEach(el => splitWords(el));
-    });
-
-    // 2. HERO SECTION IMMEDIATE ENTRANCE
-    const heroTitle = document.querySelector('.hero-title');
-    if (heroTitle) {
-      const heroLines = heroTitle.querySelectorAll('.title-line');
-      const targets = heroLines.length > 0 ? heroLines : [heroTitle];
-
-      gsap.fromTo(targets,
-        { opacity: 0, filter: "blur(18px)", y: 40, scale: 0.98 },
-        {
-          opacity: 1,
-          filter: "blur(0px)",
-          y: 0,
-          scale: 1,
-          duration: 1.15,
-          stagger: 0.16,
-          delay: 0.15,
-          ease: "power3.out",
-          onComplete: () => gsap.set(targets, { clearProps: "filter" })
-        }
-      );
-    }
-
-    const heroSubWords = document.querySelectorAll('.hero-subtitle .word');
-    if (heroSubWords.length > 0) {
-      gsap.fromTo(heroSubWords, 
-        { opacity: 0, y: "115%" },
-        {
-          opacity: 1,
-          y: "0%",
-          duration: 0.85,
-          stagger: 0.02,
-          delay: 0.45,
-          ease: "power3.out",
-          onComplete: () => gsap.set(heroSubWords, { clearProps: "transform,opacity" })
-        }
-      );
-    }
-
-    // 3. ALL SECTION HEADINGS: CINEMATIC BLUR-IN (18PX TO 0PX)
-    const headingSelectors = [
-      '.about-headline',
-      '.services-headline',
-      '.process-headline',
-      '.faq-headline',
-      '.contact-headline'
-    ];
-
-    headingSelectors.forEach(sel => {
-      const headlineEl = document.querySelector(sel);
-      if (headlineEl) {
-        const lines = headlineEl.querySelectorAll('.title-line');
-        const targetElements = lines.length > 0 ? lines : [headlineEl];
-
-        gsap.fromTo(targetElements,
-          { opacity: 0, filter: "blur(18px)", y: 35, scale: 0.98 },
-          {
-            scrollTrigger: {
-              trigger: headlineEl,
-              start: "top 88%",
-              once: true
-            },
-            opacity: 1,
-            filter: "blur(0px)",
-            y: 0,
-            scale: 1,
-            duration: 1.05,
-            stagger: lines.length > 0 ? 0.14 : 0,
-            ease: "power3.out",
-            onComplete: () => gsap.set(targetElements, { clearProps: "filter" })
-          }
-        );
-      }
-    });
-
-    // 4. ALL SECTION SUBLINES: KINETIC WORD-ROLL (UPWARD REVEAL)
-    const rollingSublines = document.querySelectorAll(
-      '.about-p, .services-subline, .process-subline, .faq-subline, .contact-subline'
-    );
-
-    rollingSublines.forEach(subline => {
-      const words = subline.querySelectorAll('.word');
-      if (words.length > 0) {
-        gsap.fromTo(words,
-          { opacity: 0, y: "115%" },
-          {
-            scrollTrigger: {
-              trigger: subline,
-              start: "top 88%",
-              once: true
-            },
-            opacity: 1,
-            y: "0%",
-            duration: 0.8,
-            stagger: 0.015,
-            delay: 0.08,
-            ease: "power3.out",
-            onComplete: () => gsap.set(words, { clearProps: "transform,opacity" })
-          }
-        );
-      }
-    });
-
-    // Force Recalculate ScrollTrigger Geometry
-    ScrollTrigger.refresh();
-    setTimeout(() => ScrollTrigger.refresh(), 400);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startTypography);
-  } else {
-    startTypography();
-  }
-})();
-
-// ==========================================================================
-// 5. FOUR OBSIDIAN GLASS CARDS ENTRANCE (ABOUT)
-// ==========================================================================
-(function initCards() {
-  function setupCards() {
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
-
-    const cards = document.querySelectorAll('.about-card');
-    const grid = document.getElementById('about-cards-grid');
-    if (!grid || cards.length === 0) return;
-
-    gsap.fromTo(cards, 
-      { y: 50, opacity: 0, scale: 0.96 },
-      {
-        scrollTrigger: { trigger: grid, start: "top 85%", once: true },
-        y: 0,
-        opacity: 1,
-        scale: 1,
-        duration: 0.85,
-        stagger: 0.12,
-        ease: "power3.out"
-      }
-    );
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupCards);
-  } else {
-    setupCards();
-  }
-})();
-
-// ==========================================================================
-// 6. VISUVATE 3D HELICAL STAIRCASE & PURE 3D CARD TILT (ZERO GLARE SMUDGE)
+// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (FIRST REGISTERED FOR ACCURACY)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -499,6 +308,211 @@ let lenisInstance = null;
     document.addEventListener('DOMContentLoaded', setupHelix);
   } else {
     setupHelix();
+  }
+})();
+
+// ==========================================================================
+// 5. 100% BULLETPROOF TYPOGRAPHY (BLUR-IN & KINETIC WORD-ROLL ENGINE)
+// ==========================================================================
+(function initGuaranteedTypography() {
+  function startTypography() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+      setTimeout(startTypography, 50);
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Precision Tree-Walking Splitter for kinetic sublines
+    function splitWords(node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent;
+        if (!text || text.trim() === '') return;
+        const fragment = document.createDocumentFragment();
+        const tokens = text.split(/(\s+)/);
+
+        tokens.forEach(token => {
+          if (/^\s+$/.test(token)) {
+            fragment.appendChild(document.createTextNode(token));
+          } else if (token.length > 0) {
+            const mask = document.createElement('span');
+            mask.className = 'word-mask';
+            const word = document.createElement('span');
+            word.className = 'word';
+            word.textContent = token;
+            mask.appendChild(word);
+            fragment.appendChild(mask);
+          }
+        });
+        node.parentNode.replaceChild(fragment, node);
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        if (
+          node.tagName === 'SCRIPT' || 
+          node.tagName === 'SVG' || 
+          node.classList.contains('word-mask') || 
+          node.classList.contains('word')
+        ) {
+          return;
+        }
+        Array.from(node.childNodes).forEach(child => splitWords(child));
+      }
+    }
+
+    // A. Split all sublines across the site
+    const sublineSelectors = [
+      '.hero-subtitle',
+      '.about-p',
+      '.services-subline',
+      '.process-subline',
+      '.contact-subline'
+    ];
+
+    sublineSelectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => splitWords(el));
+    });
+
+    // B. HERO SECTION IMMEDIATE CINEMATIC ENTRANCE
+    const heroTitle = document.querySelector('.hero-title');
+    if (heroTitle) {
+      const heroLines = heroTitle.querySelectorAll('.title-line');
+      const targets = heroLines.length > 0 ? heroLines : [heroTitle];
+
+      gsap.fromTo(targets,
+        { opacity: 0, filter: "blur(18px)", y: 40, scale: 0.98 },
+        {
+          opacity: 1,
+          filter: "blur(0px)",
+          y: 0,
+          scale: 1,
+          duration: 1.15,
+          stagger: 0.16,
+          delay: 0.2,
+          ease: "power3.out",
+          onComplete: () => gsap.set(targets, { clearProps: "filter" })
+        }
+      );
+    }
+
+    const heroSubWords = document.querySelectorAll('.hero-subtitle .word');
+    if (heroSubWords.length > 0) {
+      gsap.fromTo(heroSubWords, 
+        { opacity: 0, y: "115%" },
+        {
+          opacity: 1,
+          y: "0%",
+          duration: 0.85,
+          stagger: 0.018,
+          delay: 0.5,
+          ease: "power3.out",
+          onComplete: () => gsap.set(heroSubWords, { clearProps: "transform,opacity" })
+        }
+      );
+    }
+
+    // C. ALL SECTION HEADINGS: 18PX BLUR-IN SCROLLTRIGGER
+    const headingSelectors = [
+      '.about-headline',
+      '.services-headline',
+      '.process-headline',
+      '.faq-headline',
+      '.contact-headline'
+    ];
+
+    headingSelectors.forEach(sel => {
+      const headlineEl = document.querySelector(sel);
+      if (headlineEl) {
+        const lines = headlineEl.querySelectorAll('.title-line');
+        const targetElements = lines.length > 0 ? lines : [headlineEl];
+
+        gsap.fromTo(targetElements,
+          { opacity: 0, filter: "blur(18px)", y: 35, scale: 0.98 },
+          {
+            scrollTrigger: {
+              trigger: headlineEl,
+              start: "top 85%",
+              once: true
+            },
+            opacity: 1,
+            filter: "blur(0px)",
+            y: 0,
+            scale: 1,
+            duration: 1.05,
+            stagger: lines.length > 0 ? 0.14 : 0,
+            ease: "power3.out",
+            onComplete: () => gsap.set(targetElements, { clearProps: "filter" })
+          }
+        );
+      }
+    });
+
+    // D. ALL SECTION SUBLINES: KINETIC WORD-ROLL SCROLLTRIGGER
+    const rollingSublines = document.querySelectorAll(
+      '.about-p, .services-subline, .process-subline, .contact-subline'
+    );
+
+    rollingSublines.forEach(subline => {
+      const words = subline.querySelectorAll('.word');
+      if (words.length > 0) {
+        gsap.fromTo(words,
+          { opacity: 0, y: "115%" },
+          {
+            scrollTrigger: {
+              trigger: subline,
+              start: "top 85%",
+              once: true
+            },
+            opacity: 1,
+            y: "0%",
+            duration: 0.8,
+            stagger: 0.015,
+            ease: "power3.out",
+            onComplete: () => gsap.set(words, { clearProps: "transform,opacity" })
+          }
+        );
+      }
+    });
+
+    // E. Force Recalculate ScrollTrigger Geometry with Lenis Pin
+    ScrollTrigger.refresh();
+    setTimeout(() => ScrollTrigger.refresh(), 500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startTypography);
+  } else {
+    startTypography();
+  }
+})();
+
+// ==========================================================================
+// 6. FOUR OBSIDIAN GLASS CARDS ENTRANCE (ABOUT)
+// ==========================================================================
+(function initCards() {
+  function setupCards() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+
+    const cards = document.querySelectorAll('.about-card');
+    const grid = document.getElementById('about-cards-grid');
+    if (!grid || cards.length === 0) return;
+
+    gsap.fromTo(cards, 
+      { y: 50, opacity: 0, scale: 0.96 },
+      {
+        scrollTrigger: { trigger: grid, start: "top 85%", once: true },
+        y: 0,
+        opacity: 1,
+        scale: 1,
+        duration: 0.85,
+        stagger: 0.12,
+        ease: "power3.out"
+      }
+    );
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupCards);
+  } else {
+    setupCards();
   }
 })();
 
