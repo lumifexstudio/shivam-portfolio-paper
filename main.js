@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Master Engine (Synced Lenis + Works Helix + Shivam 'S-Curve' Flow + 3D Tilt)
+   Master Engine (Synced Lenis + Works Helix + Precision S-Flow + One-Way Reveal)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -69,7 +69,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       updateFlight();
     });
 
-    // Central GSAP Ticker Connection (Zero Frame Lag)
     if (typeof gsap !== 'undefined') {
       gsap.ticker.add((time) => {
         lenisInstance.raf(time * 1000);
@@ -195,7 +194,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (FIRST REGISTERED FOR PIN ACCURACY)
+// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -282,7 +281,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       });
     });
 
-    // Clean 3D Card Hover Tilt
     cards.forEach(card => {
       const glass = card.querySelector('.helix-card-glass');
       if (!glass) return;
@@ -312,7 +310,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 5. MASTER TYPOGRAPHY (BLUR-IN & KINETIC WORD-ROLL ENGINE)
+// 5. MASTER TYPOGRAPHY (BLUR-IN & KINETIC WORD-ROLL)
 // ==========================================================================
 (function initGuaranteedTypography() {
   function startTypography() {
@@ -481,7 +479,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 6. THE SHIVAM 'S-CURVE' DYNAMIC VECTOR ENGINE & 3D MOUSE TILT (PROCESS)
+// 6. THE SHIVAM 'S-CURVE' PRECISION VECTOR FLOW (ZERO-REVERSE, ZERO-PINCH)
 // ==========================================================================
 (function initShivamSCurveFlow() {
   function setupSCurve() {
@@ -500,8 +498,8 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
     if (!wrap || !svg || !pathGuide || !pathActive || !arrow || nodes.length < 4) return;
 
-    // Mathematical S-Curve Path Generator between nodes
-    function generateSCurveD() {
+    // Mathematical Silky S-Curve Generator (No Pinches, Vertical End-to-End Flow)
+    function generateSmoothSCurve() {
       if (window.innerWidth <= 768) {
         pathGuide.setAttribute('d', '');
         pathActive.setAttribute('d', '');
@@ -509,28 +507,49 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }
 
       const wrapRect = wrap.getBoundingClientRect();
-      const pts = [];
-
-      nodes.forEach((node) => {
-        const rect = node.getBoundingClientRect();
-        let x, y;
-        if (node.classList.contains('node-left')) {
-          x = (rect.right - wrapRect.left);
-          y = (rect.top + rect.height * 0.5 - wrapRect.top);
-        } else {
-          x = (rect.left - wrapRect.left);
-          y = (rect.top + rect.height * 0.5 - wrapRect.top);
-        }
-        pts.push({ x, y });
+      const nodeBoxes = Array.from(nodes).map(node => {
+        const r = node.getBoundingClientRect();
+        return {
+          left: r.left - wrapRect.left,
+          right: r.right - wrapRect.left,
+          top: r.top - wrapRect.top,
+          bottom: r.bottom - wrapRect.top,
+          width: r.width,
+          height: r.height,
+          centerX: (r.left + r.right) / 2 - wrapRect.left,
+          centerY: (r.top + r.bottom) / 2 - wrapRect.top
+        };
       });
 
-      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i];
-        const p1 = pts[i + 1];
-        const midX = (p0.x + p1.x) / 2;
-        d += ` C ${midX.toFixed(1)} ${p0.y.toFixed(1)}, ${midX.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-      }
+      // Segment 1: Bottom of Node 1 -> Top of Node 2
+      const p0 = { x: nodeBoxes[0].right - 40, y: nodeBoxes[0].bottom };
+      const p1 = { x: nodeBoxes[1].left + 40, y: nodeBoxes[1].top };
+      const dy01 = p1.y - p0.y;
+      const cp0_1 = { x: p0.x, y: p0.y + dy01 * 0.5 };
+      const cp1_0 = { x: p1.x, y: p1.y - dy01 * 0.5 };
+
+      // Segment 2: Bottom of Node 2 -> Top of Node 3
+      const p2 = { x: nodeBoxes[1].left + 40, y: nodeBoxes[1].bottom };
+      const p3 = { x: nodeBoxes[2].right - 40, y: nodeBoxes[2].top };
+      const dy23 = p3.y - p2.y;
+      const cp2_3 = { x: p2.x, y: p2.y + dy23 * 0.5 };
+      const cp3_2 = { x: p3.x, y: p3.y - dy23 * 0.5 };
+
+      // Segment 3: Bottom of Node 3 -> Top of Node 4 (Launchpad)
+      const p4 = { x: nodeBoxes[2].right - 40, y: nodeBoxes[2].bottom };
+      const p5 = { x: nodeBoxes[3].left + 40, y: nodeBoxes[3].top };
+      const dy45 = p5.y - p4.y;
+      const cp4_5 = { x: p4.x, y: p4.y + dy45 * 0.5 };
+      const cp5_4 = { x: p5.x, y: p5.y - dy45 * 0.5 };
+
+      const d = `
+        M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)}
+        C ${cp0_1.x.toFixed(1)} ${cp0_1.y.toFixed(1)}, ${cp1_0.x.toFixed(1)} ${cp1_0.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}
+        L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}
+        C ${cp2_3.x.toFixed(1)} ${cp2_3.y.toFixed(1)}, ${cp3_2.x.toFixed(1)} ${cp3_2.y.toFixed(1)}, ${p3.x.toFixed(1)} ${p3.y.toFixed(1)}
+        L ${p4.x.toFixed(1)} ${p4.y.toFixed(1)}
+        C ${cp4_5.x.toFixed(1)} ${cp4_5.y.toFixed(1)}, ${cp5_4.x.toFixed(1)} ${cp5_4.y.toFixed(1)}, ${p5.x.toFixed(1)} ${p5.y.toFixed(1)}
+      `.replace(/\s+/g, ' ').trim();
 
       pathGuide.setAttribute('d', d);
       pathActive.setAttribute('d', d);
@@ -542,55 +561,60 @@ window.addEventListener('resize', updateFlight, { passive: true });
       return totalLength;
     }
 
-    let totalLen = generateSCurveD();
+    let totalLen = generateSmoothSCurve();
 
     window.addEventListener('resize', () => {
-      totalLen = generateSCurveD();
+      totalLen = generateSmoothSCurve();
       if (ScrollTrigger) ScrollTrigger.refresh();
     });
 
-    // Sequential S-Flow Animation with Scrub
-    const tracker = { progress: 0 };
+    // 1. Permanent Forward Reveal for Nodes (Once revealed, NEVER rewinds or hides!)
+    nodes.forEach((node, idx) => {
+      gsap.fromTo(node,
+        { opacity: 0, filter: "blur(18px)", y: 40 },
+        {
+          scrollTrigger: {
+            trigger: node,
+            start: "top 85%",
+            once: true // 100% Locked forward: never hides on reverse scroll!
+          },
+          opacity: 1,
+          filter: "blur(0px)",
+          y: 0,
+          duration: 0.9,
+          ease: "power2.out",
+          onComplete: () => gsap.set(node, { clearProps: "filter" })
+        }
+      );
+    });
 
+    // 2. Smooth Forward Arrow Flight Tracking
     if (window.innerWidth > 768) {
-      gsap.set(nodes, { opacity: 0, filter: "blur(18px)", y: 40 });
+      ScrollTrigger.create({
+        trigger: wrap,
+        start: "top 72%",
+        end: "bottom 80%", // Perfectly calibrated to arrive at Step 04
+        scrub: 0.8,
+        onUpdate: (self) => {
+          if (!totalLen || window.innerWidth <= 768) return;
+          const progress = self.progress;
+          const curDist = totalLen * progress;
+          pathActive.style.strokeDashoffset = totalLen - curDist;
 
-      const sTimeline = gsap.timeline({
-        scrollTrigger: {
-          trigger: wrap,
-          start: "top 75%",
-          end: "bottom 82%",
-          scrub: 1.0,
-          onUpdate: () => {
-            if (!totalLen || window.innerWidth <= 768) return;
-            const curDist = totalLen * tracker.progress;
-            pathActive.style.strokeDashoffset = totalLen - curDist;
-
-            if (curDist > 4) {
-              const pt = pathActive.getPointAtLength(curDist);
-              const ptPrev = pathActive.getPointAtLength(Math.max(0, curDist - 4));
-              const angle = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
-              arrow.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
-              arrow.style.opacity = '1';
-            } else {
-              arrow.style.opacity = '0';
-            }
+          if (curDist > 2) {
+            const pt = pathActive.getPointAtLength(curDist);
+            const ptPrev = pathActive.getPointAtLength(Math.max(0, curDist - 4));
+            const angle = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
+            arrow.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+            arrow.style.opacity = '1';
+          } else {
+            arrow.style.opacity = '0';
           }
         }
       });
-
-      // Node 1 reveals -> Arrow travels to Node 2 -> Node 2 reveals -> Arrow to Node 3...
-      sTimeline
-        .to(nodes[0], { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "power2.out" })
-        .to(tracker, { progress: 0.33, duration: 1.0, ease: "none" })
-        .to(nodes[1], { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "power2.out" }, "-=0.3")
-        .to(tracker, { progress: 0.66, duration: 1.0, ease: "none" })
-        .to(nodes[2], { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "power2.out" }, "-=0.3")
-        .to(tracker, { progress: 1.0, duration: 1.0, ease: "none" })
-        .to(nodes[3], { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "power2.out" }, "-=0.3");
     }
 
-    // Works-Style 3D Mouse Tilt on all Process Cards
+    // 3. Works-Style 3D Mouse Tilt on Process Cards
     const processCards = document.querySelectorAll('.process-node .process-card');
     processCards.forEach(card => {
       card.addEventListener('mousemove', (e) => {
