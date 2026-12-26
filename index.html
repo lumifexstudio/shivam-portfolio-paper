@@ -28,8 +28,8 @@
   }
   </script>
 
-  <!-- Master Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=102">
+  <!-- Master Stylesheet (Cache Busted) -->
+  <link rel="stylesheet" href="style.css?v=104">
 </head>
 <body>
 
@@ -375,7 +375,7 @@
       </div>
     </section>
 
-    <!-- 5. PROCESS SECTION (HOW WE WORK TOGETHER) -->
+    <!-- 5. PROCESS SECTION (THE SHIVAM 'S-CURVE' WORKFLOW) -->
     <section id="process" class="process-section">
       <div class="process-container">
 
@@ -393,38 +393,83 @@
           </p>
         </div>
 
-        <div class="process-grid">
+        <!-- Master 'S-Curve' Interactive Track Wrapper -->
+        <div class="process-s-flow-wrap" id="process-s-flow-wrap">
 
-          <div class="process-card">
-            <span class="process-step">STEP 01</span>
-            <h3 class="process-title">Discovery &amp; Strategy</h3>
-            <p class="process-desc">
-              We discuss your business goals, target audience, and required features over a direct WhatsApp chat or call. We define a fixed timeline and clear scope.
-            </p>
-          </div>
+          <!-- Precision Dynamic SVG S-Spine with Animated Arrow -->
+          <svg class="process-s-svg" id="process-s-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="sFlowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25" />
+                <stop offset="50%" stop-color="#1FA2FF" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="1" />
+              </linearGradient>
+              <filter id="glowS" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="8" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
 
-          <div class="process-card">
-            <span class="process-step">STEP 02</span>
-            <h3 class="process-title">Design &amp; Prototyping</h3>
-            <p class="process-desc">
-              I create a clean visual direction and wireframe layout tailored to your brand, ensuring the user experience is intuitive and conversion-focused.
-            </p>
-          </div>
+            <!-- Faint Cosmic Guide Trail -->
+            <path class="s-path-guide" id="s-path-guide" d="" />
+            <!-- Active Animated Glow Trail -->
+            <path class="s-path-active" id="s-path-active" d="" />
 
-          <div class="process-card">
-            <span class="process-step">STEP 03</span>
-            <h3 class="process-title">Development &amp; Motion</h3>
-            <p class="process-desc">
-              I write lean, clean code with buttery 60 FPS animations. Every page is rigorously tested across iPhones, Androids, tablets, and laptops.
-            </p>
-          </div>
+            <!-- Traveling Cosmic Arrowhead -->
+            <g class="s-flow-arrow" id="s-flow-arrow" transform="translate(-100,-100)">
+              <circle cx="0" cy="0" r="10" fill="#38bdf8" filter="url(#glowS)" opacity="0.65" />
+              <circle cx="0" cy="0" r="5" fill="#ffffff" />
+              <path d="M-4,-9 L10,0 L-4,9 L-1,0 Z" fill="#38bdf8" />
+            </g>
+          </svg>
 
-          <div class="process-card">
-            <span class="process-step">STEP 04</span>
-            <h3 class="process-title">Launch &amp; Support</h3>
-            <p class="process-desc">
-              We connect your custom domain, set up SEO tags, and push live. I provide 30 days of free post-launch support to ensure everything runs perfectly.
-            </p>
+          <!-- The 4 'S' Alternating Zig-Zag Step Nodes -->
+          <div class="process-s-grid" id="process-s-grid">
+
+            <!-- Node 01: Top-Left -->
+            <div class="process-node node-left" data-step="1">
+              <div class="process-card">
+                <span class="process-step">STEP 01</span>
+                <h3 class="process-title">Discovery &amp; Strategy</h3>
+                <p class="process-desc">
+                  We discuss your business goals, target audience, and required features over a direct WhatsApp chat or call. We define a fixed timeline and clear scope.
+                </p>
+              </div>
+            </div>
+
+            <!-- Node 02: Mid-Right -->
+            <div class="process-node node-right" data-step="2">
+              <div class="process-card">
+                <span class="process-step">STEP 02</span>
+                <h3 class="process-title">Design &amp; Prototyping</h3>
+                <p class="process-desc">
+                  I create a clean visual direction and wireframe layout tailored to your brand, ensuring the user experience is intuitive and conversion-focused.
+                </p>
+              </div>
+            </div>
+
+            <!-- Node 03: Mid-Left -->
+            <div class="process-node node-left" data-step="3">
+              <div class="process-card">
+                <span class="process-step">STEP 03</span>
+                <h3 class="process-title">Development &amp; Motion</h3>
+                <p class="process-desc">
+                  I write lean, clean code with buttery 60 FPS animations. Every page is rigorously tested across iPhones, Androids, tablets, and laptops.
+                </p>
+              </div>
+            </div>
+
+            <!-- Node 04: Bottom-Right (Launchpad) -->
+            <div class="process-node node-right node-launchpad" data-step="4">
+              <div class="process-card">
+                <span class="process-step">STEP 04 ✦</span>
+                <h3 class="process-title">Launch &amp; Support</h3>
+                <p class="process-desc">
+                  We connect your custom domain, set up SEO tags, and push live. I provide 30 days of free post-launch support to ensure everything runs perfectly.
+                </p>
+              </div>
+            </div>
+
           </div>
 
         </div>
@@ -632,6 +677,6 @@
 
   </main>
 
-  <script type="module" src="main.js?v=100"></script>
+  <script type="module" src="main.js?v=104"></script>
 </body>
 </html>
