@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Master Engine (Synced Lenis + Works Helix + Precision Viewport Butterfly S-Flow)
+   Master Engine (Synced Lenis + Works Helix + Butterfly S-Flow + Liquid FAQ)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -479,7 +479,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 6. THE AUTHENTIC 'BUTTERFLY SWOOP' S-FLOW (TRUE 1:1 VIEWPORT TRACKING)
+// 6. THE AUTHENTIC 'BUTTERFLY SWOOP' S-FLOW ENGINE
 // ==========================================================================
 (function initAuthenticButterflyFlow() {
   function setupButterfly() {
@@ -498,7 +498,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
     if (!wrap || !svg || !pathGuide || !pathActive || !arrow || nodes.length < 4) return;
 
-    // Zero-Clipping Radial Photon Glow Structure (No SVG Filter Box Artifact!)
+    // Zero-Clipping Radial Photon Glow Structure
     arrow.innerHTML = `
       <circle cx="0" cy="0" r="18" fill="#38bdf8" opacity="0.14" />
       <circle cx="0" cy="0" r="11" fill="#38bdf8" opacity="0.32" />
@@ -507,7 +507,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       <polygon points="-3,-6 8,0 -3,6 0,0" fill="#ffffff" opacity="0.95" />
     `;
 
-    // 1. Authentic Butterfly Swoop Curve Algorithm
     function generateButterflyPath() {
       if (window.innerWidth <= 768) {
         pathGuide.setAttribute('d', '');
@@ -556,7 +555,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       if (ScrollTrigger) ScrollTrigger.refresh();
     });
 
-    // 2. Permanent Forward Reveal for Cards (Never hides on scroll up)
     nodes.forEach((node) => {
       gsap.fromTo(node,
         { opacity: 0, filter: "blur(18px)", y: 45 },
@@ -576,14 +574,13 @@ window.addEventListener('resize', updateFlight, { passive: true });
       );
     });
 
-    // 3. True 1:1 Screen Viewport Tracking (Locks directly to Step positions)
     if (window.innerWidth > 768) {
       ScrollTrigger.create({
-        trigger: nodes[0],       // Starts when Step 01 reaches center of screen
-        endTrigger: nodes[3],    // Ends when Step 04 reaches center of screen
+        trigger: nodes[0],
+        endTrigger: nodes[3],
         start: "center 55%",
         end: "center 48%",
-        scrub: 0.5,              // Silky smooth responsive tracking
+        scrub: 0.5,
         onUpdate: (self) => {
           if (!totalLen || window.innerWidth <= 768) return;
 
@@ -608,7 +605,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       });
     }
 
-    // 4. Works-Style 3D Mouse Tilt on Process Cards
     const processCards = document.querySelectorAll('.process-node .process-card');
     processCards.forEach(card => {
       card.addEventListener('mousemove', (e) => {
@@ -673,7 +669,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       });
     }
 
-    // FAQ Items
+    // FAQ Items Entrance
     const faqItems = document.querySelectorAll('.faq-item');
     if (faqItems.length > 0) {
       gsap.from(faqItems, {
@@ -695,22 +691,45 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 8. FAQ ACCORDION CONTROLLER (SMOOTH EXPAND / COLLAPSE)
+// 8. MASTER AWWWARDS-GRADE ELASTIC FAQ ACCORDION ENGINE
 // ==========================================================================
-(function initFAQ() {
+(function initLiquidFAQ() {
   function setupFAQ() {
     const faqItems = document.querySelectorAll('.faq-item');
     if (faqItems.length === 0) return;
 
     faqItems.forEach(item => {
       const btn = item.querySelector('.faq-question');
-      if (!btn) return;
+      const answer = item.querySelector('.faq-answer');
+      if (!btn || !answer) return;
 
       btn.addEventListener('click', () => {
-        const isOpen = item.classList.contains('is-open');
-        faqItems.forEach(i => i.classList.remove('is-open'));
-        if (!isOpen) {
+        const isCurrentlyOpen = item.classList.contains('is-open');
+
+        // Smoothly close any other open FAQ cards with fluid collapse
+        faqItems.forEach(otherItem => {
+          if (otherItem !== item && otherItem.classList.contains('is-open')) {
+            otherItem.classList.remove('is-open');
+            const otherAnswer = otherItem.querySelector('.faq-answer');
+            if (otherAnswer) {
+              otherAnswer.style.maxHeight = null;
+            }
+          }
+        });
+
+        // Toggle clicked item
+        if (isCurrentlyOpen) {
+          item.classList.remove('is-open');
+          answer.style.maxHeight = null;
+        } else {
           item.classList.add('is-open');
+          // Dynamic calculation: expands fluidly to exact content height
+          answer.style.maxHeight = (answer.scrollHeight + 35) + 'px';
+        }
+
+        // Seamless ScrollTrigger height sync
+        if (typeof ScrollTrigger !== 'undefined') {
+          setTimeout(() => ScrollTrigger.refresh(), 350);
         }
       });
     });
