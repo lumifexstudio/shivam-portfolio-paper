@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Master Engine (Synced Lenis + Works Helix + Precision S-Flow + One-Way Reveal)
+   Master Engine (Synced Lenis + Works Helix + Authentic Butterfly S-Flow)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -479,12 +479,12 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 6. THE SHIVAM 'S-CURVE' PRECISION VECTOR FLOW (ZERO-REVERSE, ZERO-PINCH)
+// 6. THE AUTHENTIC 'BUTTERFLY SWOOP' S-FLOW ENGINE (PERFECT REACH & NO REVERSE)
 // ==========================================================================
-(function initShivamSCurveFlow() {
-  function setupSCurve() {
+(function initAuthenticButterflyFlow() {
+  function setupButterfly() {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
-      setTimeout(setupSCurve, 50);
+      setTimeout(setupButterfly, 50);
       return;
     }
     gsap.registerPlugin(ScrollTrigger);
@@ -498,8 +498,8 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
     if (!wrap || !svg || !pathGuide || !pathActive || !arrow || nodes.length < 4) return;
 
-    // Mathematical Silky S-Curve Generator (No Pinches, Vertical End-to-End Flow)
-    function generateSmoothSCurve() {
+    // 1. The Beloved "Butterfly Swoop" Curve Algorithm
+    function generateButterflyPath() {
       if (window.innerWidth <= 768) {
         pathGuide.setAttribute('d', '');
         pathActive.setAttribute('d', '');
@@ -507,49 +507,31 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }
 
       const wrapRect = wrap.getBoundingClientRect();
-      const nodeBoxes = Array.from(nodes).map(node => {
-        const r = node.getBoundingClientRect();
-        return {
-          left: r.left - wrapRect.left,
-          right: r.right - wrapRect.left,
-          top: r.top - wrapRect.top,
-          bottom: r.bottom - wrapRect.top,
-          width: r.width,
-          height: r.height,
-          centerX: (r.left + r.right) / 2 - wrapRect.left,
-          centerY: (r.top + r.bottom) / 2 - wrapRect.top
-        };
+      const pts = [];
+
+      nodes.forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        let x, y;
+        if (node.classList.contains('node-left')) {
+          // Anchors at the right-side edge of the left cards
+          x = rect.right - wrapRect.left;
+          y = rect.top + rect.height * 0.5 - wrapRect.top;
+        } else {
+          // Anchors at the left-side edge of the right cards
+          x = rect.left - wrapRect.left;
+          y = rect.top + rect.height * 0.5 - wrapRect.top;
+        }
+        pts.push({ x, y });
       });
 
-      // Segment 1: Bottom of Node 1 -> Top of Node 2
-      const p0 = { x: nodeBoxes[0].right - 40, y: nodeBoxes[0].bottom };
-      const p1 = { x: nodeBoxes[1].left + 40, y: nodeBoxes[1].top };
-      const dy01 = p1.y - p0.y;
-      const cp0_1 = { x: p0.x, y: p0.y + dy01 * 0.5 };
-      const cp1_0 = { x: p1.x, y: p1.y - dy01 * 0.5 };
-
-      // Segment 2: Bottom of Node 2 -> Top of Node 3
-      const p2 = { x: nodeBoxes[1].left + 40, y: nodeBoxes[1].bottom };
-      const p3 = { x: nodeBoxes[2].right - 40, y: nodeBoxes[2].top };
-      const dy23 = p3.y - p2.y;
-      const cp2_3 = { x: p2.x, y: p2.y + dy23 * 0.5 };
-      const cp3_2 = { x: p3.x, y: p3.y - dy23 * 0.5 };
-
-      // Segment 3: Bottom of Node 3 -> Top of Node 4 (Launchpad)
-      const p4 = { x: nodeBoxes[2].right - 40, y: nodeBoxes[2].bottom };
-      const p5 = { x: nodeBoxes[3].left + 40, y: nodeBoxes[3].top };
-      const dy45 = p5.y - p4.y;
-      const cp4_5 = { x: p4.x, y: p4.y + dy45 * 0.5 };
-      const cp5_4 = { x: p5.x, y: p5.y - dy45 * 0.5 };
-
-      const d = `
-        M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)}
-        C ${cp0_1.x.toFixed(1)} ${cp0_1.y.toFixed(1)}, ${cp1_0.x.toFixed(1)} ${cp1_0.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}
-        L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}
-        C ${cp2_3.x.toFixed(1)} ${cp2_3.y.toFixed(1)}, ${cp3_2.x.toFixed(1)} ${cp3_2.y.toFixed(1)}, ${p3.x.toFixed(1)} ${p3.y.toFixed(1)}
-        L ${p4.x.toFixed(1)} ${p4.y.toFixed(1)}
-        C ${cp4_5.x.toFixed(1)} ${cp4_5.y.toFixed(1)}, ${cp5_4.x.toFixed(1)} ${cp5_4.y.toFixed(1)}, ${p5.x.toFixed(1)} ${p5.y.toFixed(1)}
-      `.replace(/\s+/g, ' ').trim();
+      // Butterfly Swoop Bezier Loop Construction
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const midX = (p0.x + p1.x) / 2;
+        d += ` C ${midX.toFixed(1)} ${p0.y.toFixed(1)}, ${midX.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      }
 
       pathGuide.setAttribute('d', d);
       pathActive.setAttribute('d', d);
@@ -561,43 +543,46 @@ window.addEventListener('resize', updateFlight, { passive: true });
       return totalLength;
     }
 
-    let totalLen = generateSmoothSCurve();
+    let totalLen = generateButterflyPath();
 
     window.addEventListener('resize', () => {
-      totalLen = generateSmoothSCurve();
+      totalLen = generateButterflyPath();
       if (ScrollTrigger) ScrollTrigger.refresh();
     });
 
-    // 1. Permanent Forward Reveal for Nodes (Once revealed, NEVER rewinds or hides!)
-    nodes.forEach((node, idx) => {
+    // 2. Permanent Forward Reveal for Cards (Once revealed, NEVER rewinds or hides!)
+    nodes.forEach((node) => {
       gsap.fromTo(node,
-        { opacity: 0, filter: "blur(18px)", y: 40 },
+        { opacity: 0, filter: "blur(18px)", y: 45 },
         {
           scrollTrigger: {
             trigger: node,
             start: "top 85%",
-            once: true // 100% Locked forward: never hides on reverse scroll!
+            once: true // Locked permanently on scroll!
           },
           opacity: 1,
           filter: "blur(0px)",
           y: 0,
-          duration: 0.9,
+          duration: 0.85,
           ease: "power2.out",
           onComplete: () => gsap.set(node, { clearProps: "filter" })
         }
       );
     });
 
-    // 2. Smooth Forward Arrow Flight Tracking
+    // 3. Precision Arrow Tracking (Guaranteed 100% Reach to Step 04)
     if (window.innerWidth > 768) {
       ScrollTrigger.create({
         trigger: wrap,
         start: "top 72%",
-        end: "bottom 80%", // Perfectly calibrated to arrive at Step 04
-        scrub: 0.8,
+        // Calibrated so that when Step 04 is in center view, arrow is 100% at Step 04!
+        end: () => `+=${nodes[3].offsetTop - nodes[0].offsetTop + 200}`,
+        scrub: 0.6,
         onUpdate: (self) => {
           if (!totalLen || window.innerWidth <= 768) return;
-          const progress = self.progress;
+
+          // Smooth accelerated tracking to guarantee it docks completely at Step 04
+          const progress = Math.min(1.0, self.progress * 1.05);
           const curDist = totalLen * progress;
           pathActive.style.strokeDashoffset = totalLen - curDist;
 
@@ -605,7 +590,11 @@ window.addEventListener('resize', updateFlight, { passive: true });
             const pt = pathActive.getPointAtLength(curDist);
             const ptPrev = pathActive.getPointAtLength(Math.max(0, curDist - 4));
             const angle = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
-            arrow.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+
+            arrow.setAttribute(
+              'transform',
+              `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`
+            );
             arrow.style.opacity = '1';
           } else {
             arrow.style.opacity = '0';
@@ -614,7 +603,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       });
     }
 
-    // 3. Works-Style 3D Mouse Tilt on Process Cards
+    // 4. Works-Style 3D Mouse Tilt on Process Cards
     const processCards = document.querySelectorAll('.process-node .process-card');
     processCards.forEach(card => {
       card.addEventListener('mousemove', (e) => {
@@ -635,9 +624,9 @@ window.addEventListener('resize', updateFlight, { passive: true });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupSCurve);
+    document.addEventListener('DOMContentLoaded', setupButterfly);
   } else {
-    setupSCurve();
+    setupButterfly();
   }
 })();
 
