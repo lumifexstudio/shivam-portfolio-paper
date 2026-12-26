@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Master Engine (Synced Lenis Ticker + Works Pin + Blur-In & Word-Roll)
+   Master Engine (Synced Lenis + Works Helix + Shivam 'S-Curve' Flow + 3D Tilt)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -69,7 +69,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       updateFlight();
     });
 
-    // Sync Lenis directly to GSAP central ticker (Guarantees zero-lag 60-120 FPS)
+    // Central GSAP Ticker Connection (Zero Frame Lag)
     if (typeof gsap !== 'undefined') {
       gsap.ticker.add((time) => {
         lenisInstance.raf(time * 1000);
@@ -195,7 +195,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (FIRST REGISTERED FOR ACCURACY)
+// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (FIRST REGISTERED FOR PIN ACCURACY)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -312,7 +312,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 5. 100% BULLETPROOF TYPOGRAPHY (BLUR-IN & KINETIC WORD-ROLL ENGINE)
+// 5. MASTER TYPOGRAPHY (BLUR-IN & KINETIC WORD-ROLL ENGINE)
 // ==========================================================================
 (function initGuaranteedTypography() {
   function startTypography() {
@@ -323,7 +323,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // Precision Tree-Walking Splitter for kinetic sublines
     function splitWords(node) {
       if (node.nodeType === Node.TEXT_NODE) {
         const text = node.textContent;
@@ -358,7 +357,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }
     }
 
-    // A. Split all sublines across the site
     const sublineSelectors = [
       '.hero-subtitle',
       '.about-p',
@@ -371,7 +369,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       document.querySelectorAll(sel).forEach(el => splitWords(el));
     });
 
-    // B. HERO SECTION IMMEDIATE CINEMATIC ENTRANCE
+    // Hero Entrance
     const heroTitle = document.querySelector('.hero-title');
     if (heroTitle) {
       const heroLines = heroTitle.querySelectorAll('.title-line');
@@ -409,7 +407,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       );
     }
 
-    // C. ALL SECTION HEADINGS: 18PX BLUR-IN SCROLLTRIGGER
+    // Section Headings Blur-In
     const headingSelectors = [
       '.about-headline',
       '.services-headline',
@@ -445,7 +443,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }
     });
 
-    // D. ALL SECTION SUBLINES: KINETIC WORD-ROLL SCROLLTRIGGER
+    // Section Sublines Kinetic Word-Roll
     const rollingSublines = document.querySelectorAll(
       '.about-p, .services-subline, .process-subline, .contact-subline'
     );
@@ -472,9 +470,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }
     });
 
-    // E. Force Recalculate ScrollTrigger Geometry with Lenis Pin
     ScrollTrigger.refresh();
-    setTimeout(() => ScrollTrigger.refresh(), 500);
   }
 
   if (document.readyState === 'loading') {
@@ -485,45 +481,168 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 6. FOUR OBSIDIAN GLASS CARDS ENTRANCE (ABOUT)
+// 6. THE SHIVAM 'S-CURVE' DYNAMIC VECTOR ENGINE & 3D MOUSE TILT (PROCESS)
 // ==========================================================================
-(function initCards() {
-  function setupCards() {
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+(function initShivamSCurveFlow() {
+  function setupSCurve() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+      setTimeout(setupSCurve, 50);
+      return;
+    }
+    gsap.registerPlugin(ScrollTrigger);
 
-    const cards = document.querySelectorAll('.about-card');
-    const grid = document.getElementById('about-cards-grid');
-    if (!grid || cards.length === 0) return;
+    const wrap = document.getElementById('process-s-flow-wrap');
+    const svg = document.getElementById('process-s-svg');
+    const pathGuide = document.getElementById('s-path-guide');
+    const pathActive = document.getElementById('s-path-active');
+    const arrow = document.getElementById('s-flow-arrow');
+    const nodes = document.querySelectorAll('.process-node');
 
-    gsap.fromTo(cards, 
-      { y: 50, opacity: 0, scale: 0.96 },
-      {
-        scrollTrigger: { trigger: grid, start: "top 85%", once: true },
-        y: 0,
-        opacity: 1,
-        scale: 1,
-        duration: 0.85,
-        stagger: 0.12,
-        ease: "power3.out"
+    if (!wrap || !svg || !pathGuide || !pathActive || !arrow || nodes.length < 4) return;
+
+    // Mathematical S-Curve Path Generator between nodes
+    function generateSCurveD() {
+      if (window.innerWidth <= 768) {
+        pathGuide.setAttribute('d', '');
+        pathActive.setAttribute('d', '');
+        return null;
       }
-    );
+
+      const wrapRect = wrap.getBoundingClientRect();
+      const pts = [];
+
+      nodes.forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        let x, y;
+        if (node.classList.contains('node-left')) {
+          x = (rect.right - wrapRect.left);
+          y = (rect.top + rect.height * 0.5 - wrapRect.top);
+        } else {
+          x = (rect.left - wrapRect.left);
+          y = (rect.top + rect.height * 0.5 - wrapRect.top);
+        }
+        pts.push({ x, y });
+      });
+
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const midX = (p0.x + p1.x) / 2;
+        d += ` C ${midX.toFixed(1)} ${p0.y.toFixed(1)}, ${midX.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      }
+
+      pathGuide.setAttribute('d', d);
+      pathActive.setAttribute('d', d);
+
+      const totalLength = pathActive.getTotalLength();
+      pathActive.style.strokeDasharray = totalLength;
+      pathActive.style.strokeDashoffset = totalLength;
+
+      return totalLength;
+    }
+
+    let totalLen = generateSCurveD();
+
+    window.addEventListener('resize', () => {
+      totalLen = generateSCurveD();
+      if (ScrollTrigger) ScrollTrigger.refresh();
+    });
+
+    // Sequential S-Flow Animation with Scrub
+    const tracker = { progress: 0 };
+
+    if (window.innerWidth > 768) {
+      gsap.set(nodes, { opacity: 0, filter: "blur(18px)", y: 40 });
+
+      const sTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: wrap,
+          start: "top 75%",
+          end: "bottom 82%",
+          scrub: 1.0,
+          onUpdate: () => {
+            if (!totalLen || window.innerWidth <= 768) return;
+            const curDist = totalLen * tracker.progress;
+            pathActive.style.strokeDashoffset = totalLen - curDist;
+
+            if (curDist > 4) {
+              const pt = pathActive.getPointAtLength(curDist);
+              const ptPrev = pathActive.getPointAtLength(Math.max(0, curDist - 4));
+              const angle = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
+              arrow.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+              arrow.style.opacity = '1';
+            } else {
+              arrow.style.opacity = '0';
+            }
+          }
+        }
+      });
+
+      // Node 1 reveals -> Arrow travels to Node 2 -> Node 2 reveals -> Arrow to Node 3...
+      sTimeline
+        .to(nodes[0], { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "power2.out" })
+        .to(tracker, { progress: 0.33, duration: 1.0, ease: "none" })
+        .to(nodes[1], { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "power2.out" }, "-=0.3")
+        .to(tracker, { progress: 0.66, duration: 1.0, ease: "none" })
+        .to(nodes[2], { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "power2.out" }, "-=0.3")
+        .to(tracker, { progress: 1.0, duration: 1.0, ease: "none" })
+        .to(nodes[3], { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "power2.out" }, "-=0.3");
+    }
+
+    // Works-Style 3D Mouse Tilt on all Process Cards
+    const processCards = document.querySelectorAll('.process-node .process-card');
+    processCards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const tiltX = ((y / rect.height) - 0.5) * -12;
+        const tiltY = ((x / rect.width) - 0.5) * 12;
+
+        card.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-6px) scale(1.02)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupCards);
+    document.addEventListener('DOMContentLoaded', setupSCurve);
   } else {
-    setupCards();
+    setupSCurve();
   }
 })();
 
 // ==========================================================================
-// 7. SERVICES & PROCESS ENTRANCE REVEAL (ON SCROLL)
+// 7. ABOUT CARDS & SERVICES/FAQ ENTRANCE REVEALS
 // ==========================================================================
 (function initSectionReveals() {
   function setup() {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
 
-    // Services Cards Stagger Reveal
+    // About Cards
+    const aboutCards = document.querySelectorAll('.about-card');
+    const aboutGrid = document.getElementById('about-cards-grid');
+    if (aboutGrid && aboutCards.length > 0) {
+      gsap.fromTo(aboutCards, 
+        { y: 50, opacity: 0, scale: 0.96 },
+        {
+          scrollTrigger: { trigger: aboutGrid, start: "top 85%", once: true },
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.85,
+          stagger: 0.12,
+          ease: "power3.out"
+        }
+      );
+    }
+
+    // Services Cards
     const serviceCards = document.querySelectorAll('.service-card');
     if (serviceCards.length > 0) {
       gsap.from(serviceCards, {
@@ -536,20 +655,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       });
     }
 
-    // Process Cards Stagger Reveal
-    const processCards = document.querySelectorAll('.process-card');
-    if (processCards.length > 0) {
-      gsap.from(processCards, {
-        scrollTrigger: { trigger: '.process-grid', start: 'top 82%', once: true },
-        y: 45,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.12,
-        ease: 'power3.out'
-      });
-    }
-
-    // FAQ Items Reveal
+    // FAQ Items
     const faqItems = document.querySelectorAll('.faq-item');
     if (faqItems.length > 0) {
       gsap.from(faqItems, {
