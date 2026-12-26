@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Master Engine (Synced Lenis + Works Helix + Butterfly S-Flow + Liquid FAQ)
+   Master Engine (Synced Lenis + Works Helix + Butterfly S-Flow + 3D Services Docking)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -479,7 +479,92 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 6. THE AUTHENTIC 'BUTTERFLY SWOOP' S-FLOW ENGINE
+// 6. 3D 2-WAVE CORNER DOCKING & 3D MOUSE TILT ENGINE (SERVICES)
+// ==========================================================================
+(function initServicesCornerDocking() {
+  function setupServices() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+      setTimeout(setupServices, 50);
+      return;
+    }
+    gsap.registerPlugin(ScrollTrigger);
+
+    const grid = document.querySelector('.services-grid');
+    const cards = document.querySelectorAll('.service-card');
+    if (!grid || cards.length < 4) return;
+
+    const isDesktop = window.innerWidth > 768;
+    const xDist = isDesktop ? 80 : 0;
+    const yDist = isDesktop ? 35 : 40;
+
+    // Wave 1: Card 01 (Top-Left) & Card 02 (Top-Right)
+    const wave1TL = gsap.timeline({
+      scrollTrigger: {
+        trigger: grid,
+        start: "top 82%",
+        once: true
+      }
+    });
+
+    wave1TL
+      .fromTo(cards[0],
+        { x: -xDist, y: -yDist, rotateZ: isDesktop ? -2.5 : 0, opacity: 0, filter: "blur(18px)" },
+        { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[0], { clearProps: "filter" }) }
+      )
+      .fromTo(cards[1],
+        { x: xDist, y: -yDist, rotateZ: isDesktop ? 2.5 : 0, opacity: 0, filter: "blur(18px)" },
+        { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[1], { clearProps: "filter" }) },
+        "-=0.75"
+      );
+
+    // Wave 2: Card 03 (Bottom-Left) & Card 04 (Bottom-Right)
+    const wave2TL = gsap.timeline({
+      scrollTrigger: {
+        trigger: cards[2],
+        start: "top 86%",
+        once: true
+      }
+    });
+
+    wave2TL
+      .fromTo(cards[2],
+        { x: -xDist, y: yDist, rotateZ: isDesktop ? -2.5 : 0, opacity: 0, filter: "blur(18px)" },
+        { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[2], { clearProps: "filter" }) }
+      )
+      .fromTo(cards[3],
+        { x: xDist, y: yDist, rotateZ: isDesktop ? 2.5 : 0, opacity: 0, filter: "blur(18px)" },
+        { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[3], { clearProps: "filter" }) },
+        "-=0.75"
+      );
+
+    // Works-Style 3D Mouse Tilt on all 4 Service Cards
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const tiltX = ((y / rect.height) - 0.5) * -12;
+        const tiltY = ((x / rect.width) - 0.5) * 12;
+
+        card.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-6px) scale(1.02)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupServices);
+  } else {
+    setupServices();
+  }
+})();
+
+// ==========================================================================
+// 7. THE AUTHENTIC 'BUTTERFLY SWOOP' S-FLOW ENGINE (PROCESS)
 // ==========================================================================
 (function initAuthenticButterflyFlow() {
   function setupButterfly() {
@@ -632,7 +717,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 7. ABOUT CARDS & SERVICES/FAQ ENTRANCE REVEALS
+// 8. ABOUT CARDS & FAQ ENTRANCE REVEALS
 // ==========================================================================
 (function initSectionReveals() {
   function setup() {
@@ -654,19 +739,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
           ease: "power3.out"
         }
       );
-    }
-
-    // Services Cards
-    const serviceCards = document.querySelectorAll('.service-card');
-    if (serviceCards.length > 0) {
-      gsap.from(serviceCards, {
-        scrollTrigger: { trigger: '.services-grid', start: 'top 82%', once: true },
-        y: 45,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.12,
-        ease: 'power3.out'
-      });
     }
 
     // FAQ Items Entrance
@@ -691,7 +763,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 8. MASTER AWWWARDS-GRADE ELASTIC FAQ ACCORDION ENGINE
+// 9. MASTER AWWWARDS-GRADE ELASTIC FAQ ACCORDION ENGINE
 // ==========================================================================
 (function initLiquidFAQ() {
   function setupFAQ() {
@@ -706,7 +778,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       btn.addEventListener('click', () => {
         const isCurrentlyOpen = item.classList.contains('is-open');
 
-        // Smoothly close any other open FAQ cards with fluid collapse
+        // Smoothly close other items
         faqItems.forEach(otherItem => {
           if (otherItem !== item && otherItem.classList.contains('is-open')) {
             otherItem.classList.remove('is-open');
@@ -717,17 +789,15 @@ window.addEventListener('resize', updateFlight, { passive: true });
           }
         });
 
-        // Toggle clicked item
+        // Toggle current
         if (isCurrentlyOpen) {
           item.classList.remove('is-open');
           answer.style.maxHeight = null;
         } else {
           item.classList.add('is-open');
-          // Dynamic calculation: expands fluidly to exact content height
           answer.style.maxHeight = (answer.scrollHeight + 35) + 'px';
         }
 
-        // Seamless ScrollTrigger height sync
         if (typeof ScrollTrigger !== 'undefined') {
           setTimeout(() => ScrollTrigger.refresh(), 350);
         }
@@ -737,84 +807,3 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', setupFAQ);
-  } else {
-    setupFAQ();
-  }
-})();
-
-// ==========================================================================
-// 9. 100% DIRECT WORKING CONTACT & 1-CLICK COPY EMAIL UTILITY
-// ==========================================================================
-(function initDirectContact() {
-  function setupContact() {
-    const copyMailBtn = document.getElementById('btn-copy-mail');
-    const copyText = document.getElementById('copy-btn-text');
-
-    if (copyMailBtn && copyText) {
-      copyMailBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
-          copyText.textContent = "Copied! ✓";
-          copyMailBtn.style.background = "#10b981";
-          copyMailBtn.style.borderColor = "#10b981";
-
-          setTimeout(() => {
-            copyText.textContent = "Copy";
-            copyMailBtn.style.background = "";
-            copyMailBtn.style.borderColor = "";
-          }, 2200);
-        });
-      });
-    }
-
-    window.submitTransmission = function() {
-      const feedback = document.getElementById('form-feedback');
-      const submitBtn = document.getElementById('btn-send-transmission');
-      const name = document.getElementById('client-name').value;
-      const email = document.getElementById('client-email').value;
-      const msg = document.getElementById('client-message').value;
-
-      if (!feedback || !submitBtn) return;
-
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span>Opening Mail Client...</span>';
-
-      const mailtoUrl = `mailto:lumifexstudio@gmail.com?subject=Project Inquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(msg)}%0A%0AClient Email: ${encodeURIComponent(email)}`;
-      window.location.href = mailtoUrl;
-
-      setTimeout(() => {
-        feedback.style.color = '#38bdf8';
-        feedback.textContent = 'Transmission opened! Looking forward to your email.';
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>Message Sent ✦</span>';
-      }, 800);
-    };
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupContact);
-  } else {
-    setupContact();
-  }
-})();
-
-// ==========================================================================
-// 10. 3D MAGNETIC BUTTON TILT (PRIMARY CTAS)
-// ==========================================================================
-(function initTilt() {
-  const btns = document.querySelectorAll('.btn-connect, .btn-hero-primary, .btn-hero-secondary, .btn-send-transmission');
-  btns.forEach(btn => {
-    btn.addEventListener('mousemove', (e) => {
-      const rect = btn.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
-      btn.style.transform = `perspective(500px) rotateX(${-(y / (rect.height / 2)) * 10}deg) rotateY(${(x / (rect.width / 2)) * 10}deg) translate3d(${x * 0.08}px, ${y * 0.08}px, 0)`;
-    });
-    btn.addEventListener('mouseleave', () => {
-      btn.style.transform = 'perspective(500px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
-      btn.style.transition = 'transform 0.35s ease';
-      setTimeout(() => { btn.style.transition = ''; }, 350);
-    });
-  });
-})();
