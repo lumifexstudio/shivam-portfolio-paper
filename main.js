@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Master Engine (Synced Lenis + Works Helix + Authentic Butterfly S-Flow)
+   Master Engine (Synced Lenis + Works Helix + Precision Viewport Butterfly S-Flow)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -479,7 +479,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 6. THE AUTHENTIC 'BUTTERFLY SWOOP' S-FLOW ENGINE (PERFECT REACH & NO REVERSE)
+// 6. THE AUTHENTIC 'BUTTERFLY SWOOP' S-FLOW (TRUE 1:1 VIEWPORT TRACKING)
 // ==========================================================================
 (function initAuthenticButterflyFlow() {
   function setupButterfly() {
@@ -498,7 +498,16 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
     if (!wrap || !svg || !pathGuide || !pathActive || !arrow || nodes.length < 4) return;
 
-    // 1. The Beloved "Butterfly Swoop" Curve Algorithm
+    // Zero-Clipping Radial Photon Glow Structure (No SVG Filter Box Artifact!)
+    arrow.innerHTML = `
+      <circle cx="0" cy="0" r="18" fill="#38bdf8" opacity="0.14" />
+      <circle cx="0" cy="0" r="11" fill="#38bdf8" opacity="0.32" />
+      <circle cx="0" cy="0" r="6" fill="#38bdf8" opacity="0.85" />
+      <circle cx="0" cy="0" r="3" fill="#ffffff" />
+      <polygon points="-3,-6 8,0 -3,6 0,0" fill="#ffffff" opacity="0.95" />
+    `;
+
+    // 1. Authentic Butterfly Swoop Curve Algorithm
     function generateButterflyPath() {
       if (window.innerWidth <= 768) {
         pathGuide.setAttribute('d', '');
@@ -513,18 +522,15 @@ window.addEventListener('resize', updateFlight, { passive: true });
         const rect = node.getBoundingClientRect();
         let x, y;
         if (node.classList.contains('node-left')) {
-          // Anchors at the right-side edge of the left cards
           x = rect.right - wrapRect.left;
           y = rect.top + rect.height * 0.5 - wrapRect.top;
         } else {
-          // Anchors at the left-side edge of the right cards
           x = rect.left - wrapRect.left;
           y = rect.top + rect.height * 0.5 - wrapRect.top;
         }
         pts.push({ x, y });
       });
 
-      // Butterfly Swoop Bezier Loop Construction
       let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
       for (let i = 0; i < pts.length - 1; i++) {
         const p0 = pts[i];
@@ -550,7 +556,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       if (ScrollTrigger) ScrollTrigger.refresh();
     });
 
-    // 2. Permanent Forward Reveal for Cards (Once revealed, NEVER rewinds or hides!)
+    // 2. Permanent Forward Reveal for Cards (Never hides on scroll up)
     nodes.forEach((node) => {
       gsap.fromTo(node,
         { opacity: 0, filter: "blur(18px)", y: 45 },
@@ -558,7 +564,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
           scrollTrigger: {
             trigger: node,
             start: "top 85%",
-            once: true // Locked permanently on scroll!
+            once: true
           },
           opacity: 1,
           filter: "blur(0px)",
@@ -570,19 +576,18 @@ window.addEventListener('resize', updateFlight, { passive: true });
       );
     });
 
-    // 3. Precision Arrow Tracking (Guaranteed 100% Reach to Step 04)
+    // 3. True 1:1 Screen Viewport Tracking (Locks directly to Step positions)
     if (window.innerWidth > 768) {
       ScrollTrigger.create({
-        trigger: wrap,
-        start: "top 72%",
-        // Calibrated so that when Step 04 is in center view, arrow is 100% at Step 04!
-        end: () => `+=${nodes[3].offsetTop - nodes[0].offsetTop + 200}`,
-        scrub: 0.6,
+        trigger: nodes[0],       // Starts when Step 01 reaches center of screen
+        endTrigger: nodes[3],    // Ends when Step 04 reaches center of screen
+        start: "center 55%",
+        end: "center 48%",
+        scrub: 0.5,              // Silky smooth responsive tracking
         onUpdate: (self) => {
           if (!totalLen || window.innerWidth <= 768) return;
 
-          // Smooth accelerated tracking to guarantee it docks completely at Step 04
-          const progress = Math.min(1.0, self.progress * 1.05);
+          const progress = gsap.utils.clamp(0, 1, self.progress);
           const curDist = totalLen * progress;
           pathActive.style.strokeDashoffset = totalLen - curDist;
 
