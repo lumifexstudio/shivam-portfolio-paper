@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Master Engine (Synced Lenis + Works Helix + Butterfly S-Flow + 3D Services Docking)
+   Master Engine (Synced Lenis + Works Helix + Butterfly S-Flow + 3D Services + FAQ)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -789,7 +789,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
           }
         });
 
-        // Toggle current
+        // Toggle current item
         if (isCurrentlyOpen) {
           item.classList.remove('is-open');
           answer.style.maxHeight = null;
@@ -807,3 +807,84 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', setupFAQ);
+  } else {
+    setupFAQ();
+  }
+})();
+
+// ==========================================================================
+// 10. 100% DIRECT WORKING CONTACT & 1-CLICK COPY EMAIL UTILITY
+// ==========================================================================
+(function initDirectContact() {
+  function setupContact() {
+    const copyMailBtn = document.getElementById('btn-copy-mail');
+    const copyText = document.getElementById('copy-btn-text');
+
+    if (copyMailBtn && copyText) {
+      copyMailBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        navigator.clipboard.writeText("lumifexstudio@gmail.com").then(() => {
+          copyText.textContent = "Copied! ✓";
+          copyMailBtn.style.background = "#10b981";
+          copyMailBtn.style.borderColor = "#10b981";
+
+          setTimeout(() => {
+            copyText.textContent = "Copy";
+            copyMailBtn.style.background = "";
+            copyMailBtn.style.borderColor = "";
+          }, 2200);
+        });
+      });
+    }
+
+    window.submitTransmission = function() {
+      const feedback = document.getElementById('form-feedback');
+      const submitBtn = document.getElementById('btn-send-transmission');
+      const name = document.getElementById('client-name').value;
+      const email = document.getElementById('client-email').value;
+      const msg = document.getElementById('client-message').value;
+
+      if (!feedback || !submitBtn) return;
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Opening Mail Client...</span>';
+
+      const mailtoUrl = `mailto:lumifexstudio@gmail.com?subject=Project Inquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(msg)}%0A%0AClient Email: ${encodeURIComponent(email)}`;
+      window.location.href = mailtoUrl;
+
+      setTimeout(() => {
+        feedback.style.color = '#38bdf8';
+        feedback.textContent = 'Transmission opened! Looking forward to your email.';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Message Sent ✦</span>';
+      }, 800);
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupContact);
+  } else {
+    setupContact();
+  }
+})();
+
+// ==========================================================================
+// 11. 3D MAGNETIC BUTTON TILT (PRIMARY CTAS)
+// ==========================================================================
+(function initTilt() {
+  const btns = document.querySelectorAll('.btn-connect, .btn-hero-primary, .btn-hero-secondary, .btn-send-transmission');
+  btns.forEach(btn => {
+    btn.addEventListener('mousemove', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      btn.style.transform = `perspective(500px) rotateX(${-(y / (rect.height / 2)) * 10}deg) rotateY(${(x / (rect.width / 2)) * 10}deg) translate3d(${x * 0.08}px, ${y * 0.08}px, 0)`;
+    });
+    btn.addEventListener('mouseleave', () => {
+      btn.style.transform = 'perspective(500px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
+      btn.style.transition = 'transform 0.35s ease';
+      setTimeout(() => { btn.style.transition = ''; }, 350);
+    });
+  });
+})();
