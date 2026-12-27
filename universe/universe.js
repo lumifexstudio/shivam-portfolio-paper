@@ -1,7 +1,7 @@
 /* ==========================================================================
    LUMIFEX — MASTER ASTRONOMICAL UNIVERSE (ENDLESS FORWARD WARP)
    Developer: Shivam Mishra
-   Zero Glare, Clean Deep Space, Responsive Mobile Celestial Framing, 60-120 FPS
+   Zero Glare, Clean Deep Space, Mobile 120FPS Stars + Desktop 10/10 Galaxies
    ========================================================================== */
 
 import * as THREE from 'three';
@@ -119,7 +119,7 @@ export class Universe {
 
     this.starTexture = this.createRoundStarSprite();
 
-    // 1. Natural Volumetric Star Tunnel
+    // 1. Natural Volumetric Star Tunnel (Distributed all the way to -3400)
     this.buildVolumetricStars();
 
     // 2. Cosmic Landmarks
@@ -137,7 +137,7 @@ export class Universe {
     this.initCameraFlyThrough();
     this.bindEvents();
 
-    // 4. Initial Responsive Calibration for Mobile vs Desktop Viewports
+    // 4. Initial Responsive Visibility Calibration
     this.updateResponsiveLayout();
 
     window.UNIVERSE = this;
@@ -326,7 +326,7 @@ export class Universe {
     mesh.position.copy(pos);
     mesh.rotation.copy(tilt);
     this.scene.add(mesh);
-    this.galaxies.push({ mesh, speed, originalPos: pos.clone() });
+    this.galaxies.push({ mesh, speed });
     return mesh;
   }
 
@@ -685,73 +685,64 @@ export class Universe {
   }
 
   // =========================================================================
-  // DYNAMIC VIEWPORT & MOBILE SCALE CALIBRATION (PHONE 9:16 CELESTIAL FRAMING)
+  // DYNAMIC RESPONSIVE ENGINE (PHONE: PURE LIGHTWEIGHT STARS | DESKTOP: FULL UNIVERSE)
   // =========================================================================
   updateResponsiveLayout() {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const isMobile = w <= 768 || (w / h) < 1.0;
 
-    // 1. Camera FOV: 55 on desktop (wide), 68 on mobile (fits celestial bodies into 9:16 portrait view)
     this.camera.aspect = w / h;
-    this.camera.fov = isMobile ? 68 : 55;
+    this.camera.fov = 55;
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(w, h);
-    // Mobile GPU Protection: capped at 1.3 for 60-120 FPS battery-safe fluidity
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.3 : 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.5));
 
-    // 2. Inward coordinate scaling factor for mobile portrait screen
-    const xFactor = isMobile ? 0.32 : 1.0;
-    const sizeFactor = isMobile ? 0.65 : 1.0;
-
-    // Saturn Framing
+    // 1. Mobile Celestial Visibility Toggle
+    // On Phone: HIDE heavy planets & galaxies so text is 100% clean and GPU runs at 120 FPS!
+    // On Laptop: Keep all glorious galaxies, Saturn, Earth & Comet 100% active and visible!
     if (this.saturnGroup) {
-      this.saturnGroup.position.set(
-        1480 * xFactor, 
-        isMobile ? -360 : -480, 
-        isMobile ? -1200 : -1450
-      );
-      this.saturnGroup.scale.setScalar(sizeFactor);
+      this.saturnGroup.visible = !isMobile;
+      if (!isMobile) {
+        this.saturnGroup.position.set(1480, -480, -1450);
+        this.saturnGroup.scale.setScalar(1.0);
+      }
     }
 
-    // Earth & Moon Framing
     if (this.earthGroup) {
-      this.earthGroup.position.set(
-        -780 * (isMobile ? 0.42 : 1.0), 
-        isMobile ? -540 : -680, 
-        isMobile ? -950 : -1100
-      );
-      this.earthGroup.scale.setScalar(sizeFactor);
+      this.earthGroup.visible = !isMobile;
+      if (!isMobile) {
+        this.earthGroup.position.set(-780, -680, -1100);
+        this.earthGroup.scale.setScalar(1.0);
+      }
     }
 
-    // Galaxies Framing: pulls the spiral arms cleanly into phone screen
-    if (this.galaxies && this.galaxies.length >= 2) {
-      // Galaxy 1: Top-Left Cyan Spiral
-      this.galaxies[0].mesh.position.set(
-        -1950 * xFactor, 
-        isMobile ? 540 : 680, 
-        isMobile ? -1600 : -1950
-      );
-      this.galaxies[0].mesh.scale.setScalar(isMobile ? 0.72 : 1.0);
-
-      // Galaxy 2: Top-Right Golden Spiral
-      this.galaxies[1].mesh.position.set(
-        1500 * xFactor, 
-        isMobile ? 520 : 650, 
-        isMobile ? -1500 : -1850
-      );
-      this.galaxies[1].mesh.scale.setScalar(isMobile ? 0.72 : 1.0);
+    if (this.galaxies && this.galaxies.length > 0) {
+      this.galaxies.forEach(g => {
+        if (g.mesh) {
+          g.mesh.visible = !isMobile;
+          if (!isMobile) g.mesh.scale.setScalar(1.0);
+        }
+      });
+      if (!isMobile && this.galaxies.length >= 2) {
+        this.galaxies[0].mesh.position.set(-1950, 680, -1950);
+        this.galaxies[1].mesh.position.set(1500, 650, -1850);
+      }
     }
 
-    // Icy Comet Framing
     if (this.cometMesh) {
-      this.cometMesh.position.set(
-        -750 * (isMobile ? 0.45 : 1.0), 
-        isMobile ? -130 : -180, 
-        isMobile ? -950 : -1150
-      );
-      this.cometMesh.scale.setScalar(isMobile ? 0.78 : 1.0);
+      this.cometMesh.visible = !isMobile;
+      if (!isMobile) {
+        this.cometMesh.position.set(-750, -180, -1150);
+        this.cometMesh.scale.setScalar(1.0);
+      }
+    }
+
+    if (this.clusters && this.clusters.length > 0) {
+      this.clusters.forEach(c => {
+        c.visible = !isMobile;
+      });
     }
   }
 
@@ -776,61 +767,63 @@ export class Universe {
     this.scrollProgress += (this.targetScrollProgress - this.scrollProgress) * damp;
     this.dampedVelocity += (this.scrollVelocity - this.dampedVelocity) * damp;
 
-    // 2. Spherical Dome Orbit Parallax (Calibrated for mobile touch & desktop mouse)
+    // 2. Spherical Dome Orbit Parallax
     this.mouseX += (this.targetMouseX - this.mouseX) * 0.045;
     this.mouseY += (this.targetMouseY - this.mouseY) * 0.045;
 
     if (this.cameraPath) {
       const p = this.cameraPath.getPointAt(this.scrollProgress);
 
-      const domeRadiusX = isMobile ? 30.0 : 80.0;
-      const domeRadiusY = isMobile ? 20.0 : 50.0;
+      const domeRadiusX = isMobile ? 25.0 : 80.0;
+      const domeRadiusY = isMobile ? 18.0 : 50.0;
       
       const camX = p.x + this.mouseX * domeRadiusX;
       const camY = p.y - this.mouseY * domeRadiusY;
-      const camZ = p.z + (Math.cos(this.mouseX * 0.7) - 1.0) * (isMobile ? 12.0 : 25.0);
+      const camZ = p.z + (Math.cos(this.mouseX * 0.7) - 1.0) * (isMobile ? 10.0 : 25.0);
 
       this.camera.position.set(camX, camY, camZ);
 
       // Camera continuously tracks forward into depth
-      const lookX = p.x * 0.2 + this.mouseX * (isMobile ? 8.0 : 20.0);
-      const lookY = p.y * 0.2 - this.mouseY * (isMobile ? 8.0 : 18.0);
+      const lookX = p.x * 0.2 + this.mouseX * (isMobile ? 6.0 : 20.0);
+      const lookY = p.y * 0.2 - this.mouseY * (isMobile ? 6.0 : 18.0);
       const lookZ = p.z - 750.0;
       this.camera.lookAt(lookX, lookY, lookZ);
 
-      this.camera.rotation.z = -this.mouseX * THREE.MathUtils.degToRad(isMobile ? 0.8 : 2.0);
+      this.camera.rotation.z = -this.mouseX * THREE.MathUtils.degToRad(isMobile ? 0.6 : 2.0);
     }
 
-    // 3. Shaders Update
+    // 3. Shaders Update (Only runs celestial animations when visible!)
     this.starLayers.forEach(layer => {
       layer.material.uniforms.uTime.value = elapsedTime;
       layer.material.uniforms.uVelocity.value = this.dampedVelocity * UNIVERSE_SETTINGS.warpStrength;
     });
 
-    this.galaxies.forEach(g => {
-      g.mesh.material.uniforms.uTime.value = elapsedTime;
-    });
+    if (!isMobile) {
+      this.galaxies.forEach(g => {
+        g.mesh.material.uniforms.uTime.value = elapsedTime;
+      });
 
-    if (this.nebulaMesh) {
-      this.nebulaMesh.material.uniforms.uTime.value = elapsedTime;
-    }
+      if (this.saturnGroup) {
+        this.saturnGroup.children[0].material.uniforms.uTime.value = elapsedTime;
+        this.saturnGroup.rotation.y = elapsedTime * 0.02;
+      }
 
-    if (this.saturnGroup) {
-      this.saturnGroup.children[0].material.uniforms.uTime.value = elapsedTime;
-      this.saturnGroup.rotation.y = elapsedTime * 0.02;
-    }
+      if (this.earthGroup) {
+        this.earthGroup.children[0].material.uniforms.uTime.value = elapsedTime;
+        this.earthGroup.rotation.y = elapsedTime * 0.025;
+        if (this.moonMesh) {
+          this.moonMesh.position.x = Math.cos(elapsedTime * 0.35) * 160;
+          this.moonMesh.position.z = Math.sin(elapsedTime * 0.35) * 160;
+        }
+      }
 
-    if (this.earthGroup) {
-      this.earthGroup.children[0].material.uniforms.uTime.value = elapsedTime;
-      this.earthGroup.rotation.y = elapsedTime * 0.025;
-      if (this.moonMesh) {
-        this.moonMesh.position.x = Math.cos(elapsedTime * 0.35) * 160;
-        this.moonMesh.position.z = Math.sin(elapsedTime * 0.35) * 160;
+      if (this.cometMesh) {
+        this.cometMesh.position.y = Math.sin(elapsedTime * 0.15) * 12;
       }
     }
 
-    if (this.cometMesh) {
-      this.cometMesh.position.y = Math.sin(elapsedTime * 0.15) * 12;
+    if (this.nebulaMesh) {
+      this.nebulaMesh.material.uniforms.uTime.value = elapsedTime;
     }
 
     if (this.dustMesh) {
