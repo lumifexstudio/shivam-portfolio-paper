@@ -1,8 +1,8 @@
 /* ==========================================================================
-   LUMIFEX — MASTER STYLESHEET (PERFECTED SPACING & MOBILE ADAPTIVE SUITE)
+   LUMIFEX — MASTER STYLESHEET (PERFECTED MOBILE FEED & CLEARANCE SUITE)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Ultra-Fast 60-120 FPS Mobile GPU Engine + Desktop 10/10 Locked
+   1-Column Mobile Works Stack + Contact Header Clearance + Desktop 10/10
    ========================================================================== */
 
 :root {
@@ -636,7 +636,7 @@ main {
 }
 
 /* ==========================================================================
-   3. WORKS SECTION — 3D HELIX & CAPTION STRIPS
+   3. WORKS SECTION — 3D HELIX STAIRCASE (DESKTOP)
    ========================================================================== */
 
 .visuvate-works-section {
@@ -798,34 +798,6 @@ main {
   pointer-events: none;
 }
 
-.helix-card-caption {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  padding: 2.2rem 1.1rem 0.95rem 1.1rem;
-  background: linear-gradient(180deg, transparent 0%, rgba(4, 8, 22, 0.78) 45%, rgba(4, 8, 22, 0.96) 100%);
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  pointer-events: none;
-}
-
-.helix-caption-title {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #ffffff;
-  letter-spacing: -0.01em;
-}
-
-.helix-caption-desc {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-body);
-  line-height: 1.45;
-}
-
 /* ==========================================================================
    4. SERVICES SECTION
    ========================================================================== */
@@ -917,7 +889,7 @@ main {
 }
 
 /* ==========================================================================
-   5. PROCESS SECTION
+   5. PROCESS SECTION (THE SHIVAM 'S-CURVE' WORKFLOW)
    ========================================================================== */
 
 .process-section {
@@ -968,8 +940,10 @@ main {
   filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.65));
 }
 
+/* Hidden by default in CSS to eliminate rogue arrow bug before scroll! */
 .s-flow-arrow {
-  will-change: transform;
+  opacity: 0;
+  will-change: transform, opacity;
   pointer-events: none;
 }
 
@@ -1545,7 +1519,7 @@ main {
 }
 
 /* ==========================================================================
-   RESPONSIVE OVERRIDES (MOBILE 60-120 FPS ENGINE + ZERO CLIPPING)
+   RESPONSIVE OVERRIDES (MOBILE VERTICAL STACK FEED + GPU BOOST)
    ========================================================================== */
 
 @media (max-width: 992px) {
@@ -1592,7 +1566,7 @@ main {
   }
   .about-cards-grid { grid-template-columns: 1fr; gap: 1.1rem; }
 
-  /* Mobile GPU Fill-Rate Booster: Light 8px Blur for Buttery 60-120 FPS */
+  /* Mobile GPU Fill-Rate Booster: Light 8px Blur for 120 FPS Fluidity */
   .about-card,
   .service-card,
   .process-card,
@@ -1611,13 +1585,43 @@ main {
   .services-grid { grid-template-columns: 1fr !important; gap: 1.2rem !important; perspective: none !important; }
   .service-card { padding: 2rem 1.5rem !important; }
 
-  /* Works Mobile */
-  .visuvate-works-section { padding: 3.2rem 1.1rem !important; min-height: auto; }
-  .works-tag-wrap { left: 1.1rem; top: 1.8rem; }
-  .visuvate-stage-pin { height: auto; }
-  .visuvate-stage { height: auto; perspective: none; overflow-x: auto; display: block; padding-bottom: 1.8rem; }
-  .visuvate-helix { display: flex; flex-direction: row; gap: 1.1rem; transform: none !important; width: max-content; padding: 0.8rem 0; }
-  .helix-card { position: relative; width: 285px !important; transform: none !important; }
+  /* Works Mobile — Clean Vertical 1-Column Feed (No awkward horizontal swipe slider!) */
+  .visuvate-works-section { 
+    padding: 4rem 1.1rem 3.5rem 1.1rem !important; 
+    min-height: auto !important; 
+  }
+  .works-tag-wrap { 
+    position: relative !important; 
+    top: 0 !important; 
+    left: 0 !important; 
+    margin-bottom: 2rem !important; 
+  }
+  .visuvate-stage-pin { 
+    height: auto !important; 
+  }
+  .visuvate-stage { 
+    height: auto !important; 
+    perspective: none !important; 
+    overflow: visible !important; 
+    display: block !important; 
+    padding: 0 !important; 
+  }
+  .visuvate-helix { 
+    display: flex !important; 
+    flex-direction: column !important; 
+    gap: 1.8rem !important; 
+    transform: none !important; 
+    width: 100% !important; 
+    padding: 0 !important; 
+  }
+  .helix-card { 
+    position: relative !important; 
+    width: 100% !important; 
+    max-width: 440px !important; 
+    margin: 0 auto !important; 
+    aspect-ratio: 16 / 10 !important; 
+    transform: none !important; 
+  }
 
   /* Process Mobile */
   .process-section { padding: 3.2rem 1.1rem !important; scroll-margin-top: 4.5rem; }
@@ -1632,13 +1636,37 @@ main {
   .faq-answer { padding: 0 1.4rem !important; }
   .faq-item.is-open .faq-answer { padding-bottom: 1.4rem !important; }
 
-  /* Contact Section & Floating Header Clearance */
-  .contact-section { padding: 4.5rem 1.1rem 3.5rem 1.1rem !important; scroll-margin-top: 5rem; }
-  .contact-terminal-wrap { padding: 1.6rem 1.1rem !important; width: 100% !important; overflow: hidden; }
-  .terminal-grid { grid-template-columns: 1fr !important; gap: 1.8rem !important; width: 100%; }
-  .contact-card { padding: 1.1rem 1.2rem !important; gap: 1rem !important; width: 100% !important; }
-  .social-hub-grid { grid-template-columns: 1fr !important; gap: 0.8rem !important; }
-  .terminal-form-wrap { padding: 1.6rem 1.2rem !important; width: 100% !important; }
+  /* Contact Section & Floating Header Clearance Fix */
+  .contact-section { 
+    padding: 6.2rem 1.1rem 3.5rem 1.1rem !important; 
+    scroll-margin-top: 5.5rem !important; 
+  }
+  .contact-header { 
+    margin-bottom: 2.2rem !important; 
+  }
+  .contact-terminal-wrap { 
+    padding: 1.6rem 1.1rem !important; 
+    width: 100% !important; 
+    overflow: hidden; 
+  }
+  .terminal-grid { 
+    grid-template-columns: 1fr !important; 
+    gap: 1.6rem !important; 
+    width: 100%; 
+  }
+  .contact-card { 
+    padding: 1.1rem 1.2rem !important; 
+    gap: 1rem !important; 
+    width: 100% !important; 
+  }
+  .social-hub-grid { 
+    grid-template-columns: 1fr !important; 
+    gap: 0.8rem !important; 
+  }
+  .terminal-form-wrap { 
+    padding: 1.6rem 1.2rem !important; 
+    width: 100% !important; 
+  }
 
   /* Footer Mobile */
   .site-footer { padding: 1rem 1.1rem 2.5rem 1.1rem !important; }
