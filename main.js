@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Master Engine (Synced Lenis + Works Helix + Butterfly S-Flow + 3D Services + FAQ)
+   Master Engine (Liquid Lenis Silk + Mobile Motion + Butterfly S-Flow)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -32,7 +32,7 @@ window.CONTACT = {
 })();
 
 // ==========================================================================
-// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM & LENIS 60-120 FPS SYNC
+// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM & LIQUID LENIS SILK ENGINE
 // ==========================================================================
 let lenisInstance = null;
 
@@ -55,11 +55,16 @@ window.addEventListener('resize', updateFlight, { passive: true });
   }
 
   if (typeof Lenis !== 'undefined') {
+    const isMobile = window.innerWidth <= 768;
+
     lenisInstance = new Lenis({
-      duration: 1.15,
+      // 1.22 on desktop gives that heavy cinematic silk inertia; snappy on mobile touch
+      duration: isMobile ? 1.05 : 1.22,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      wheelMultiplier: 0.95
+      wheelMultiplier: 0.98,
+      touchMultiplier: 1.2,
+      infinite: false
     });
 
     lenisInstance.on('scroll', () => {
@@ -479,7 +484,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 6. 3D 2-WAVE CORNER DOCKING & 3D MOUSE TILT ENGINE (SERVICES)
+// 6. 3D CORNER DOCKING & MOBILE ADAPTIVE GLIDE ENGINE (SERVICES)
 // ==========================================================================
 (function initServicesCornerDocking() {
   function setupServices() {
@@ -494,66 +499,88 @@ window.addEventListener('resize', updateFlight, { passive: true });
     if (!grid || cards.length < 4) return;
 
     const isDesktop = window.innerWidth > 768;
-    const xDist = isDesktop ? 80 : 0;
-    const yDist = isDesktop ? 35 : 40;
 
-    // Wave 1: Card 01 (Top-Left) & Card 02 (Top-Right)
-    const wave1TL = gsap.timeline({
-      scrollTrigger: {
-        trigger: grid,
-        start: "top 82%",
-        once: true
-      }
-    });
-
-    wave1TL
-      .fromTo(cards[0],
-        { x: -xDist, y: -yDist, rotateZ: isDesktop ? -2.5 : 0, opacity: 0, filter: "blur(18px)" },
-        { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[0], { clearProps: "filter" }) }
-      )
-      .fromTo(cards[1],
-        { x: xDist, y: -yDist, rotateZ: isDesktop ? 2.5 : 0, opacity: 0, filter: "blur(18px)" },
-        { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[1], { clearProps: "filter" }) },
-        "-=0.75"
-      );
-
-    // Wave 2: Card 03 (Bottom-Left) & Card 04 (Bottom-Right)
-    const wave2TL = gsap.timeline({
-      scrollTrigger: {
-        trigger: cards[2],
-        start: "top 86%",
-        once: true
-      }
-    });
-
-    wave2TL
-      .fromTo(cards[2],
-        { x: -xDist, y: yDist, rotateZ: isDesktop ? -2.5 : 0, opacity: 0, filter: "blur(18px)" },
-        { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[2], { clearProps: "filter" }) }
-      )
-      .fromTo(cards[3],
-        { x: xDist, y: yDist, rotateZ: isDesktop ? 2.5 : 0, opacity: 0, filter: "blur(18px)" },
-        { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[3], { clearProps: "filter" }) },
-        "-=0.75"
-      );
-
-    // Works-Style 3D Mouse Tilt on all 4 Service Cards
-    cards.forEach(card => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        const tiltX = ((y / rect.height) - 0.5) * -12;
-        const tiltY = ((x / rect.width) - 0.5) * 12;
-
-        card.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-6px) scale(1.02)`;
+    if (isDesktop) {
+      // Desktop: 2-Wave Corner Gliding Docking
+      const wave1TL = gsap.timeline({
+        scrollTrigger: {
+          trigger: grid,
+          start: "top 82%",
+          once: true
+        }
       });
 
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = '';
+      wave1TL
+        .fromTo(cards[0],
+          { x: -80, y: -35, rotateZ: -2.5, opacity: 0, filter: "blur(18px)" },
+          { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[0], { clearProps: "filter" }) }
+        )
+        .fromTo(cards[1],
+          { x: 80, y: -35, rotateZ: 2.5, opacity: 0, filter: "blur(18px)" },
+          { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[1], { clearProps: "filter" }) },
+          "-=0.75"
+        );
+
+      const wave2TL = gsap.timeline({
+        scrollTrigger: {
+          trigger: cards[2],
+          start: "top 86%",
+          once: true
+        }
       });
-    });
+
+      wave2TL
+        .fromTo(cards[2],
+          { x: -80, y: 35, rotateZ: -2.5, opacity: 0, filter: "blur(18px)" },
+          { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[2], { clearProps: "filter" }) }
+        )
+        .fromTo(cards[3],
+          { x: 80, y: 35, rotateZ: 2.5, opacity: 0, filter: "blur(18px)" },
+          { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power3.out", onComplete: () => gsap.set(cards[3], { clearProps: "filter" }) },
+          "-=0.75"
+        );
+    } else {
+      // Mobile: Smooth Alternating Gliding Waves with Lightweight Blur
+      cards.forEach((card, idx) => {
+        const fromX = (idx % 2 === 0) ? -35 : 35;
+        gsap.fromTo(card,
+          { x: fromX, opacity: 0, filter: "blur(12px)" },
+          {
+            scrollTrigger: {
+              trigger: card,
+              start: "top 86%",
+              once: true
+            },
+            x: 0,
+            opacity: 1,
+            filter: "blur(0px)",
+            duration: 0.85,
+            ease: "power2.out",
+            onComplete: () => gsap.set(card, { clearProps: "filter" })
+          }
+        );
+      });
+    }
+
+    // Works-Style 3D Mouse Tilt on Desktop
+    if (isDesktop) {
+      cards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          const tiltX = ((y / rect.height) - 0.5) * -12;
+          const tiltY = ((x / rect.width) - 0.5) * 12;
+
+          card.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-6px) scale(1.02)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -583,7 +610,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
     if (!wrap || !svg || !pathGuide || !pathActive || !arrow || nodes.length < 4) return;
 
-    // Zero-Clipping Radial Photon Glow Structure
     arrow.innerHTML = `
       <circle cx="0" cy="0" r="18" fill="#38bdf8" opacity="0.14" />
       <circle cx="0" cy="0" r="11" fill="#38bdf8" opacity="0.32" />
@@ -640,13 +666,14 @@ window.addEventListener('resize', updateFlight, { passive: true });
       if (ScrollTrigger) ScrollTrigger.refresh();
     });
 
+    // Step Nodes Reveal (Runs smoothly on both mobile & desktop)
     nodes.forEach((node) => {
       gsap.fromTo(node,
-        { opacity: 0, filter: "blur(18px)", y: 45 },
+        { opacity: 0, filter: "blur(14px)", y: 35 },
         {
           scrollTrigger: {
             trigger: node,
-            start: "top 85%",
+            start: "top 86%",
             once: true
           },
           opacity: 1,
@@ -690,23 +717,25 @@ window.addEventListener('resize', updateFlight, { passive: true });
       });
     }
 
-    const processCards = document.querySelectorAll('.process-node .process-card');
-    processCards.forEach(card => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
+    if (window.innerWidth > 768) {
+      const processCards = document.querySelectorAll('.process-node .process-card');
+      processCards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
 
-        const tiltX = ((y / rect.height) - 0.5) * -12;
-        const tiltY = ((x / rect.width) - 0.5) * 12;
+          const tiltX = ((y / rect.height) - 0.5) * -12;
+          const tiltY = ((x / rect.width) - 0.5) * 12;
 
-        card.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-6px) scale(1.02)`;
+          card.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-6px) scale(1.02)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
       });
-
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = '';
-      });
-    });
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -728,7 +757,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
     const aboutGrid = document.getElementById('about-cards-grid');
     if (aboutGrid && aboutCards.length > 0) {
       gsap.fromTo(aboutCards, 
-        { y: 50, opacity: 0, scale: 0.96 },
+        { y: 40, opacity: 0, scale: 0.96 },
         {
           scrollTrigger: { trigger: aboutGrid, start: "top 85%", once: true },
           y: 0,
@@ -745,8 +774,8 @@ window.addEventListener('resize', updateFlight, { passive: true });
     const faqItems = document.querySelectorAll('.faq-item');
     if (faqItems.length > 0) {
       gsap.from(faqItems, {
-        scrollTrigger: { trigger: '.faq-list', start: 'top 82%', once: true },
-        y: 35,
+        scrollTrigger: { trigger: '.faq-list', start: 'top 84%', once: true },
+        y: 30,
         opacity: 0,
         duration: 0.8,
         stagger: 0.1,
@@ -778,7 +807,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       btn.addEventListener('click', () => {
         const isCurrentlyOpen = item.classList.contains('is-open');
 
-        // Smoothly close other items
         faqItems.forEach(otherItem => {
           if (otherItem !== item && otherItem.classList.contains('is-open')) {
             otherItem.classList.remove('is-open');
@@ -789,7 +817,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
           }
         });
 
-        // Toggle current item
         if (isCurrentlyOpen) {
           item.classList.remove('is-open');
           answer.style.maxHeight = null;
