@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Master Engine (Liquid Lenis Silk + Mobile Motion + Butterfly S-Flow)
+   Master Engine (Liquid Lenis Silk + Butterfly S-Flow + Clean Mobile Feed)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -58,7 +58,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
     const isMobile = window.innerWidth <= 768;
 
     lenisInstance = new Lenis({
-      // 1.22 on desktop gives that heavy cinematic silk inertia; snappy on mobile touch
       duration: isMobile ? 1.05 : 1.22,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
@@ -199,7 +198,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING
+// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (DESKTOP ONLY)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -340,7 +339,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
             const mask = document.createElement('span');
             mask.className = 'word-mask';
             const word = document.createElement('span');
-            word.className = 'word';
             word.textContent = token;
             mask.appendChild(word);
             fragment.appendChild(mask);
@@ -501,7 +499,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
     const isDesktop = window.innerWidth > 768;
 
     if (isDesktop) {
-      // Desktop: 2-Wave Corner Gliding Docking
       const wave1TL = gsap.timeline({
         scrollTrigger: {
           trigger: grid,
@@ -540,7 +537,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
           "-=0.75"
         );
     } else {
-      // Mobile: Smooth Alternating Gliding Waves with Lightweight Blur
       cards.forEach((card, idx) => {
         const fromX = (idx % 2 === 0) ? -35 : 35;
         gsap.fromTo(card,
@@ -562,7 +558,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       });
     }
 
-    // Works-Style 3D Mouse Tilt on Desktop
     if (isDesktop) {
       cards.forEach(card => {
         card.addEventListener('mousemove', (e) => {
@@ -591,7 +586,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 7. THE AUTHENTIC 'BUTTERFLY SWOOP' S-FLOW ENGINE (PROCESS)
+// 7. THE AUTHENTIC BUTTERFLY S-FLOW (SCREENSHOT 4 ROGUE ARROW BUG FIXED)
 // ==========================================================================
 (function initAuthenticButterflyFlow() {
   function setupButterfly() {
@@ -610,6 +605,9 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
     if (!wrap || !svg || !pathGuide || !pathActive || !arrow || nodes.length < 4) return;
 
+    // 100% Guaranteed Zero-Rogue Arrow Initialization
+    arrow.style.opacity = '0';
+    arrow.style.visibility = 'hidden';
     arrow.innerHTML = `
       <circle cx="0" cy="0" r="18" fill="#38bdf8" opacity="0.14" />
       <circle cx="0" cy="0" r="11" fill="#38bdf8" opacity="0.32" />
@@ -666,7 +664,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       if (ScrollTrigger) ScrollTrigger.refresh();
     });
 
-    // Step Nodes Reveal (Runs smoothly on both mobile & desktop)
+    // Step Nodes Reveal
     nodes.forEach((node) => {
       gsap.fromTo(node,
         { opacity: 0, filter: "blur(14px)", y: 35 },
@@ -686,6 +684,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       );
     });
 
+    // Precision Arrow Tracking (Guaranteed Hidden before scroll)
     if (window.innerWidth > 768) {
       ScrollTrigger.create({
         trigger: nodes[0],
@@ -694,13 +693,25 @@ window.addEventListener('resize', updateFlight, { passive: true });
         end: "center 48%",
         scrub: 0.5,
         onUpdate: (self) => {
-          if (!totalLen || window.innerWidth <= 768) return;
+          if (!totalLen || window.innerWidth <= 768) {
+            arrow.style.opacity = '0';
+            arrow.style.visibility = 'hidden';
+            return;
+          }
+
+          // Bulletproof check: only show arrow when user actually starts scrolling through steps!
+          if (self.progress <= 0.015) {
+            arrow.style.opacity = '0';
+            arrow.style.visibility = 'hidden';
+            pathActive.style.strokeDashoffset = totalLen;
+            return;
+          }
 
           const progress = gsap.utils.clamp(0, 1, self.progress);
           const curDist = totalLen * progress;
           pathActive.style.strokeDashoffset = totalLen - curDist;
 
-          if (curDist > 2) {
+          if (curDist > 8) {
             const pt = pathActive.getPointAtLength(curDist);
             const ptPrev = pathActive.getPointAtLength(Math.max(0, curDist - 4));
             const angle = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
@@ -709,14 +720,17 @@ window.addEventListener('resize', updateFlight, { passive: true });
               'transform',
               `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`
             );
+            arrow.style.visibility = 'visible';
             arrow.style.opacity = '1';
           } else {
             arrow.style.opacity = '0';
+            arrow.style.visibility = 'hidden';
           }
         }
       });
     }
 
+    // 3D Mouse Tilt (Desktop only)
     if (window.innerWidth > 768) {
       const processCards = document.querySelectorAll('.process-node .process-card');
       processCards.forEach(card => {
@@ -746,7 +760,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 8. ABOUT CARDS & FAQ ENTRANCE REVEALS
+// 8. ABOUT CARDS, FAQ & MOBILE WORKS FEED ENTRANCE
 // ==========================================================================
 (function initSectionReveals() {
   function setup() {
@@ -780,6 +794,27 @@ window.addEventListener('resize', updateFlight, { passive: true });
         duration: 0.8,
         stagger: 0.1,
         ease: 'power3.out'
+      });
+    }
+
+    // Mobile Works 1-Column Stagger Reveal
+    if (window.innerWidth <= 768) {
+      const mobileWorksCards = document.querySelectorAll('.helix-card');
+      mobileWorksCards.forEach(card => {
+        gsap.fromTo(card,
+          { opacity: 0, y: 35 },
+          {
+            scrollTrigger: {
+              trigger: card,
+              start: "top 88%",
+              once: true
+            },
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: "power2.out"
+          }
+        );
       });
     }
   }
