@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Master Engine (Liquid Lenis Silk + Butterfly S-Flow + Clean Mobile Feed)
+   Desktop & Mobile 3D Helix + Dual-Mode Butterfly S-Flow + GPU 60FPS Tuning
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -55,6 +55,8 @@ window.addEventListener('resize', updateFlight, { passive: true });
 (function initUniversalFlight() {
   if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
+    // Critical for 60FPS phones: ignore mobile browser address-bar height resizes
+    ScrollTrigger.config({ ignoreMobileResize: true });
   }
 
   if (typeof Lenis !== 'undefined') {
@@ -251,7 +253,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }
     }
 
-    // Keep the cyan indicator locked accurately after floating pill morph completes
     if (navContainer) {
       navContainer.addEventListener('transitionend', (e) => {
         if (
@@ -281,7 +282,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (DESKTOP ONLY)
+// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (DESKTOP + 60FPS MOBILE)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -297,96 +298,170 @@ window.addEventListener('resize', updateFlight, { passive: true });
     const cards = document.querySelectorAll('.helix-card');
 
     if (!worksSection || !stage || !helixContainer || cards.length === 0) return;
-    if (window.innerWidth <= 900) return;
 
     const totalCards = cards.length;
-    const stepAngle = (Math.PI * 2) / 6.5;
-    const radius = 430;
-    const stepHeight = 210;
-    const topOffset = 10;
+    let isMobileMode = window.innerWidth <= 900;
+    let helixTrigger = null;
+    let lastWidth = window.innerWidth;
+
+    function getHelixMetrics() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (vw <= 900) {
+        return {
+          mobile: true,
+          stepAngle: (Math.PI * 2) / 5.4,
+          radiusX: Math.min(108, vw * 0.24),
+          radiusZ: Math.min(185, Math.round(vw * 0.47)),
+          stepHeight: Math.min(165, Math.max(128, vh * 0.195)),
+          topOffset: 28,
+          rotYFactor: 0.36,
+          rotX: 4,
+          rotZFactor: -2.4,
+          minOpacity: 0.26,
+          minScale: 0.72,
+          scaleSpan: 0.28,
+          scrub: 0.45,
+          pinDistance: Math.max(1850, totalCards * 340)
+        };
+      }
+      return {
+        mobile: false,
+        stepAngle: (Math.PI * 2) / 6.5,
+        radiusX: 430,
+        radiusZ: 430,
+        stepHeight: 210,
+        topOffset: 10,
+        rotYFactor: 0.45,
+        rotX: 5,
+        rotZFactor: -3,
+        minOpacity: 0.2,
+        minScale: 0.75,
+        scaleSpan: 0.27,
+        scrub: 1.0,
+        pinDistance: Math.max(2800, totalCards * 600)
+      };
+    }
+
+    let metrics = getHelixMetrics();
 
     function updateHelix(progress) {
-      const currentScrollAngle = progress * (stepAngle * (totalCards - 1));
-      const currentScrollY = progress * (stepHeight * (totalCards - 1));
+      const currentScrollAngle = progress * (metrics.stepAngle * (totalCards - 1));
+      const currentScrollY = progress * (metrics.stepHeight * (totalCards - 1));
 
       cards.forEach((card, i) => {
-        const theta = (i * stepAngle) - currentScrollAngle;
-        const x = Math.sin(theta) * radius;
-        const z = Math.cos(theta) * radius;
-        const y = (i * stepHeight) - currentScrollY + topOffset;
+        const theta = (i * metrics.stepAngle) - currentScrollAngle;
+        const x = Math.sin(theta) * metrics.radiusX;
+        const z = Math.cos(theta) * metrics.radiusZ;
+        const y = (i * metrics.stepHeight) - currentScrollY + metrics.topOffset;
 
-        const rotY = -(theta * (180 / Math.PI)) * 0.45;
-        const rotX = 5;
-        const rotZ = Math.sin(theta) * -3;
+        const rotY = -(theta * (180 / Math.PI)) * metrics.rotYFactor;
+        const rotX = metrics.rotX;
+        const rotZ = Math.sin(theta) * metrics.rotZFactor;
 
-        const depthFactor = (z + radius) / (2 * radius);
-        const opacity = gsap.utils.clamp(0.2, 1.0, 0.2 + depthFactor * 0.8);
-        const scale = gsap.utils.clamp(0.75, 1.02, 0.75 + depthFactor * 0.27);
+        const depthFactor = (z + metrics.radiusZ) / (2 * metrics.radiusZ);
+        const opacity = gsap.utils.clamp(
+          metrics.minOpacity,
+          1.0,
+          metrics.minOpacity + depthFactor * (1.0 - metrics.minOpacity)
+        );
+        const scale = gsap.utils.clamp(
+          metrics.minScale,
+          metrics.minScale + metrics.scaleSpan,
+          metrics.minScale + depthFactor * metrics.scaleSpan
+        );
 
         card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(2);
-
-        card.style.pointerEvents = depthFactor > 0.7 ? 'auto' : 'none';
+        card.style.pointerEvents = depthFactor > 0.68 ? 'auto' : 'none';
         card.style.zIndex = Math.round(depthFactor * 100);
       });
     }
 
-    updateHelix(0);
-
-    ScrollTrigger.create({
-      trigger: worksSection,
-      start: 'top top',
-      end: `+=${Math.max(2800, totalCards * 600)}`,
-      pin: true,
-      scrub: 1.0,
-      onUpdate: (self) => {
-        updateHelix(self.progress);
+    function buildHelixTrigger() {
+      if (helixTrigger) {
+        helixTrigger.kill();
+        helixTrigger = null;
       }
-    });
+      metrics = getHelixMetrics();
+      isMobileMode = metrics.mobile;
+      updateHelix(0);
 
-    stage.addEventListener('mousemove', (e) => {
-      const rect = stage.getBoundingClientRect();
-      const mx = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
-      const my = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
-
-      gsap.to(helixContainer, {
-        rotateY: mx * 6,
-        rotateX: -my * 4,
-        duration: 0.6,
-        ease: 'power2.out',
-        overwrite: 'auto'
+      helixTrigger = ScrollTrigger.create({
+        trigger: worksSection,
+        start: 'top top',
+        end: `+=${metrics.pinDistance}`,
+        pin: true,
+        scrub: metrics.scrub,
+        onUpdate: (self) => {
+          updateHelix(self.progress);
+        }
       });
-    });
+    }
 
-    stage.addEventListener('mouseleave', () => {
-      gsap.to(helixContainer, {
-        rotateY: 0,
-        rotateX: 0,
-        duration: 0.8,
-        ease: 'power2.out',
-        overwrite: 'auto'
+    buildHelixTrigger();
+
+    // Only rebuild when viewport width actually changes (ignores mobile URL-bar height shifts)
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        buildHelixTrigger();
+        ScrollTrigger.refresh();
+      }, 180);
+    }, { passive: true });
+
+    // Fine-pointer desktop stage parallax & card tilt only
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      stage.addEventListener('mousemove', (e) => {
+        if (isMobileMode) return;
+        const rect = stage.getBoundingClientRect();
+        const mx = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
+        const my = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
+
+        gsap.to(helixContainer, {
+          rotateY: mx * 6,
+          rotateX: -my * 4,
+          duration: 0.6,
+          ease: 'power2.out',
+          overwrite: 'auto'
+        });
       });
-    });
 
-    cards.forEach((card) => {
-      const glass = card.querySelector('.helix-card-glass');
-      if (!glass) return;
-
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        const tiltX = ((y / rect.height) - 0.5) * -12;
-        const tiltY = ((x / rect.width) - 0.5) * 12;
-
-        glass.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-5px) scale(1.02)`;
+      stage.addEventListener('mouseleave', () => {
+        if (isMobileMode) return;
+        gsap.to(helixContainer, {
+          rotateY: 0,
+          rotateX: 0,
+          duration: 0.8,
+          ease: 'power2.out',
+          overwrite: 'auto'
+        });
       });
 
-      card.addEventListener('mouseleave', () => {
-        glass.style.transform = '';
+      cards.forEach((card) => {
+        const glass = card.querySelector('.helix-card-glass');
+        if (!glass) return;
+
+        card.addEventListener('mousemove', (e) => {
+          if (isMobileMode) return;
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          const tiltX = ((y / rect.height) - 0.5) * -12;
+          const tiltY = ((x / rect.width) - 0.5) * 12;
+
+          glass.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-5px) scale(1.02)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          glass.style.transform = '';
+        });
       });
-    });
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -409,6 +484,8 @@ window.addEventListener('resize', updateFlight, { passive: true });
     if (prefersReducedMotion()) return;
 
     gsap.registerPlugin(ScrollTrigger);
+
+    const isMobile = window.innerWidth <= 768;
 
     function splitWords(node) {
       if (node.nodeType === Node.TEXT_NODE) {
@@ -456,17 +533,17 @@ window.addEventListener('resize', updateFlight, { passive: true });
       document.querySelectorAll(sel).forEach((el) => splitWords(el));
     });
 
-    // Hero Sequential Cinema Entrance
+    // Hero Sequential Cinema Entrance (GPU-light on mobile, full blur-in on desktop)
     const heroBadge = document.querySelector('.hero-badge-wrap');
     if (heroBadge) {
       gsap.fromTo(heroBadge,
-        { opacity: 0, y: -12, filter: 'blur(8px)' },
+        isMobile ? { opacity: 0, y: -10 } : { opacity: 0, y: -12, filter: 'blur(8px)' },
         {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
-          duration: 0.75,
-          delay: 0.1,
+          ...(isMobile ? {} : { filter: 'blur(0px)' }),
+          duration: isMobile ? 0.6 : 0.75,
+          delay: 0.08,
           ease: 'power3.out',
           onComplete: () => gsap.set(heroBadge, { clearProps: 'transform,filter' })
         }
@@ -479,15 +556,17 @@ window.addEventListener('resize', updateFlight, { passive: true });
       const targets = heroLines.length > 0 ? heroLines : [heroTitle];
 
       gsap.fromTo(targets,
-        { opacity: 0, filter: 'blur(18px)', y: 40, scale: 0.98 },
+        isMobile
+          ? { opacity: 0, y: 28, scale: 0.985 }
+          : { opacity: 0, filter: 'blur(18px)', y: 40, scale: 0.98 },
         {
           opacity: 1,
-          filter: 'blur(0px)',
           y: 0,
           scale: 1,
-          duration: 1.15,
-          stagger: 0.16,
-          delay: 0.2,
+          ...(isMobile ? {} : { filter: 'blur(0px)' }),
+          duration: isMobile ? 0.85 : 1.15,
+          stagger: 0.14,
+          delay: 0.18,
           ease: 'power3.out',
           onComplete: () => gsap.set(targets, { clearProps: 'transform,filter' })
         }
@@ -501,9 +580,9 @@ window.addEventListener('resize', updateFlight, { passive: true });
         {
           opacity: 1,
           y: '0%',
-          duration: 0.85,
-          stagger: 0.016,
-          delay: 0.48,
+          duration: isMobile ? 0.65 : 0.85,
+          stagger: isMobile ? 0.012 : 0.016,
+          delay: 0.42,
           ease: 'power3.out',
           onComplete: () => gsap.set(heroSubWords, { clearProps: 'transform,opacity' })
         }
@@ -513,14 +592,14 @@ window.addEventListener('resize', updateFlight, { passive: true });
     const heroButtons = document.querySelectorAll('.hero-actions > a');
     if (heroButtons.length > 0) {
       gsap.fromTo(heroButtons,
-        { opacity: 0, y: 20, scale: 0.97 },
+        { opacity: 0, y: 18, scale: 0.97 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.75,
+          duration: 0.7,
           stagger: 0.1,
-          delay: 0.68,
+          delay: 0.62,
           ease: 'power3.out',
           onComplete: () => gsap.set(heroButtons, { clearProps: 'transform,opacity' })
         }
@@ -535,14 +614,14 @@ window.addEventListener('resize', updateFlight, { passive: true });
           opacity: 0.7,
           y: 0,
           duration: 0.7,
-          delay: 0.95,
+          delay: 0.9,
           ease: 'power2.out',
           onComplete: () => gsap.set(heroScroll, { clearProps: 'transform,opacity' })
         }
       );
     }
 
-    // Section Headings Blur-In
+    // Section Headings (blur-in on desktop, crisp GPU slide on mobile)
     const headingSelectors = [
       '.about-headline',
       '.services-headline',
@@ -558,19 +637,20 @@ window.addEventListener('resize', updateFlight, { passive: true });
         const targetElements = lines.length > 0 ? lines : [headlineEl];
 
         gsap.fromTo(targetElements,
-          { opacity: 0, filter: 'blur(18px)', y: 35, scale: 0.98 },
+          isMobile
+            ? { opacity: 0, y: 24 }
+            : { opacity: 0, filter: 'blur(18px)', y: 35, scale: 0.98 },
           {
             scrollTrigger: {
               trigger: headlineEl,
-              start: 'top 85%',
+              start: 'top 86%',
               once: true
             },
             opacity: 1,
-            filter: 'blur(0px)',
             y: 0,
-            scale: 1,
-            duration: 1.05,
-            stagger: lines.length > 0 ? 0.14 : 0,
+            ...(isMobile ? {} : { filter: 'blur(0px)', scale: 1 }),
+            duration: isMobile ? 0.72 : 1.05,
+            stagger: lines.length > 0 ? 0.12 : 0,
             ease: 'power3.out',
             onComplete: () => gsap.set(targetElements, { clearProps: 'transform,filter' })
           }
@@ -591,13 +671,13 @@ window.addEventListener('resize', updateFlight, { passive: true });
           {
             scrollTrigger: {
               trigger: subline,
-              start: 'top 85%',
+              start: 'top 88%',
               once: true
             },
             opacity: 1,
             y: '0%',
-            duration: 0.8,
-            stagger: 0.015,
+            duration: isMobile ? 0.62 : 0.8,
+            stagger: isMobile ? 0.01 : 0.015,
             ease: 'power3.out',
             onComplete: () => gsap.set(words, { clearProps: 'transform,opacity' })
           }
@@ -671,22 +751,22 @@ window.addEventListener('resize', updateFlight, { passive: true });
           '-=0.75'
         );
     } else {
+      // Pure GPU transform+opacity slide (zero blur pass on phones)
       cards.forEach((card, idx) => {
-        const fromX = (idx % 2 === 0) ? -35 : 35;
+        const fromX = (idx % 2 === 0) ? -28 : 28;
         gsap.fromTo(card,
-          { x: fromX, opacity: 0, filter: 'blur(12px)' },
+          { x: fromX, opacity: 0 },
           {
             scrollTrigger: {
               trigger: card,
-              start: 'top 86%',
+              start: 'top 88%',
               once: true
             },
             x: 0,
             opacity: 1,
-            filter: 'blur(0px)',
-            duration: 0.85,
+            duration: 0.65,
             ease: 'power2.out',
-            onComplete: () => gsap.set(card, { clearProps: 'filter,transform' })
+            onComplete: () => gsap.set(card, { clearProps: 'transform' })
           }
         );
       });
@@ -720,7 +800,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 7. THE AUTHENTIC BUTTERFLY S-FLOW (ROGUE ARROW BUG FIXED)
+// 7. THE AUTHENTIC BUTTERFLY S-FLOW (DESKTOP ZIG-ZAG + MOBILE WAVE SPINE)
 // ==========================================================================
 (function initAuthenticButterflyFlow() {
   function setupButterfly() {
@@ -751,34 +831,50 @@ window.addEventListener('resize', updateFlight, { passive: true });
     `;
 
     function generateButterflyPath() {
-      if (window.innerWidth <= 768) {
-        pathGuide.setAttribute('d', '');
-        pathActive.setAttribute('d', '');
-        return null;
-      }
-
       const wrapRect = wrap.getBoundingClientRect();
-      const pts = [];
+      const isMobile = window.innerWidth <= 768;
+      let d = '';
 
-      nodes.forEach((node) => {
-        const rect = node.getBoundingClientRect();
-        let x, y;
-        if (node.classList.contains('node-left')) {
-          x = rect.right - wrapRect.left;
-          y = rect.top + rect.height * 0.5 - wrapRect.top;
-        } else {
-          x = rect.left - wrapRect.left;
-          y = rect.top + rect.height * 0.5 - wrapRect.top;
+      if (isMobile) {
+        // Sleek left-gutter sinusoidal S-wave connecting all 4 step cards on mobile
+        const waveX = [18, 6, 18, 8];
+        const mPts = Array.from(nodes).map((node, idx) => {
+          const rect = node.getBoundingClientRect();
+          return {
+            x: waveX[idx % waveX.length],
+            y: rect.top + rect.height * 0.5 - wrapRect.top
+          };
+        });
+
+        d = `M ${mPts[0].x.toFixed(1)} ${mPts[0].y.toFixed(1)}`;
+        for (let i = 0; i < mPts.length - 1; i++) {
+          const p0 = mPts[i];
+          const p1 = mPts[i + 1];
+          const midY = (p0.y + p1.y) / 2;
+          d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
         }
-        pts.push({ x, y });
-      });
+      } else {
+        const pts = [];
+        nodes.forEach((node) => {
+          const rect = node.getBoundingClientRect();
+          let x, y;
+          if (node.classList.contains('node-left')) {
+            x = rect.right - wrapRect.left;
+            y = rect.top + rect.height * 0.5 - wrapRect.top;
+          } else {
+            x = rect.left - wrapRect.left;
+            y = rect.top + rect.height * 0.5 - wrapRect.top;
+          }
+          pts.push({ x, y });
+        });
 
-      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i];
-        const p1 = pts[i + 1];
-        const midX = (p0.x + p1.x) / 2;
-        d += ` C ${midX.toFixed(1)} ${p0.y.toFixed(1)}, ${midX.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i];
+          const p1 = pts[i + 1];
+          const midX = (p0.x + p1.x) / 2;
+          d += ` C ${midX.toFixed(1)} ${p0.y.toFixed(1)}, ${midX.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        }
       }
 
       pathGuide.setAttribute('d', d);
@@ -792,9 +888,12 @@ window.addEventListener('resize', updateFlight, { passive: true });
     }
 
     let totalLen = generateButterflyPath();
+    let lastWidth = window.innerWidth;
     let resizeTimer = null;
 
     window.addEventListener('resize', () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         totalLen = generateButterflyPath();
@@ -802,70 +901,70 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }, 150);
     }, { passive: true });
 
-    // Step Nodes Reveal
+    // Step Nodes Reveal (GPU-light on mobile, blur-in on desktop)
+    const isMobileStart = window.innerWidth <= 768;
     nodes.forEach((node) => {
       gsap.fromTo(node,
-        { opacity: 0, filter: 'blur(14px)', y: 35 },
+        isMobileStart ? { opacity: 0, y: 24 } : { opacity: 0, filter: 'blur(14px)', y: 35 },
         {
           scrollTrigger: {
             trigger: node,
-            start: 'top 86%',
+            start: 'top 88%',
             once: true
           },
           opacity: 1,
-          filter: 'blur(0px)',
           y: 0,
-          duration: 0.85,
+          ...(isMobileStart ? {} : { filter: 'blur(0px)' }),
+          duration: isMobileStart ? 0.65 : 0.85,
           ease: 'power2.out',
           onComplete: () => gsap.set(node, { clearProps: 'filter,transform' })
         }
       );
     });
 
-    // Precision Arrow Tracking (Guaranteed Hidden before scroll)
-    if (window.innerWidth > 768) {
-      ScrollTrigger.create({
-        trigger: nodes[0],
-        endTrigger: nodes[3],
-        start: 'center 55%',
-        end: 'center 48%',
-        scrub: 0.5,
-        onUpdate: (self) => {
-          if (!totalLen || window.innerWidth <= 768) {
-            arrow.style.opacity = '0';
-            arrow.style.visibility = 'hidden';
-            return;
-          }
-
-          if (self.progress <= 0.015) {
-            arrow.style.opacity = '0';
-            arrow.style.visibility = 'hidden';
-            pathActive.style.strokeDashoffset = totalLen;
-            return;
-          }
-
-          const progress = gsap.utils.clamp(0, 1, self.progress);
-          const curDist = totalLen * progress;
-          pathActive.style.strokeDashoffset = totalLen - curDist;
-
-          if (curDist > 8) {
-            const pt = pathActive.getPointAtLength(curDist);
-            const ptPrev = pathActive.getPointAtLength(Math.max(0, curDist - 4));
-            const angle = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
-
-            arrow.setAttribute(
-              'transform',
-              `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`
-            );
-            arrow.style.visibility = 'visible';
-            arrow.style.opacity = '1';
-          } else {
-            arrow.style.opacity = '0';
-            arrow.style.visibility = 'hidden';
-          }
+    // Precision Arrow Tracking on BOTH Desktop & Mobile
+    ScrollTrigger.create({
+      trigger: nodes[0],
+      endTrigger: nodes[3],
+      start: isMobileStart ? 'center 62%' : 'center 55%',
+      end: isMobileStart ? 'center 56%' : 'center 48%',
+      scrub: isMobileStart ? 0.35 : 0.5,
+      onUpdate: (self) => {
+        if (!totalLen) {
+          arrow.style.opacity = '0';
+          arrow.style.visibility = 'hidden';
+          return;
         }
-      });
-    }
+
+        if (self.progress <= 0.015) {
+          arrow.style.opacity = '0';
+          arrow.style.visibility = 'hidden';
+          pathActive.style.strokeDashoffset = totalLen;
+          return;
+        }
+
+        const progress = gsap.utils.clamp(0, 1, self.progress);
+        const curDist = totalLen * progress;
+        pathActive.style.strokeDashoffset = totalLen - curDist;
+
+        if (curDist > 6) {
+          const pt = pathActive.getPointAtLength(curDist);
+          const ptPrev = pathActive.getPointAtLength(Math.max(0, curDist - 4));
+          const angle = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
+          const arrowScale = window.innerWidth <= 768 ? ' scale(0.8)' : '';
+
+          arrow.setAttribute(
+            'transform',
+            `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})${arrowScale}`
+          );
+          arrow.style.visibility = 'visible';
+          arrow.style.opacity = '1';
+        } else {
+          arrow.style.opacity = '0';
+          arrow.style.visibility = 'hidden';
+        }
+      }
+    });
 
     // 3D Mouse Tilt (Desktop only)
     if (window.innerWidth > 768) {
@@ -897,7 +996,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 8. ABOUT CARDS, FAQ & MOBILE WORKS FEED ENTRANCE
+// 8. ABOUT CARDS & FAQ ENTRANCE
 // ==========================================================================
 (function initSectionReveals() {
   function setup() {
@@ -908,14 +1007,14 @@ window.addEventListener('resize', updateFlight, { passive: true });
     const aboutGrid = document.getElementById('about-cards-grid');
     if (aboutGrid && aboutCards.length > 0) {
       gsap.fromTo(aboutCards,
-        { y: 40, opacity: 0, scale: 0.96 },
+        { y: 32, opacity: 0, scale: 0.97 },
         {
-          scrollTrigger: { trigger: aboutGrid, start: 'top 85%', once: true },
+          scrollTrigger: { trigger: aboutGrid, start: 'top 86%', once: true },
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 0.85,
-          stagger: 0.12,
+          duration: 0.78,
+          stagger: 0.1,
           ease: 'power3.out',
           onComplete: () => gsap.set(aboutCards, { clearProps: 'transform' })
         }
@@ -926,35 +1025,13 @@ window.addEventListener('resize', updateFlight, { passive: true });
     const faqItems = document.querySelectorAll('.faq-item');
     if (faqItems.length > 0) {
       gsap.from(faqItems, {
-        scrollTrigger: { trigger: '.faq-list', start: 'top 84%', once: true },
-        y: 30,
+        scrollTrigger: { trigger: '.faq-list', start: 'top 86%', once: true },
+        y: 26,
         opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
+        duration: 0.72,
+        stagger: 0.08,
         ease: 'power3.out',
         onComplete: () => gsap.set(faqItems, { clearProps: 'transform' })
-      });
-    }
-
-    // Mobile Works 1-Column Stagger Reveal
-    if (window.innerWidth <= 768) {
-      const mobileWorksCards = document.querySelectorAll('.helix-card');
-      mobileWorksCards.forEach((card) => {
-        gsap.fromTo(card,
-          { opacity: 0, y: 35 },
-          {
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 88%',
-              once: true
-            },
-            opacity: 1,
-            y: 0,
-            duration: 0.8,
-            ease: 'power2.out',
-            onComplete: () => gsap.set(card, { clearProps: 'transform' })
-          }
-        );
       });
     }
   }
