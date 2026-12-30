@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Native 120Hz Touch Scroll + Desktop Lenis + Dual 3D Helix + Exact Butterfly Cusp
+   Hyperspace Warp Velocity + Native 120Hz Touch + Desktop Lenis + Butterfly Cusp
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -46,16 +46,26 @@ function refreshMaxScroll() {
 })();
 
 // ==========================================================================
-// 2. UNIVERSAL SCROLL-TO-ZOOM (DESKTOP LENIS + MOBILE NATIVE 120HZ TOUCH)
+// 2. UNIVERSAL SCROLL-TO-WARP (DESKTOP LENIS + MOBILE NATIVE 120HZ TOUCH)
 // ==========================================================================
 let lenisInstance = null;
+let lastScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+let lastScrollTime = performance.now();
 
 function updateFlight() {
+  const now = performance.now();
   const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+  const dt = Math.max(8, now - lastScrollTime);
+  const rawVel = (scrollY - lastScrollY) / dt;
+  const warpVelocity = Math.max(-14, Math.min(14, rawVel * 4.5));
+
+  lastScrollY = scrollY;
+  lastScrollTime = now;
+
   const progress = Math.min(1, Math.max(0, scrollY / cachedMaxScroll));
 
   if (window.UNIVERSE && window.UNIVERSE.setScrollProgress) {
-    window.UNIVERSE.setScrollProgress(progress);
+    window.UNIVERSE.setScrollProgress(progress, warpVelocity);
   }
 }
 
@@ -105,7 +115,6 @@ window.addEventListener('resize', () => {
     }
   }
 
-  // Smooth anchor scrolling (Lenis on desktop, native smooth scroll on mobile)
   function bindSmoothAnchors() {
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
       anchor.addEventListener('click', (e) => {
@@ -238,7 +247,6 @@ window.addEventListener('resize', () => {
         header.classList.remove('is-scrolled');
       }
 
-      // On mobile the text links are hidden, so skip expensive scrollspy layout queries
       if (window.innerWidth <= 768) return;
 
       const hero = document.getElementById('hero');
@@ -334,11 +342,10 @@ window.addEventListener('resize', () => {
       if (vw <= 900) {
         return {
           mobile: true,
-          // Balanced diagonal swing matching Desktop Screenshot 2 without big vertical gaps
           stepAngle: (Math.PI * 2) / 4.8,
           radiusX: Math.min(108, vw * 0.25),
           radiusZ: Math.min(190, Math.round(vw * 0.46)),
-          stepHeight: Math.min(188, Math.max(166, Math.round(vh * 0.225))),
+          stepHeight: Math.min(182, Math.max(162, Math.round(vh * 0.22))),
           topOffset: -18,
           rotYFactor: 0.36,
           rotX: 4,
@@ -854,9 +861,6 @@ window.addEventListener('resize', () => {
       let d = '';
 
       if (isMobile) {
-        // Exact Desktop Screenshot 1 pointed butterfly/dolphin cubic Bézier cusps!
-        // All 4 cards align on the right; each arc bows smoothly into the left lane
-        // and pinches horizontally into a sharp graceful cusp at every card's left edge.
         const nodeRects = Array.from(nodes).map((n) => n.getBoundingClientRect());
         const anchorX = nodeRects[0].left - wrapRect.left;
         const cpX = -Math.max(6, Math.round(anchorX * 0.14));
