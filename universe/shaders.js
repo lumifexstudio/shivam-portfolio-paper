@@ -1,10 +1,10 @@
 /* ==========================================================================
-   LUMIFEX — UNIVERSE SHADERS (CLEAN COSMOS EDITION)
+   LUMIFEX — UNIVERSE SHADERS (CLEAN COSMOS + ULTRA-FAST MOBILE EDITION)
    Developer: Shivam Mishra
-   Precision-Locked, Golden Core Galaxies, Deep Navy Nebula & Diamond Stars
+   Desktop Shaders 100% Untouched + Texture-Sprite MobileStarShader
    ========================================================================== */
 
-// 1. STAR SHADER
+// 1. STAR SHADER (DESKTOP — 100% UNTOUCHED)
 export const StarShader = {
   vertexShader: /* glsl */ `
     precision highp float;
@@ -66,6 +66,51 @@ export const StarShader = {
       }
 
       gl_FragColor = vec4(col * alpha, alpha);
+    }
+  `
+};
+
+// 1B. MOBILE STAR SHADER (NO exp(), NO discard, mediump fragment, capped overdraw!)
+export const MobileStarShader = {
+  vertexShader: /* glsl */ `
+    precision highp float;
+
+    attribute float aSize;
+    attribute vec3 aColor;
+    attribute vec2 aTwinkle;
+
+    uniform float uTime;
+    uniform float uPixelRatio;
+    uniform float uVelocity;
+
+    varying vec3 vColor;
+    varying float vTwinkle;
+
+    void main() {
+      vColor = aColor;
+      vTwinkle = 0.72 + 0.28 * sin(uTime * aTwinkle.y + aTwinkle.x);
+
+      vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+      float dist = max(-mvPosition.z, 1.0);
+
+      float pSize = aSize * uPixelRatio * (760.0 / dist) * vTwinkle;
+      pSize *= (1.0 + min(abs(uVelocity) * 0.04, 0.65));
+
+      gl_PointSize = clamp(pSize, 1.8 * uPixelRatio, 22.0);
+      gl_Position = projectionMatrix * mvPosition;
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    precision mediump float;
+
+    uniform sampler2D uMap;
+    varying vec3 vColor;
+    varying float vTwinkle;
+
+    void main() {
+      vec4 tex = texture2D(uMap, gl_PointCoord);
+      float a = tex.a * vTwinkle;
+      gl_FragColor = vec4(vColor * tex.rgb * a, a);
     }
   `
 };
