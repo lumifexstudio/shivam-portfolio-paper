@@ -2,7 +2,7 @@
    LUMIFEX — MASTER STYLESHEET (DESKTOP 10/10 + MOBILE 120FPS FINAL SUITE)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Sticky Mobile Card Deck + Zero-Tap-Bounce + Uniform Tags + Pure Starfield
+   Locked Sticky Deck + Zero-Tap-Interference + Auto-Grow + Desktop 10/10
    ========================================================================== */
 
 :root {
@@ -180,10 +180,6 @@ html, body {
   transition: opacity 0.3s ease;
 }
 
-.nav-brand:hover {
-  opacity: 0.88;
-}
-
 .brand-dot {
   width: 8px;
   height: 8px;
@@ -338,6 +334,7 @@ html, body {
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   white-space: nowrap;
   flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .btn-connect > span,
@@ -362,16 +359,6 @@ html, body {
   transform: translateX(-115%) skewX(-18deg);
   pointer-events: none;
   transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-connect:hover::after,
-.btn-hero-primary:hover::after {
-  transform: translateX(115%) skewX(-18deg);
-}
-
-.btn-connect:hover {
-  transform: translateY(-1px) scale(1.02);
-  box-shadow: 0 0 28px rgba(255, 255, 255, 0.45);
 }
 
 /* ==========================================================================
@@ -490,11 +477,7 @@ main {
   text-decoration: none;
   box-shadow: 0 0 25px rgba(255, 255, 255, 0.25);
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
-}
-
-.btn-hero-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 40px rgba(255, 255, 255, 0.45);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .btn-hero-secondary {
@@ -513,12 +496,7 @@ main {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-hero-secondary:hover {
-  background-color: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.45);
-  transform: translateY(-2px);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hero-scroll {
@@ -717,23 +695,11 @@ main {
   cursor: pointer;
   will-change: transform;
   transform-style: preserve-3d;
+  -webkit-tap-highlight-color: transparent;
   transition: border-color 0.35s ease,
               box-shadow 0.35s ease,
               background 0.35s ease,
               transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.about-card:hover,
-.process-card:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 35%, rgba(15, 22, 45, 0.70) 100%) !important;
-  border-color: rgba(56, 189, 248, 0.65) !important;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
-              0 28px 60px -10px rgba(0, 0, 0, 0.95),
-              0 0 25px rgba(56, 189, 248, 0.22) !important;
-}
-
-.about-card:hover {
-  transform: translateY(-4px);
 }
 
 .about-card-inner {
@@ -839,6 +805,7 @@ main {
   will-change: transform, opacity;
   pointer-events: auto;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .helix-card-link {
@@ -846,6 +813,8 @@ main {
   width: 100%;
   height: 100%;
   text-decoration: none;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .helix-card-glass {
@@ -866,13 +835,6 @@ main {
 
 .helix-card-glass::after {
   display: none !important;
-}
-
-.helix-card:hover .helix-card-glass {
-  border-color: rgba(56, 189, 248, 0.85);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4),
-              0 30px 75px rgba(0, 0, 0, 0.95),
-              0 0 30px rgba(56, 189, 248, 0.25);
 }
 
 .card-status-chip {
@@ -969,14 +931,6 @@ main {
   border-radius: 24px;
 }
 
-.service-card:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 35%, rgba(15, 22, 48, 0.72) 100%) !important;
-  border-color: rgba(56, 189, 248, 0.75) !important;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
-              0 30px 65px -10px rgba(0, 0, 0, 0.95),
-              0 0 32px rgba(56, 189, 248, 0.22) !important;
-}
-
 .service-num {
   font-size: 0.86rem;
   font-weight: 800;
@@ -1021,14 +975,8 @@ main {
   transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
 }
 
-.service-card:hover .service-tags span {
-  border-color: rgba(56, 189, 248, 0.4);
-  color: #f1f5f9;
-  background: rgba(56, 189, 248, 0.08);
-}
-
 /* ==========================================================================
-   5. PROCESS SECTION (DESKTOP: S-CURVE | MOBILE: STICKY CARD DECK)
+   5. PROCESS SECTION (DESKTOP: S-CURVE | MOBILE: LOCKED STICKY DECK)
    ========================================================================== */
 
 .process-section {
@@ -1124,13 +1072,6 @@ main {
               box-shadow 0.35s ease;
 }
 
-.process-node .process-card:hover {
-  border-color: rgba(56, 189, 248, 0.8) !important;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
-              0 30px 60px -10px rgba(0, 0, 0, 0.95),
-              0 0 30px rgba(56, 189, 248, 0.25) !important;
-}
-
 .process-step {
   display: inline-block;
   font-size: 0.78rem;
@@ -1197,11 +1138,6 @@ main {
               transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.faq-item:hover {
-  border-color: rgba(56, 189, 248, 0.45) !important;
-  transform: translateY(-2px);
-}
-
 .faq-item.is-open {
   border-color: rgba(56, 189, 248, 0.75) !important;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 35%, rgba(14, 22, 48, 0.72) 100%) !important;
@@ -1226,11 +1162,8 @@ main {
   text-align: left;
   cursor: pointer;
   gap: 1.4rem;
+  -webkit-tap-highlight-color: transparent;
   transition: color 0.3s ease;
-}
-
-.faq-question:hover {
-  color: #38bdf8;
 }
 
 .faq-item.is-open .faq-question {
@@ -1381,23 +1314,12 @@ main {
   overflow: hidden;
   min-width: 0;
   cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.contact-card:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 35%, rgba(15, 22, 45, 0.68) 100%) !important;
-  border-color: rgba(56, 189, 248, 0.6) !important;
-  transform: translateY(-3px);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38), 0 18px 40px rgba(0, 0, 0, 0.85);
 }
 
 .priority-whatsapp {
   border-color: rgba(37, 211, 102, 0.4) !important;
-}
-
-.priority-whatsapp:hover {
-  border-color: #25D366 !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38), 0 18px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(37, 211, 102, 0.25) !important;
 }
 
 .card-icon-wrap {
@@ -1455,11 +1377,6 @@ main {
   flex-shrink: 0;
 }
 
-.contact-card:hover .card-action-arrow {
-  color: #ffffff;
-  transform: translate(3px, -3px);
-}
-
 .btn-copy-mail {
   background: rgba(255, 255, 255, 0.1) !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
@@ -1470,12 +1387,8 @@ main {
   font-weight: 700;
   cursor: pointer !important;
   flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
   transition: all 0.25s ease;
-}
-
-.btn-copy-mail:hover {
-  background: #ffffff !important;
-  color: #02030a !important;
 }
 
 .social-hub-grid {
@@ -1501,14 +1414,8 @@ main {
   font-weight: 600;
   min-width: 0;
   cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
   transition: all 0.25s ease;
-}
-
-.social-badge:hover {
-  background: rgba(15, 22, 45, 0.65) !important;
-  border-color: rgba(56, 189, 248, 0.5) !important;
-  color: #ffffff !important;
-  transform: translateY(-2px);
 }
 
 .terminal-form-wrap {
@@ -1574,7 +1481,14 @@ main {
   box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
 }
 
-.form-group textarea { resize: vertical; }
+/* Remove manual drag resize grip — auto-grow handled smoothly in main.js */
+.form-group textarea {
+  resize: none !important;
+  min-height: 112px;
+  max-height: 260px;
+  overflow-y: hidden;
+  line-height: 1.55;
+}
 
 .btn-send-transmission {
   width: 100%;
@@ -1588,12 +1502,8 @@ main {
   font-weight: 700;
   cursor: pointer !important;
   box-shadow: 0 4px 20px rgba(255, 255, 255, 0.25);
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.btn-send-transmission:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 32px rgba(255, 255, 255, 0.5), 0 0 50px rgba(56, 189, 248, 0.3);
 }
 
 .form-feedback {
@@ -1635,13 +1545,6 @@ main {
   transition: border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
-.footer-container:hover {
-  border-color: rgba(56, 189, 248, 0.4) !important;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4),
-              0 24px 50px -10px rgba(0, 0, 0, 0.9),
-              0 0 25px rgba(56, 189, 248, 0.15) !important;
-}
-
 .footer-brand .brand-wrap {
   display: flex;
   align-items: center;
@@ -1668,6 +1571,112 @@ main {
 }
 
 /* ==========================================================================
+   DESKTOP-ONLY HOVER EFFECTS (ZERO STICKY HOVER FLASH ON TOUCH PHONES!)
+   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .nav-brand:hover { opacity: 0.88; }
+
+  .btn-connect:hover::after,
+  .btn-hero-primary:hover::after {
+    transform: translateX(115%) skewX(-18deg);
+  }
+  .btn-connect:hover {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 0 28px rgba(255, 255, 255, 0.45);
+  }
+  .btn-hero-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 40px rgba(255, 255, 255, 0.45);
+  }
+  .btn-hero-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.45);
+    transform: translateY(-2px);
+  }
+
+  .about-card:hover,
+  .process-card:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 35%, rgba(15, 22, 45, 0.70) 100%) !important;
+    border-color: rgba(56, 189, 248, 0.65) !important;
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
+                0 28px 60px -10px rgba(0, 0, 0, 0.95),
+                0 0 25px rgba(56, 189, 248, 0.22) !important;
+  }
+  .about-card:hover {
+    transform: translateY(-4px);
+  }
+  .process-node .process-card:hover {
+    border-color: rgba(56, 189, 248, 0.8) !important;
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
+                0 30px 60px -10px rgba(0, 0, 0, 0.95),
+                0 0 30px rgba(56, 189, 248, 0.25) !important;
+  }
+
+  .helix-card:hover .helix-card-glass {
+    border-color: rgba(56, 189, 248, 0.85);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4),
+                0 30px 75px rgba(0, 0, 0, 0.95),
+                0 0 30px rgba(56, 189, 248, 0.25);
+  }
+
+  .service-card:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 35%, rgba(15, 22, 48, 0.72) 100%) !important;
+    border-color: rgba(56, 189, 248, 0.75) !important;
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
+                0 30px 65px -10px rgba(0, 0, 0, 0.95),
+                0 0 32px rgba(56, 189, 248, 0.22) !important;
+  }
+  .service-card:hover .service-tags span {
+    border-color: rgba(56, 189, 248, 0.4);
+    color: #f1f5f9;
+    background: rgba(56, 189, 248, 0.08);
+  }
+
+  .faq-item:hover {
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    transform: translateY(-2px);
+  }
+  .faq-question:hover {
+    color: #38bdf8;
+  }
+
+  .contact-card:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 35%, rgba(15, 22, 45, 0.68) 100%) !important;
+    border-color: rgba(56, 189, 248, 0.6) !important;
+    transform: translateY(-3px);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38), 0 18px 40px rgba(0, 0, 0, 0.85);
+  }
+  .priority-whatsapp:hover {
+    border-color: #25D366 !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38), 0 18px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(37, 211, 102, 0.25) !important;
+  }
+  .contact-card:hover .card-action-arrow {
+    color: #ffffff;
+    transform: translate(3px, -3px);
+  }
+  .btn-copy-mail:hover {
+    background: #ffffff !important;
+    color: #02030a !important;
+  }
+  .social-badge:hover {
+    background: rgba(15, 22, 45, 0.65) !important;
+    border-color: rgba(56, 189, 248, 0.5) !important;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+  }
+  .btn-send-transmission:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 32px rgba(255, 255, 255, 0.5), 0 0 50px rgba(56, 189, 248, 0.3);
+  }
+  .footer-container:hover {
+    border-color: rgba(56, 189, 248, 0.4) !important;
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4),
+                0 24px 50px -10px rgba(0, 0, 0, 0.9),
+                0 0 25px rgba(56, 189, 248, 0.15) !important;
+  }
+}
+
+/* ==========================================================================
    RESPONSIVE OVERRIDES (DESKTOP 10/10 + MOBILE/TABLET 120FPS FINAL SUITE)
    ========================================================================== */
 
@@ -1683,7 +1692,7 @@ main {
   .footer-meta { text-align: center; }
 }
 
-/* Desktop Works -> Services seamless spacing (zero pin collision) */
+/* Desktop Works -> Services seamless spacing (100% untouched!) */
 @media (min-width: 901px) {
   .visuvate-works-section {
     padding-top: 0;
@@ -1696,7 +1705,7 @@ main {
   }
 }
 
-/* Mobile & Tablet 3D Helical Staircase (Left-Aligned Tag + Tight Balanced Gaps) */
+/* Mobile & Tablet 3D Helical Staircase (Left-Aligned Tag + Ideal Gaps) */
 @media (max-width: 900px) {
   .visuvate-works-section {
     display: block !important;
@@ -1780,9 +1789,10 @@ main {
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55) !important;
   }
 
+  /* Synced cleanly with mobile topOffset: -52 so both top & bottom gaps feel balanced */
   .services-section {
-    margin-top: calc(-1 * clamp(0px, calc(50svh - 175px), 240px)) !important;
-    padding-top: 1.4rem !important;
+    margin-top: calc(-1 * clamp(0px, calc(50svh - 150px), 260px)) !important;
+    padding-top: 1.5rem !important;
     scroll-margin-top: 4.5rem;
   }
 }
@@ -1895,7 +1905,7 @@ main {
   }
   .about-cards-grid { grid-template-columns: 1fr; gap: 1.05rem; }
 
-  /* ULTIMATE MOBILE 120 FPS BOOST: zero per-frame GPU blur readback over live WebGL canvas */
+  /* Mobile 120 FPS Boost: zero per-frame GPU blur readback over live WebGL canvas */
   .about-card,
   .service-card,
   .process-card,
@@ -1914,24 +1924,32 @@ main {
     -webkit-backdrop-filter: none !important;
   }
 
-  /* Kill browser tap flash & accidental touch hover/bounce on non-clickable mobile cards */
+  /* Non-interactive display cards ignore accidental scroll taps completely */
   .about-card,
   .service-card,
-  .process-card,
-  .faq-item {
-    -webkit-tap-highlight-color: transparent !important;
-  }
-
-  .about-card,
-  .service-card,
+  .process-node,
   .process-node .process-card {
+    pointer-events: none !important;
     cursor: default !important;
     user-select: none;
     -webkit-user-select: none;
   }
 
+  /* Refined resting cyan-tinted glass edge so About & Services always feel alive & luxury */
   .about-card,
-  .service-card,
+  .service-card {
+    background: linear-gradient(145deg, rgba(20, 28, 54, 0.82) 0%, rgba(9, 13, 28, 0.88) 45%, rgba(6, 9, 22, 0.92) 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.24) !important;
+    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.22), 0 14px 32px -12px rgba(0, 0, 0, 0.82) !important;
+    will-change: auto !important;
+  }
+
+  .service-tags span {
+    border-color: rgba(56, 189, 248, 0.24) !important;
+    color: #cbd5e1 !important;
+    background: rgba(56, 189, 248, 0.06) !important;
+  }
+
   .faq-item,
   .contact-terminal-wrap,
   .footer-container {
@@ -1940,21 +1958,18 @@ main {
     will-change: auto !important;
   }
 
-  .about-card:hover,
-  .about-card:active,
-  .service-card:hover,
-  .service-card:active {
-    border-color: rgba(255, 255, 255, 0.14) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 32px -12px rgba(0, 0, 0, 0.82) !important;
+  /* FAQ: quiet cyan-tinted border when closed; bright glow strictly when opened (.is-open) */
+  .faq-item:not(.is-open) {
+    border-color: rgba(56, 189, 248, 0.18) !important;
     transform: none !important;
   }
 
   /* Services Mobile */
-  .services-section { padding: 1.4rem 1rem 2.8rem 1rem !important; scroll-margin-top: 4.5rem; }
+  .services-section { padding: 1.5rem 1rem 2.8rem 1rem !important; scroll-margin-top: 4.5rem; }
   .services-grid { grid-template-columns: 1fr !important; gap: 1.15rem !important; perspective: none !important; }
   .service-card { padding: 1.85rem 1.4rem !important; }
 
-  /* Process Mobile — Ultra-Light Native Sticky Stacked Card Deck (Zero SVG / Zero Tap Bounce) */
+  /* Process Mobile — LOCKED Native Sticky Card Deck (ALL 4 stay locked & unstack cleanly!) */
   .process-section {
     padding: 2.8rem 1rem 2.2rem 1rem !important;
     scroll-margin-top: 4.5rem;
@@ -1971,13 +1986,17 @@ main {
   }
   .process-s-grid {
     padding-left: 0 !important;
-    padding-bottom: 1.4rem !important;
+    /* Extra bottom padding reserves space for Card 4's translateY(9.9rem) so FAQ sits cleanly below */
+    padding-bottom: 10.6rem !important;
     gap: 2.2rem !important;
   }
+
+  /* Shared top: 4.9rem + identical height guarantees ALL 4 cards release at the EXACT same pixel! */
   .process-node,
   .process-node.node-left,
   .process-node.node-right {
     position: sticky !important;
+    top: 4.9rem !important;
     max-width: 100% !important;
     margin-left: auto !important;
     margin-right: auto !important;
@@ -1989,46 +2008,36 @@ main {
     will-change: auto !important;
   }
 
-  /* Stepped wallet-tab pyramid silhouette */
-  .process-node:nth-child(1) { top: 4.9rem !important; width: calc(100% - 24px) !important; z-index: 1 !important; }
-  .process-node:nth-child(2) { top: 8.2rem !important; width: calc(100% - 16px) !important; z-index: 2 !important; }
-  .process-node:nth-child(3) { top: 11.5rem !important; width: calc(100% - 8px) !important; z-index: 3 !important; }
-  .process-node:nth-child(4) { top: 14.8rem !important; width: 100% !important; z-index: 4 !important; }
+  /* Stepped wallet-tab pyramid silhouette (locked via translateY, never collapses!) */
+  .process-node:nth-child(1) { transform: translateY(0) !important; width: calc(100% - 24px) !important; z-index: 1 !important; }
+  .process-node:nth-child(2) { transform: translateY(3.3rem) !important; width: calc(100% - 16px) !important; z-index: 2 !important; }
+  .process-node:nth-child(3) { transform: translateY(6.6rem) !important; width: calc(100% - 8px) !important; z-index: 3 !important; }
+  .process-node:nth-child(4) { transform: translateY(9.9rem) !important; width: 100% !important; z-index: 4 !important; }
 
   .process-node .process-card {
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: baseline !important;
+    align-content: flex-start !important;
     column-gap: 0.6rem !important;
     row-gap: 0 !important;
-    min-height: 215px !important;
-    padding: 1.15rem 1.2rem 1.5rem 1.2rem !important;
+    height: 222px !important;
+    padding: 1.15rem 1.2rem 1.4rem 1.2rem !important;
     border-radius: 22px !important;
-    /* Nearly opaque deep cosmic navy so lower card text never bleeds through */
-    background: linear-gradient(155deg, rgba(16, 23, 44, 0.97) 0%, rgba(7, 11, 24, 0.99) 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    background: linear-gradient(155deg, rgba(16, 23, 44, 0.98) 0%, rgba(7, 11, 24, 0.99) 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.16) !important;
+    box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(125, 211, 252, 0.18) !important;
     transform: none !important;
     transform-style: flat !important;
     will-change: auto !important;
     transition: border-color 0.35s ease, box-shadow 0.35s ease !important;
   }
 
-  /* Block accidental tap highlight / bounce on mobile deck cards */
-  .process-node .process-card:hover,
-  .process-node .process-card:active {
-    border-color: rgba(255, 255, 255, 0.14) !important;
-    box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
-    transform: none !important;
-  }
-
-  /* Automatic cyan border glow on the active card as it scrolls into focus */
-  .process-node.is-stack-active .process-card,
-  .process-node.is-stack-active .process-card:hover,
-  .process-node.is-stack-active .process-card:active {
-    border-color: rgba(56, 189, 248, 0.85) !important;
-    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.72),
-                0 0 22px rgba(56, 189, 248, 0.22),
+  /* Automatic cyan border glow on the active card as it docks */
+  .process-node.is-stack-active .process-card {
+    border-color: rgba(56, 189, 248, 0.88) !important;
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.75),
+                0 0 22px rgba(56, 189, 248, 0.24),
                 inset 0 1px 0 rgba(125, 211, 252, 0.45) !important;
   }
 
@@ -2049,9 +2058,9 @@ main {
   }
   .process-desc {
     flex: 1 0 100% !important;
-    margin-top: 0.95rem !important;
-    font-size: 0.88rem !important;
-    line-height: 1.62 !important;
+    margin-top: 0.9rem !important;
+    font-size: 0.86rem !important;
+    line-height: 1.58 !important;
     transform: none !important;
   }
 
