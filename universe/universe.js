@@ -1,7 +1,7 @@
 /* ==========================================================================
    LUMIFEX — MASTER ASTRONOMICAL UNIVERSE (ENDLESS FORWARD WARP)
    Developer: Shivam Mishra
-   Desktop 10/10 Universe + Mobile Clean Framing & Ultra-Light GPU Budget
+   Mobile: Pure Lush 120FPS Star Tunnel | Desktop: Full 10/10 Cosmos
    ========================================================================== */
 
 import * as THREE from 'three';
@@ -77,7 +77,6 @@ export class Universe {
     this.earthGroup = null;
     this.moonMesh = null;
     this.cometMesh = null;
-    this.cometBaseY = -180;
     this.nebulaMesh = null;
     this.dustMesh = null;
     this.meteors = [];
@@ -112,7 +111,6 @@ export class Universe {
     this.camera.position.set(0, 0, 900);
     this.camera.lookAt(0, 0, 0);
 
-    // Pure Deep Space Dark Canvas
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: false,
@@ -124,31 +122,33 @@ export class Universe {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.setClearColor(0x02030a, 1.0);
-    // Mobile 0.85 DPR keeps stars glowing & smooth while slashing pixel shader load ~65%
-    this.renderer.setPixelRatio(this.isMobileInit ? 0.85 : Math.min(window.devicePixelRatio, 1.5));
+    // Crisp 1.05 DPR on mobile for razor-sharp twinkling stars without heavy Retina load
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobileInit ? 1.05 : 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
 
     this.starTexture = this.createRoundStarSprite();
 
-    // 1. Natural Volumetric Star Tunnel
+    // 1. Rich Volumetric Star Tunnel (dense & crisp on both mobile and desktop)
     this.buildVolumetricStars();
 
-    // 2. Cosmic Landmarks (Ultra-light budget on mobile, cinema density on desktop)
-    this.buildHubbleGalaxies();
-    this.buildDeepFieldEllipticals();
-    this.buildPlummerClusters();
-    this.buildSaturnAndRings();
-    this.buildEarthAndMoon();
-    this.buildIcyComet();
+    // 2. Cosmic Landmarks (only allocated on desktop for maximum phone smoothness & memory savings)
+    if (!this.isMobileInit) {
+      this.buildHubbleGalaxies();
+      this.buildDeepFieldEllipticals();
+      this.buildPlummerClusters();
+      this.buildSaturnAndRings();
+      this.buildEarthAndMoon();
+      this.buildIcyComet();
+    }
+
+    // 3. Shared Atmosphere: Subtle Nebula, Dust Tunnel & Shooting Stars
     this.buildAmbientNebula();
     this.buildDustMotes();
     this.buildMeteors();
 
-    // 3. Complete Deep-Space Flight Path
+    // 4. Endless Deep-Space Flight Path (Z: 900 to -2300)
     this.initCameraFlyThrough();
     this.bindEvents();
-
-    // 4. Initial Responsive Framing Calibration
     this.updateResponsiveLayout();
 
     window.UNIVERSE = this;
@@ -156,7 +156,7 @@ export class Universe {
   }
 
   createRoundStarSprite() {
-    const size = this.isMobileInit ? 64 : 168;
+    const size = this.isMobileInit ? 96 : 168;
     const c = document.createElement('canvas');
     c.width = size;
     c.height = size;
@@ -180,7 +180,7 @@ export class Universe {
     const m = this.isMobileInit;
     const layers = [
       {
-        count: m ? 2600 : UNIVERSE_SETTINGS.farStarsCount,
+        count: m ? 6500 : UNIVERSE_SETTINGS.farStarsCount,
         sizeMin: 1.9,
         sizeMax: 2.1,
         isNear: 0.0,
@@ -190,24 +190,24 @@ export class Universe {
         brightnessMult: 1.15
       },
       {
-        count: m ? 950 : UNIVERSE_SETTINGS.midStarsCount,
+        count: m ? 2200 : UNIVERSE_SETTINGS.midStarsCount,
         sizeMin: 3.5,
         sizeMax: 4.0,
         isNear: 0.0,
         radiusMax: 2100,
         zMin: -3100,
         zMax: 1000,
-        brightnessMult: 1.45
+        brightnessMult: 1.48
       },
       {
-        count: m ? 120 : UNIVERSE_SETTINGS.nearStarsCount,
+        count: m ? 280 : UNIVERSE_SETTINGS.nearStarsCount,
         sizeMin: 5.9,
         sizeMax: 8.5,
         isNear: 1.0,
         radiusMax: 1300,
         zMin: -2800,
         zMax: 950,
-        brightnessMult: 1.8
+        brightnessMult: 1.85
       }
     ];
 
@@ -292,7 +292,6 @@ export class Universe {
 
     const cCore = new THREE.Color(colorCore);
     const cArm = new THREE.Color(colorArm);
-    const isMob = this.isMobileInit;
 
     for (let i = 0; i < count; i++) {
       const i3 = i * 3;
@@ -314,9 +313,7 @@ export class Universe {
 
       radii[i] = r;
       angles[i] = angle;
-      sizes[i] = isMob
-        ? 4.8 + pseudoRandom(s++) * 5.0
-        : 6.5 + pseudoRandom(s++) * 8.0;
+      sizes[i] = 6.5 + pseudoRandom(s++) * 8.0;
       dust[i] = (rnd2 < 0.24 && r > radius * 0.18) ? 1.0 : 0.0;
       hii[i] = (rnd3 > 0.86 && r > radius * 0.22) ? 1.0 : 0.0;
 
@@ -357,7 +354,6 @@ export class Universe {
   }
 
   buildHubbleGalaxies() {
-    const m = this.isMobileInit;
     this.makeGalaxy({
       arms: 3,
       radius: 340,
@@ -365,7 +361,7 @@ export class Universe {
       pos: new THREE.Vector3(-1950, 680, -1950),
       colorCore: '#FFF1D0',
       colorArm: '#0284C7',
-      count: m ? 1800 : 13000,
+      count: 13000,
       seed: 108,
       speed: UNIVERSE_SETTINGS.galaxySpeed
     });
@@ -377,14 +373,14 @@ export class Universe {
       pos: new THREE.Vector3(1500, 650, -1850),
       colorCore: '#FFE5B4',
       colorArm: '#6AA6FF',
-      count: m ? 2000 : 15000,
+      count: 15000,
       seed: 42,
       speed: -UNIVERSE_SETTINGS.galaxySpeed
     });
   }
 
   buildDeepFieldEllipticals() {
-    const count = this.isMobileInit ? 24 : 55;
+    const count = 55;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
@@ -420,7 +416,6 @@ export class Universe {
   }
 
   buildPlummerClusters() {
-    const m = this.isMobileInit;
     const createPlummerCluster = (count, scaleRadius, centerPos, coreHex, haloHex) => {
       const geo = new THREE.BufferGeometry();
       const pos = new Float32Array(count * 3);
@@ -435,9 +430,9 @@ export class Universe {
         const theta = Math.random() * Math.PI * 2;
         const phi = Math.acos(2.0 * Math.random() - 1.0);
 
-        pos[i3] = r * Math.sin(phi) * Math.cos(theta);
-        pos[i3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-        pos[i3 + 2] = r * Math.cos(phi);
+        pos[i3] = centerPos.x + r * Math.sin(phi) * Math.cos(theta);
+        pos[i3 + 1] = centerPos.y + r * Math.sin(phi) * Math.sin(theta);
+        pos[i3 + 2] = centerPos.z + r * Math.cos(phi);
 
         const mixRatio = Math.min(1.0, r / (scaleRadius * 4.2));
         const c = c1.clone().lerp(c2, mixRatio);
@@ -450,7 +445,7 @@ export class Universe {
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 
       const mat = new THREE.PointsMaterial({
-        size: m ? 3.2 : 3.6,
+        size: 3.6,
         vertexColors: true,
         blending: THREE.AdditiveBlending,
         transparent: true,
@@ -459,21 +454,19 @@ export class Universe {
       });
 
       const pts = new THREE.Points(geo, mat);
-      pts.position.copy(centerPos);
       this.scene.add(pts);
       this.clusters.push(pts);
     };
 
-    createPlummerCluster(m ? 220 : 1800, 36, new THREE.Vector3(-1050, -520, -1500), '#FEF08A', '#38BDF8');
-    createPlummerCluster(m ? 200 : 1600, 32, new THREE.Vector3(1100, -550, -1650), '#FFFBEB', '#93C5FD');
+    createPlummerCluster(1800, 36, new THREE.Vector3(-1050, -520, -1500), '#FEF08A', '#38BDF8');
+    createPlummerCluster(1600, 32, new THREE.Vector3(1100, -550, -1650), '#FFFBEB', '#93C5FD');
   }
 
   buildSaturnAndRings() {
     this.saturnGroup = new THREE.Group();
     this.saturnGroup.position.set(1480, -480, -1450);
 
-    const segs = this.isMobileInit ? 2 : 4;
-    const planetGeo = new THREE.IcosahedronGeometry(88, segs);
+    const planetGeo = new THREE.IcosahedronGeometry(88, 4);
     const planetMat = new THREE.ShaderMaterial({
       vertexShader: PlanetShader.vertexShader,
       fragmentShader: PlanetShader.fragmentShader,
@@ -509,8 +502,7 @@ export class Universe {
     this.earthGroup = new THREE.Group();
     this.earthGroup.position.set(-780, -680, -1100);
 
-    const segs = this.isMobileInit ? 2 : 4;
-    const earthGeo = new THREE.IcosahedronGeometry(74, segs);
+    const earthGeo = new THREE.IcosahedronGeometry(74, 4);
     const earthMat = new THREE.ShaderMaterial({
       vertexShader: PlanetShader.vertexShader,
       fragmentShader: PlanetShader.fragmentShader,
@@ -523,7 +515,7 @@ export class Universe {
     const earthMesh = new THREE.Mesh(earthGeo, earthMat);
     this.earthGroup.add(earthMesh);
 
-    const moonGeo = new THREE.IcosahedronGeometry(14, 1);
+    const moonGeo = new THREE.IcosahedronGeometry(14, 2);
     const moonMat = new THREE.MeshBasicMaterial({ color: 0xcccccc });
     this.moonMesh = new THREE.Mesh(moonGeo, moonMat);
     this.moonMesh.position.set(160, 30, 50);
@@ -533,11 +525,12 @@ export class Universe {
   }
 
   buildIcyComet() {
-    const cometCount = this.isMobileInit ? 150 : 650;
+    const cometCount = 650;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(cometCount * 3);
     const alphas = new Float32Array(cometCount);
 
+    const headPos = new THREE.Vector3(-750, -180, -1150);
     const tailDir = new THREE.Vector3(-1.4, 0.8, -0.6).normalize();
 
     for (let i = 0; i < cometCount; i++) {
@@ -546,9 +539,9 @@ export class Universe {
       const dist = t * 340.0;
       const spread = t * 24.0;
 
-      pos[i3] = tailDir.x * dist + (Math.random() - 0.5) * spread;
-      pos[i3 + 1] = tailDir.y * dist + (Math.random() - 0.5) * spread;
-      pos[i3 + 2] = tailDir.z * dist + (Math.random() - 0.5) * spread;
+      pos[i3] = headPos.x + tailDir.x * dist + (Math.random() - 0.5) * spread;
+      pos[i3 + 1] = headPos.y + tailDir.y * dist + (Math.random() - 0.5) * spread;
+      pos[i3 + 2] = headPos.z + tailDir.z * dist + (Math.random() - 0.5) * spread;
 
       alphas[i] = 1.0 - t;
     }
@@ -565,8 +558,6 @@ export class Universe {
     });
 
     this.cometMesh = new THREE.Points(geo, mat);
-    this.cometMesh.position.set(-750, -180, -1150);
-    this.cometBaseY = -180;
     this.scene.add(this.cometMesh);
   }
 
@@ -577,7 +568,7 @@ export class Universe {
       fragmentShader: NebulaShader.fragmentShader,
       uniforms: {
         uTime: { value: 0 },
-        uIntensity: { value: this.isMobileInit ? 0.22 : UNIVERSE_SETTINGS.nebulaIntensity },
+        uIntensity: { value: this.isMobileInit ? 0.24 : UNIVERSE_SETTINGS.nebulaIntensity },
         uColorTeal: { value: new THREE.Color(UNIVERSE_SETTINGS.colorTeal) },
         uColorBlue: { value: new THREE.Color(UNIVERSE_SETTINGS.colorBlue) },
         uColorMagenta: { value: new THREE.Color(UNIVERSE_SETTINGS.colorMagenta) }
@@ -594,7 +585,7 @@ export class Universe {
   }
 
   buildDustMotes() {
-    const count = this.isMobileInit ? 220 : 1100;
+    const count = this.isMobileInit ? 700 : 1100;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
 
@@ -680,6 +671,7 @@ export class Universe {
     });
   }
 
+  // Deep-space fly-through path so scrolling dives straight through the stars
   initCameraFlyThrough() {
     const points = [
       new THREE.Vector3(0, 0, 900),
@@ -697,7 +689,7 @@ export class Universe {
 
   setScrollProgress(progress, velocity = 0) {
     this.targetScrollProgress = THREE.MathUtils.clamp(progress, 0.0, 1.0);
-    this.scrollVelocity = velocity;
+    this.scrollVelocity = THREE.MathUtils.clamp(velocity, -14.0, 14.0);
   }
 
   bindEvents() {
@@ -719,7 +711,7 @@ export class Universe {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const isMobile = this.isMobileViewport();
-    const dpr = isMobile ? 0.85 : Math.min(window.devicePixelRatio, 1.5);
+    const dpr = Math.min(window.devicePixelRatio, isMobile ? 1.05 : 1.5);
 
     this.camera.aspect = w / h;
     this.camera.fov = 55;
@@ -740,90 +732,22 @@ export class Universe {
     });
 
     if (this.nebulaMesh && this.nebulaMesh.material.uniforms.uIntensity) {
-      this.nebulaMesh.material.uniforms.uIntensity.value = isMobile ? 0.22 : UNIVERSE_SETTINGS.nebulaIntensity;
+      this.nebulaMesh.material.uniforms.uIntensity.value = isMobile ? 0.24 : UNIVERSE_SETTINGS.nebulaIntensity;
     }
 
-    if (isMobile) {
-      // Positioned cleanly in open corners ABOVE the availability pill (zero overlap!)
-      if (this.galaxies.length >= 2) {
-        this.galaxies[0].mesh.visible = true;
-        this.galaxies[0].mesh.position.set(-410, 1135, -1950);
-        this.galaxies[0].mesh.scale.setScalar(0.40);
-
-        this.galaxies[1].mesh.visible = true;
-        this.galaxies[1].mesh.position.set(420, 1110, -1850);
-        this.galaxies[1].mesh.scale.setScalar(0.30);
-      }
-
-      // Balanced bottom-corner framing right below the WhatsApp CTA
-      if (this.saturnGroup) {
-        this.saturnGroup.visible = true;
-        this.saturnGroup.position.set(310, -940, -1450);
-        this.saturnGroup.scale.setScalar(0.50);
-      }
-
-      if (this.earthGroup) {
-        this.earthGroup.visible = true;
-        this.earthGroup.position.set(-290, -790, -1100);
-        this.earthGroup.scale.setScalar(0.46);
-      }
-
-      if (this.cometMesh) {
-        this.cometMesh.visible = true;
-        this.cometMesh.position.set(130, -860, -1150);
-        this.cometBaseY = -860;
-        this.cometMesh.scale.setScalar(0.48);
-      }
-
-      if (this.clusters.length >= 2) {
-        this.clusters[0].visible = true;
-        this.clusters[0].position.set(-380, -420, -1500);
-        this.clusters[0].scale.setScalar(0.42);
-
-        this.clusters[1].visible = true;
-        this.clusters[1].position.set(400, 320, -1650);
-        this.clusters[1].scale.setScalar(0.42);
-      }
-    } else {
-      // Exact Desktop 10/10 Coordinates & Full Scale
-      if (this.saturnGroup) {
-        this.saturnGroup.visible = true;
-        this.saturnGroup.position.set(1480, -480, -1450);
-        this.saturnGroup.scale.setScalar(1.0);
-      }
-
-      if (this.earthGroup) {
-        this.earthGroup.visible = true;
-        this.earthGroup.position.set(-780, -680, -1100);
-        this.earthGroup.scale.setScalar(1.0);
-      }
-
-      if (this.galaxies.length >= 2) {
-        this.galaxies[0].mesh.visible = true;
-        this.galaxies[0].mesh.position.set(-1950, 680, -1950);
-        this.galaxies[0].mesh.scale.setScalar(1.0);
-
-        this.galaxies[1].mesh.visible = true;
-        this.galaxies[1].mesh.position.set(1500, 650, -1850);
-        this.galaxies[1].mesh.scale.setScalar(1.0);
-      }
-
-      if (this.cometMesh) {
-        this.cometMesh.visible = true;
-        this.cometMesh.position.set(-750, -180, -1150);
-        this.cometBaseY = -180;
-        this.cometMesh.scale.setScalar(1.0);
-      }
-
-      if (this.clusters.length >= 2) {
-        this.clusters[0].visible = true;
-        this.clusters[0].position.set(-1050, -520, -1500);
-        this.clusters[0].scale.setScalar(1.0);
-
-        this.clusters[1].visible = true;
-        this.clusters[1].position.set(1100, -550, -1650);
-        this.clusters[1].scale.setScalar(1.0);
-      }
+    // Pure clean stars on phone; full glorious galaxies/planets/comet on desktop
+    if (this.saturnGroup) this.saturnGroup.visible = !isMobile;
+    if (this.earthGroup) this.earthGroup.visible = !isMobile;
+    if (this.cometMesh) this.cometMesh.visible = !isMobile;
+    if (this.galaxies.length > 0) {
+      this.galaxies.forEach((g) => {
+        if (g.mesh) g.mesh.visible = !isMobile;
+      });
+    }
+    if (this.clusters.length > 0) {
+      this.clusters.forEach((c) => {
+        c.visible = !isMobile;
+      });
     }
   }
 
@@ -843,9 +767,11 @@ export class Universe {
     const elapsedTime = this.clock.getElapsedTime();
     const isMobile = this.isMobileViewport();
 
-    const damp = 1.0 - Math.exp(-dt * UNIVERSE_SETTINGS.cameraDamping);
+    // Smooth camera dive into deep space + natural hyperspace velocity decay
+    const damp = 1.0 - Math.exp(-dt * (isMobile ? 4.2 : UNIVERSE_SETTINGS.cameraDamping));
     this.scrollProgress += (this.targetScrollProgress - this.scrollProgress) * damp;
     this.dampedVelocity += (this.scrollVelocity - this.dampedVelocity) * damp;
+    this.scrollVelocity *= Math.pow(0.84, dt * 60);
 
     this.mouseX += (this.targetMouseX - this.mouseX) * 0.045;
     this.mouseY += (this.targetMouseY - this.mouseY) * 0.045;
@@ -870,31 +796,35 @@ export class Universe {
       this.camera.rotation.z = -this.mouseX * THREE.MathUtils.degToRad(isMobile ? 0.5 : 2.0);
     }
 
+    // Star shader warp surge on scroll
+    const warpVel = this.dampedVelocity * UNIVERSE_SETTINGS.warpStrength;
     this.starLayers.forEach((layer) => {
       layer.material.uniforms.uTime.value = elapsedTime;
-      layer.material.uniforms.uVelocity.value = this.dampedVelocity * UNIVERSE_SETTINGS.warpStrength;
+      layer.material.uniforms.uVelocity.value = warpVel;
     });
 
-    this.galaxies.forEach((g) => {
-      g.mesh.material.uniforms.uTime.value = elapsedTime;
-    });
+    if (!isMobile) {
+      this.galaxies.forEach((g) => {
+        g.mesh.material.uniforms.uTime.value = elapsedTime;
+      });
 
-    if (this.saturnGroup) {
-      this.saturnGroup.children[0].material.uniforms.uTime.value = elapsedTime;
-      this.saturnGroup.rotation.y = elapsedTime * 0.02;
-    }
-
-    if (this.earthGroup) {
-      this.earthGroup.children[0].material.uniforms.uTime.value = elapsedTime;
-      this.earthGroup.rotation.y = elapsedTime * 0.025;
-      if (this.moonMesh) {
-        this.moonMesh.position.x = Math.cos(elapsedTime * 0.35) * 160;
-        this.moonMesh.position.z = Math.sin(elapsedTime * 0.35) * 160;
+      if (this.saturnGroup) {
+        this.saturnGroup.children[0].material.uniforms.uTime.value = elapsedTime;
+        this.saturnGroup.rotation.y = elapsedTime * 0.02;
       }
-    }
 
-    if (this.cometMesh) {
-      this.cometMesh.position.y = this.cometBaseY + Math.sin(elapsedTime * 0.15) * (isMobile ? 5 : 12);
+      if (this.earthGroup) {
+        this.earthGroup.children[0].material.uniforms.uTime.value = elapsedTime;
+        this.earthGroup.rotation.y = elapsedTime * 0.025;
+        if (this.moonMesh) {
+          this.moonMesh.position.x = Math.cos(elapsedTime * 0.35) * 160;
+          this.moonMesh.position.z = Math.sin(elapsedTime * 0.35) * 160;
+        }
+      }
+
+      if (this.cometMesh) {
+        this.cometMesh.position.y = Math.sin(elapsedTime * 0.15) * 12;
+      }
     }
 
     if (this.nebulaMesh) {
