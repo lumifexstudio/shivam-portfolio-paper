@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Hyperspace Warp Velocity + Native 120Hz Touch + Desktop Lenis + Butterfly Cusp
+   Mobile Sticky Card Stack (Zero-Tap-Bounce) + Desktop S-Curve + Warp Stars
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -83,7 +83,6 @@ window.addEventListener('resize', () => {
     ScrollTrigger.config({ ignoreMobileResize: true });
   }
 
-  // Use Lenis strictly on fine-pointer desktop; phones get pure 120Hz native touch scroll
   if (typeof Lenis !== 'undefined' && isFinePointerDesktop()) {
     lenisInstance = new Lenis({
       duration: 1.22,
@@ -826,16 +825,10 @@ window.addEventListener('resize', () => {
 })();
 
 // ==========================================================================
-// 7. THE AUTHENTIC BUTTERFLY S-FLOW (EXACT POINTED CUSP ON MOBILE & DESKTOP)
+// 7. PROCESS WORKFLOW (MOBILE: ULTRA-LIGHT STICKY DECK | DESKTOP: S-CURVE)
 // ==========================================================================
-(function initAuthenticButterflyFlow() {
-  function setupButterfly() {
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
-      setTimeout(setupButterfly, 50);
-      return;
-    }
-    gsap.registerPlugin(ScrollTrigger);
-
+(function initProcessWorkflow() {
+  function setupProcess() {
     const wrap = document.getElementById('process-s-flow-wrap');
     const svg = document.getElementById('process-s-svg');
     const pathGuide = document.getElementById('s-path-guide');
@@ -844,6 +837,60 @@ window.addEventListener('resize', () => {
     const nodes = document.querySelectorAll('.process-node');
 
     if (!wrap || !svg || !pathGuide || !pathActive || !arrow || nodes.length < 4) return;
+
+    // ------------------------------------------------------------------
+    // MOBILE: Native GPU-Composited Sticky Stacked Cards (Zero SVG Lag!)
+    // Active cyan border automatically highlights the current top card.
+    // ------------------------------------------------------------------
+    if (window.innerWidth <= 768) {
+      pathGuide.setAttribute('d', '');
+      pathActive.setAttribute('d', '');
+      arrow.style.opacity = '0';
+      arrow.style.visibility = 'hidden';
+
+      const nodeList = Array.from(nodes);
+      let activeIdx = 0;
+
+      const setActiveCard = (idx) => {
+        nodeList.forEach((n, i) => n.classList.toggle('is-stack-active', i === idx));
+      };
+      setActiveCard(0);
+
+      let ticking = false;
+      const updateActiveStackCard = () => {
+        ticking = false;
+        let nextIdx = 0;
+        for (let i = 0; i < nodeList.length; i++) {
+          const stickyTop = parseFloat(window.getComputedStyle(nodeList[i]).top) || 80;
+          if (nodeList[i].getBoundingClientRect().top <= stickyTop + 28) {
+            nextIdx = i;
+          }
+        }
+        if (nextIdx !== activeIdx) {
+          activeIdx = nextIdx;
+          setActiveCard(activeIdx);
+        }
+      };
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateActiveStackCard);
+        }
+      }, { passive: true });
+
+      updateActiveStackCard();
+      return;
+    }
+
+    // ------------------------------------------------------------------
+    // DESKTOP: Original 10/10 Butterfly Zig-Zag S-Curve + Comet Arrow
+    // ------------------------------------------------------------------
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+      setTimeout(setupProcess, 50);
+      return;
+    }
+    gsap.registerPlugin(ScrollTrigger);
 
     arrow.style.opacity = '0';
     arrow.style.visibility = 'hidden';
@@ -855,43 +902,35 @@ window.addEventListener('resize', () => {
       <polygon points="-3,-6 8,0 -3,6 0,0" fill="#ffffff" opacity="0.95" />
     `;
 
-    function generateButterflyPath() {
+    function generateDesktopButterflyPath() {
+      if (window.innerWidth <= 768) {
+        pathGuide.setAttribute('d', '');
+        pathActive.setAttribute('d', '');
+        return 0;
+      }
+
       const wrapRect = wrap.getBoundingClientRect();
-      const isMobile = window.innerWidth <= 768;
-      let d = '';
+      const pts = [];
 
-      if (isMobile) {
-        const nodeRects = Array.from(nodes).map((n) => n.getBoundingClientRect());
-        const anchorX = nodeRects[0].left - wrapRect.left;
-        const cpX = -Math.max(6, Math.round(anchorX * 0.14));
-        const ys = nodeRects.map((r) => r.top + r.height * 0.5 - wrapRect.top);
-
-        d = `M ${anchorX.toFixed(1)} ${ys[0].toFixed(1)}`;
-        for (let i = 0; i < ys.length - 1; i++) {
-          d += ` C ${cpX.toFixed(1)} ${ys[i].toFixed(1)}, ${cpX.toFixed(1)} ${ys[i + 1].toFixed(1)}, ${anchorX.toFixed(1)} ${ys[i + 1].toFixed(1)}`;
+      nodes.forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        let x, y;
+        if (node.classList.contains('node-left')) {
+          x = rect.right - wrapRect.left;
+          y = rect.top + rect.height * 0.5 - wrapRect.top;
+        } else {
+          x = rect.left - wrapRect.left;
+          y = rect.top + rect.height * 0.5 - wrapRect.top;
         }
-      } else {
-        const pts = [];
-        nodes.forEach((node) => {
-          const rect = node.getBoundingClientRect();
-          let x, y;
-          if (node.classList.contains('node-left')) {
-            x = rect.right - wrapRect.left;
-            y = rect.top + rect.height * 0.5 - wrapRect.top;
-          } else {
-            x = rect.left - wrapRect.left;
-            y = rect.top + rect.height * 0.5 - wrapRect.top;
-          }
-          pts.push({ x, y });
-        });
+        pts.push({ x, y });
+      });
 
-        d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-        for (let i = 0; i < pts.length - 1; i++) {
-          const p0 = pts[i];
-          const p1 = pts[i + 1];
-          const midX = (p0.x + p1.x) / 2;
-          d += ` C ${midX.toFixed(1)} ${p0.y.toFixed(1)}, ${midX.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-        }
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const midX = (p0.x + p1.x) / 2;
+        d += ` C ${midX.toFixed(1)} ${p0.y.toFixed(1)}, ${midX.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
       }
 
       pathGuide.setAttribute('d', d);
@@ -904,13 +943,13 @@ window.addEventListener('resize', () => {
       return totalLength;
     }
 
-    let totalLen = generateButterflyPath();
+    let totalLen = generateDesktopButterflyPath();
     let lastWidth = window.innerWidth;
     let resizeTimer = null;
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        totalLen = generateButterflyPath();
+        totalLen = generateDesktopButterflyPath();
       });
     }
 
@@ -919,15 +958,14 @@ window.addEventListener('resize', () => {
       lastWidth = window.innerWidth;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
-        totalLen = generateButterflyPath();
+        totalLen = generateDesktopButterflyPath();
         if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
       }, 150);
     }, { passive: true });
 
-    const isMobileStart = window.innerWidth <= 768;
     nodes.forEach((node) => {
       gsap.fromTo(node,
-        isMobileStart ? { opacity: 0, y: 20 } : { opacity: 0, filter: 'blur(14px)', y: 35 },
+        { opacity: 0, filter: 'blur(14px)', y: 35 },
         {
           scrollTrigger: {
             trigger: node,
@@ -935,9 +973,9 @@ window.addEventListener('resize', () => {
             once: true
           },
           opacity: 1,
+          filter: 'blur(0px)',
           y: 0,
-          ...(isMobileStart ? {} : { filter: 'blur(0px)' }),
-          duration: isMobileStart ? 0.52 : 0.85,
+          duration: 0.85,
           ease: 'power2.out',
           onComplete: () => gsap.set(node, { clearProps: 'filter,transform' })
         }
@@ -947,17 +985,17 @@ window.addEventListener('resize', () => {
     ScrollTrigger.create({
       trigger: nodes[0],
       endTrigger: nodes[3],
-      start: isMobileStart ? 'center 60%' : 'center 55%',
-      end: isMobileStart ? 'center 50%' : 'center 48%',
-      scrub: isMobileStart ? 0.25 : 0.5,
+      start: 'center 55%',
+      end: 'center 48%',
+      scrub: 0.5,
       onUpdate: (self) => {
-        if (!totalLen) {
+        if (!totalLen || window.innerWidth <= 768) {
           arrow.style.opacity = '0';
           arrow.style.visibility = 'hidden';
           return;
         }
 
-        if (self.progress <= 0.012) {
+        if (self.progress <= 0.015) {
           arrow.style.opacity = '0';
           arrow.style.visibility = 'hidden';
           pathActive.style.strokeDashoffset = totalLen;
@@ -968,15 +1006,14 @@ window.addEventListener('resize', () => {
         const curDist = totalLen * progress;
         pathActive.style.strokeDashoffset = totalLen - curDist;
 
-        if (curDist > 6) {
+        if (curDist > 8) {
           const pt = pathActive.getPointAtLength(curDist);
           const ptPrev = pathActive.getPointAtLength(Math.max(0, curDist - 4));
           const angle = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
-          const arrowScale = window.innerWidth <= 768 ? ' scale(0.75)' : '';
 
           arrow.setAttribute(
             'transform',
-            `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})${arrowScale}`
+            `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`
           );
           arrow.style.visibility = 'visible';
           arrow.style.opacity = '1';
@@ -987,31 +1024,29 @@ window.addEventListener('resize', () => {
       }
     });
 
-    if (window.innerWidth > 768) {
-      const processCards = document.querySelectorAll('.process-node .process-card');
-      processCards.forEach((card) => {
-        card.addEventListener('mousemove', (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
+    const processCards = document.querySelectorAll('.process-node .process-card');
+    processCards.forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
 
-          const tiltX = ((y / rect.height) - 0.5) * -12;
-          const tiltY = ((x / rect.width) - 0.5) * 12;
+        const tiltX = ((y / rect.height) - 0.5) * -12;
+        const tiltY = ((x / rect.width) - 0.5) * 12;
 
-          card.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-6px) scale(1.02)`;
-        });
-
-        card.addEventListener('mouseleave', () => {
-          card.style.transform = '';
-        });
+        card.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-6px) scale(1.02)`;
       });
-    }
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupButterfly);
+    document.addEventListener('DOMContentLoaded', setupProcess);
   } else {
-    setupButterfly();
+    setupProcess();
   }
 })();
 
