@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Zero-Collision Dual 3D Helix + True Zig-Zag S-Curve (Desktop & Mobile)
+   Native 120Hz Touch Scroll + Desktop Lenis + Dual 3D Helix + Exact Butterfly Cusp
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -17,6 +17,17 @@ window.CONTACT = {
 
 const prefersReducedMotion = () =>
   window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const isFinePointerDesktop = () =>
+  window.matchMedia &&
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+  window.innerWidth > 768;
+
+// Cached scroll height eliminates forced layout reflow on every scroll tick
+let cachedMaxScroll = 1;
+function refreshMaxScroll() {
+  cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+}
 
 // ==========================================================================
 // 1. 3D UNIVERSE ENGINE INITIALIZATION
@@ -35,14 +46,13 @@ const prefersReducedMotion = () =>
 })();
 
 // ==========================================================================
-// 2. BULLETPROOF UNIVERSAL SCROLL-TO-ZOOM & LIQUID LENIS SILK ENGINE
+// 2. UNIVERSAL SCROLL-TO-ZOOM (DESKTOP LENIS + MOBILE NATIVE 120HZ TOUCH)
 // ==========================================================================
 let lenisInstance = null;
 
 function updateFlight() {
   const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+  const progress = Math.min(1, Math.max(0, scrollY / cachedMaxScroll));
 
   if (window.UNIVERSE && window.UNIVERSE.setScrollProgress) {
     window.UNIVERSE.setScrollProgress(progress);
@@ -50,24 +60,26 @@ function updateFlight() {
 }
 
 window.addEventListener('scroll', updateFlight, { passive: true });
-window.addEventListener('resize', updateFlight, { passive: true });
+window.addEventListener('resize', () => {
+  refreshMaxScroll();
+  updateFlight();
+}, { passive: true });
 
 (function initUniversalFlight() {
+  refreshMaxScroll();
+
   if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
-    // Critical for 60FPS phones: ignore mobile browser address-bar height resizes
     ScrollTrigger.config({ ignoreMobileResize: true });
   }
 
-  if (typeof Lenis !== 'undefined') {
-    const isMobile = window.innerWidth <= 768;
-
+  // Use Lenis strictly on fine-pointer desktop; phones get pure 120Hz native touch scroll
+  if (typeof Lenis !== 'undefined' && isFinePointerDesktop()) {
     lenisInstance = new Lenis({
-      duration: isMobile ? 1.05 : 1.22,
+      duration: 1.22,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 0.98,
-      touchMultiplier: 1.2,
       infinite: false
     });
 
@@ -91,15 +103,9 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }
       requestAnimationFrame(raf);
     }
-  } else {
-    function loop() {
-      updateFlight();
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
   }
 
-  // Smooth Lenis anchor scrolling for navbar links & CTA buttons
+  // Smooth anchor scrolling (Lenis on desktop, native smooth scroll on mobile)
   function bindSmoothAnchors() {
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
       anchor.addEventListener('click', (e) => {
@@ -107,42 +113,58 @@ window.addEventListener('resize', updateFlight, { passive: true });
         if (!href || href === '#') return;
 
         const targetEl = document.querySelector(href);
-        if (!targetEl || !lenisInstance) return;
+        if (!targetEl) return;
 
         e.preventDefault();
 
         if (href === '#hero') {
-          lenisInstance.scrollTo(0, {
-            duration: 1.15,
-            easing: (t) => 1 - Math.pow(1 - t, 4)
-          });
+          if (lenisInstance) {
+            lenisInstance.scrollTo(0, { duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4) });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
           return;
         }
 
         const marginTop = parseFloat(window.getComputedStyle(targetEl).scrollMarginTop) || 0;
-        lenisInstance.scrollTo(targetEl, {
-          offset: -marginTop,
-          duration: 1.15,
-          easing: (t) => 1 - Math.pow(1 - t, 4)
-        });
+        if (lenisInstance) {
+          lenisInstance.scrollTo(targetEl, {
+            offset: -marginTop,
+            duration: 1.15,
+            easing: (t) => 1 - Math.pow(1 - t, 4)
+          });
+        } else {
+          const top = targetEl.getBoundingClientRect().top + window.pageYOffset - marginTop;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
       });
     });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindSmoothAnchors);
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshMaxScroll();
+      bindSmoothAnchors();
+    });
   } else {
     bindSmoothAnchors();
   }
 
-  // Refresh ScrollTrigger once custom webfonts finish loading for exact pin geometry
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
+      refreshMaxScroll();
       if (typeof ScrollTrigger !== 'undefined') {
         ScrollTrigger.refresh();
       }
     });
   }
+
+  window.addEventListener('load', () => {
+    refreshMaxScroll();
+    if (typeof ScrollTrigger !== 'undefined') {
+      ScrollTrigger.refresh();
+    }
+  }, { passive: true });
 })();
 
 // ==========================================================================
@@ -216,6 +238,9 @@ window.addEventListener('resize', updateFlight, { passive: true });
         header.classList.remove('is-scrolled');
       }
 
+      // On mobile the text links are hidden, so skip expensive scrollspy layout queries
+      if (window.innerWidth <= 768) return;
+
       const hero = document.getElementById('hero');
       if (hero) {
         const heroRect = hero.getBoundingClientRect();
@@ -228,8 +253,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
       const viewTrigger = window.innerHeight * 0.42;
       let activeId = null;
 
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      if (scrollY >= maxScroll - 60) {
+      if (scrollY >= cachedMaxScroll - 60) {
         activeId = 'contact';
       } else {
         for (let i = 0; i < sections.length; i++) {
@@ -282,7 +306,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (ZERO-COLLISION ON MOBILE)
+// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (DESKTOP DEPTH-TUCK ON MOBILE)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -310,20 +334,20 @@ window.addEventListener('resize', updateFlight, { passive: true });
       if (vw <= 900) {
         return {
           mobile: true,
-          stepAngle: (Math.PI * 2) / 5.2,
-          radiusX: Math.min(96, vw * 0.22),
-          radiusZ: Math.min(185, Math.round(vw * 0.45)),
-          // Generous vertical spacing so cards never collide during rotation
-          stepHeight: Math.min(265, Math.max(228, Math.round(vh * 0.29))),
-          topOffset: -10,
-          rotYFactor: 0.34,
+          // Balanced diagonal swing matching Desktop Screenshot 2 without big vertical gaps
+          stepAngle: (Math.PI * 2) / 4.8,
+          radiusX: Math.min(108, vw * 0.25),
+          radiusZ: Math.min(190, Math.round(vw * 0.46)),
+          stepHeight: Math.min(188, Math.max(166, Math.round(vh * 0.225))),
+          topOffset: -18,
+          rotYFactor: 0.36,
           rotX: 4,
-          rotZFactor: -2.2,
-          minOpacity: 0.28,
+          rotZFactor: -2.5,
+          minOpacity: 0.20,
           minScale: 0.72,
           scaleSpan: 0.28,
-          scrub: 0.45,
-          pinDistance: Math.max(2000, totalCards * 365)
+          scrub: 0.35,
+          pinDistance: Math.max(1800, totalCards * 320)
         };
       }
       return {
@@ -398,11 +422,11 @@ window.addEventListener('resize', updateFlight, { passive: true });
           updateHelix(self.progress);
         }
       });
+      refreshMaxScroll();
     }
 
     buildHelixTrigger();
 
-    // Only rebuild when viewport width actually changes (ignores mobile URL-bar height shifts)
     let resizeTimer = null;
     window.addEventListener('resize', () => {
       if (window.innerWidth === lastWidth) return;
@@ -414,7 +438,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }, 180);
     }, { passive: true });
 
-    // Fine-pointer desktop stage parallax & card tilt only
     if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       stage.addEventListener('mousemove', (e) => {
         if (isMobileMode) return;
@@ -534,7 +557,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       document.querySelectorAll(sel).forEach((el) => splitWords(el));
     });
 
-    // Hero Sequential Cinema Entrance (GPU-light on mobile, full blur-in on desktop)
     const heroBadge = document.querySelector('.hero-badge-wrap');
     if (heroBadge) {
       gsap.fromTo(heroBadge,
@@ -543,7 +565,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
           opacity: 1,
           y: 0,
           ...(isMobile ? {} : { filter: 'blur(0px)' }),
-          duration: isMobile ? 0.6 : 0.75,
+          duration: isMobile ? 0.55 : 0.75,
           delay: 0.08,
           ease: 'power3.out',
           onComplete: () => gsap.set(heroBadge, { clearProps: 'transform,filter' })
@@ -558,16 +580,16 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
       gsap.fromTo(targets,
         isMobile
-          ? { opacity: 0, y: 28, scale: 0.985 }
+          ? { opacity: 0, y: 24, scale: 0.985 }
           : { opacity: 0, filter: 'blur(18px)', y: 40, scale: 0.98 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
           ...(isMobile ? {} : { filter: 'blur(0px)' }),
-          duration: isMobile ? 0.85 : 1.15,
-          stagger: 0.14,
-          delay: 0.18,
+          duration: isMobile ? 0.78 : 1.15,
+          stagger: 0.13,
+          delay: 0.16,
           ease: 'power3.out',
           onComplete: () => gsap.set(targets, { clearProps: 'transform,filter' })
         }
@@ -581,9 +603,9 @@ window.addEventListener('resize', updateFlight, { passive: true });
         {
           opacity: 1,
           y: '0%',
-          duration: isMobile ? 0.65 : 0.85,
-          stagger: isMobile ? 0.012 : 0.016,
-          delay: 0.42,
+          duration: isMobile ? 0.58 : 0.85,
+          stagger: isMobile ? 0.01 : 0.016,
+          delay: 0.38,
           ease: 'power3.out',
           onComplete: () => gsap.set(heroSubWords, { clearProps: 'transform,opacity' })
         }
@@ -593,14 +615,14 @@ window.addEventListener('resize', updateFlight, { passive: true });
     const heroButtons = document.querySelectorAll('.hero-actions > a');
     if (heroButtons.length > 0) {
       gsap.fromTo(heroButtons,
-        { opacity: 0, y: 18, scale: 0.97 },
+        { opacity: 0, y: 16, scale: 0.97 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.7,
-          stagger: 0.1,
-          delay: 0.62,
+          duration: 0.65,
+          stagger: 0.09,
+          delay: 0.56,
           ease: 'power3.out',
           onComplete: () => gsap.set(heroButtons, { clearProps: 'transform,opacity' })
         }
@@ -615,14 +637,13 @@ window.addEventListener('resize', updateFlight, { passive: true });
           opacity: 0.7,
           y: 0,
           duration: 0.7,
-          delay: 0.9,
+          delay: 0.85,
           ease: 'power2.out',
           onComplete: () => gsap.set(heroScroll, { clearProps: 'transform,opacity' })
         }
       );
     }
 
-    // Section Headings (blur-in on desktop, crisp GPU slide on mobile)
     const headingSelectors = [
       '.about-headline',
       '.services-headline',
@@ -639,18 +660,18 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
         gsap.fromTo(targetElements,
           isMobile
-            ? { opacity: 0, y: 24 }
+            ? { opacity: 0, y: 22 }
             : { opacity: 0, filter: 'blur(18px)', y: 35, scale: 0.98 },
           {
             scrollTrigger: {
               trigger: headlineEl,
-              start: 'top 86%',
+              start: 'top 88%',
               once: true
             },
             opacity: 1,
             y: 0,
             ...(isMobile ? {} : { filter: 'blur(0px)', scale: 1 }),
-            duration: isMobile ? 0.72 : 1.05,
+            duration: isMobile ? 0.62 : 1.05,
             stagger: lines.length > 0 ? 0.12 : 0,
             ease: 'power3.out',
             onComplete: () => gsap.set(targetElements, { clearProps: 'transform,filter' })
@@ -659,7 +680,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }
     });
 
-    // Section Sublines Kinetic Word-Roll
     const rollingSublines = document.querySelectorAll(
       '.about-p, .services-subline, .process-subline, .contact-subline'
     );
@@ -672,13 +692,13 @@ window.addEventListener('resize', updateFlight, { passive: true });
           {
             scrollTrigger: {
               trigger: subline,
-              start: 'top 88%',
+              start: 'top 90%',
               once: true
             },
             opacity: 1,
             y: '0%',
-            duration: isMobile ? 0.62 : 0.8,
-            stagger: isMobile ? 0.01 : 0.015,
+            duration: isMobile ? 0.55 : 0.8,
+            stagger: isMobile ? 0.008 : 0.015,
             ease: 'power3.out',
             onComplete: () => gsap.set(words, { clearProps: 'transform,opacity' })
           }
@@ -752,20 +772,18 @@ window.addEventListener('resize', updateFlight, { passive: true });
           '-=0.75'
         );
     } else {
-      // Pure GPU transform+opacity slide (zero blur pass on phones)
-      cards.forEach((card, idx) => {
-        const fromX = (idx % 2 === 0) ? -28 : 28;
+      cards.forEach((card) => {
         gsap.fromTo(card,
-          { x: fromX, opacity: 0 },
+          { y: 24, opacity: 0 },
           {
             scrollTrigger: {
               trigger: card,
-              start: 'top 88%',
+              start: 'top 90%',
               once: true
             },
-            x: 0,
+            y: 0,
             opacity: 1,
-            duration: 0.65,
+            duration: 0.55,
             ease: 'power2.out',
             onComplete: () => gsap.set(card, { clearProps: 'transform' })
           }
@@ -801,7 +819,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 7. THE AUTHENTIC BUTTERFLY S-FLOW (DESKTOP + MOBILE ZIG-ZAG S-CURVE)
+// 7. THE AUTHENTIC BUTTERFLY S-FLOW (EXACT POINTED CUSP ON MOBILE & DESKTOP)
 // ==========================================================================
 (function initAuthenticButterflyFlow() {
   function setupButterfly() {
@@ -820,7 +838,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
 
     if (!wrap || !svg || !pathGuide || !pathActive || !arrow || nodes.length < 4) return;
 
-    // 100% Guaranteed Zero-Rogue Arrow Initialization
     arrow.style.opacity = '0';
     arrow.style.visibility = 'hidden';
     arrow.innerHTML = `
@@ -837,52 +854,17 @@ window.addEventListener('resize', updateFlight, { passive: true });
       let d = '';
 
       if (isMobile) {
-        // True mini zig-zag S-curve routed cleanly through open outer gutters & gaps
-        // so 100% of the glowing line + comet arrow stay visible beside/between cards!
-        const gutterL = 11;
-        const gutterR = wrapRect.width - 11;
+        // Exact Desktop Screenshot 1 pointed butterfly/dolphin cubic Bézier cusps!
+        // All 4 cards align on the right; each arc bows smoothly into the left lane
+        // and pinches horizontally into a sharp graceful cusp at every card's left edge.
         const nodeRects = Array.from(nodes).map((n) => n.getBoundingClientRect());
+        const anchorX = nodeRects[0].left - wrapRect.left;
+        const cpX = -Math.max(6, Math.round(anchorX * 0.14));
+        const ys = nodeRects.map((r) => r.top + r.height * 0.5 - wrapRect.top);
 
-        for (let i = 0; i < nodeRects.length - 1; i++) {
-          const r0 = nodeRects[i];
-          const r1 = nodeRects[i + 1];
-          const fromLeft = nodes[i].classList.contains('node-left');
-
-          const x0 = (fromLeft ? r0.right : r0.left) - wrapRect.left;
-          const y0 = r0.top + r0.height * 0.5 - wrapRect.top;
-          const x1 = (fromLeft ? r1.left : r1.right) - wrapRect.left;
-          const y1 = r1.top + r1.height * 0.5 - wrapRect.top;
-
-          const startGutter = fromLeft ? gutterR : gutterL;
-          const endGutter = fromLeft ? gutterL : gutterR;
-          const gapY = (r0.bottom + r1.top) * 0.5 - wrapRect.top;
-          const dir = fromLeft ? -1 : 1;
-
-          const rad = Math.max(
-            10,
-            Math.min(
-              22,
-              Math.abs(startGutter - x0) * 0.6,
-              Math.abs(x1 - endGutter) * 0.6,
-              Math.abs(gapY - y0) * 0.42,
-              Math.abs(y1 - gapY) * 0.42
-            )
-          );
-
-          if (i === 0) {
-            d += `M ${x0.toFixed(1)} ${y0.toFixed(1)}`;
-          }
-
-          // Plug out horizontally into open gutter -> glide down -> sweep across open gap -> curl into next card
-          d += ` L ${(startGutter + dir * rad).toFixed(1)} ${y0.toFixed(1)}`;
-          d += ` Q ${startGutter.toFixed(1)} ${y0.toFixed(1)}, ${startGutter.toFixed(1)} ${(y0 + rad).toFixed(1)}`;
-          d += ` L ${startGutter.toFixed(1)} ${(gapY - rad).toFixed(1)}`;
-          d += ` Q ${startGutter.toFixed(1)} ${gapY.toFixed(1)}, ${(startGutter + dir * rad).toFixed(1)} ${gapY.toFixed(1)}`;
-          d += ` L ${(endGutter - dir * rad).toFixed(1)} ${gapY.toFixed(1)}`;
-          d += ` Q ${endGutter.toFixed(1)} ${gapY.toFixed(1)}, ${endGutter.toFixed(1)} ${(gapY + rad).toFixed(1)}`;
-          d += ` L ${endGutter.toFixed(1)} ${(y1 - rad).toFixed(1)}`;
-          d += ` Q ${endGutter.toFixed(1)} ${y1.toFixed(1)}, ${(endGutter - dir * rad).toFixed(1)} ${y1.toFixed(1)}`;
-          d += ` L ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+        d = `M ${anchorX.toFixed(1)} ${ys[0].toFixed(1)}`;
+        for (let i = 0; i < ys.length - 1; i++) {
+          d += ` C ${cpX.toFixed(1)} ${ys[i].toFixed(1)}, ${cpX.toFixed(1)} ${ys[i + 1].toFixed(1)}, ${anchorX.toFixed(1)} ${ys[i + 1].toFixed(1)}`;
         }
       } else {
         const pts = [];
@@ -922,7 +904,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
     let lastWidth = window.innerWidth;
     let resizeTimer = null;
 
-    // Re-measure cleanly after fonts load so the side connectors plug into exact card midpoints
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         totalLen = generateButterflyPath();
@@ -939,34 +920,32 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }, 150);
     }, { passive: true });
 
-    // Step Nodes Reveal (GPU-light on mobile, blur-in on desktop)
     const isMobileStart = window.innerWidth <= 768;
     nodes.forEach((node) => {
       gsap.fromTo(node,
-        isMobileStart ? { opacity: 0, y: 24 } : { opacity: 0, filter: 'blur(14px)', y: 35 },
+        isMobileStart ? { opacity: 0, y: 20 } : { opacity: 0, filter: 'blur(14px)', y: 35 },
         {
           scrollTrigger: {
             trigger: node,
-            start: 'top 88%',
+            start: 'top 90%',
             once: true
           },
           opacity: 1,
           y: 0,
           ...(isMobileStart ? {} : { filter: 'blur(0px)' }),
-          duration: isMobileStart ? 0.65 : 0.85,
+          duration: isMobileStart ? 0.52 : 0.85,
           ease: 'power2.out',
           onComplete: () => gsap.set(node, { clearProps: 'filter,transform' })
         }
       );
     });
 
-    // Precision Arrow Tracking on BOTH Desktop & Mobile
     ScrollTrigger.create({
       trigger: nodes[0],
       endTrigger: nodes[3],
-      start: isMobileStart ? 'top 62%' : 'center 55%',
-      end: isMobileStart ? 'bottom 48%' : 'center 48%',
-      scrub: isMobileStart ? 0.3 : 0.5,
+      start: isMobileStart ? 'center 60%' : 'center 55%',
+      end: isMobileStart ? 'center 50%' : 'center 48%',
+      scrub: isMobileStart ? 0.25 : 0.5,
       onUpdate: (self) => {
         if (!totalLen) {
           arrow.style.opacity = '0';
@@ -989,7 +968,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
           const pt = pathActive.getPointAtLength(curDist);
           const ptPrev = pathActive.getPointAtLength(Math.max(0, curDist - 4));
           const angle = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
-          const arrowScale = window.innerWidth <= 768 ? ' scale(0.72)' : '';
+          const arrowScale = window.innerWidth <= 768 ? ' scale(0.75)' : '';
 
           arrow.setAttribute(
             'transform',
@@ -1004,7 +983,6 @@ window.addEventListener('resize', updateFlight, { passive: true });
       }
     });
 
-    // 3D Mouse Tilt (Desktop only)
     if (window.innerWidth > 768) {
       const processCards = document.querySelectorAll('.process-node .process-card');
       processCards.forEach((card) => {
@@ -1040,34 +1018,32 @@ window.addEventListener('resize', updateFlight, { passive: true });
   function setup() {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
 
-    // About Cards
     const aboutCards = document.querySelectorAll('.about-card');
     const aboutGrid = document.getElementById('about-cards-grid');
     if (aboutGrid && aboutCards.length > 0) {
       gsap.fromTo(aboutCards,
-        { y: 32, opacity: 0, scale: 0.97 },
+        { y: 26, opacity: 0, scale: 0.97 },
         {
-          scrollTrigger: { trigger: aboutGrid, start: 'top 86%', once: true },
+          scrollTrigger: { trigger: aboutGrid, start: 'top 88%', once: true },
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 0.78,
-          stagger: 0.1,
+          duration: 0.65,
+          stagger: 0.08,
           ease: 'power3.out',
           onComplete: () => gsap.set(aboutCards, { clearProps: 'transform' })
         }
       );
     }
 
-    // FAQ Items Entrance (clearProps unlocks CSS hover & open lift)
     const faqItems = document.querySelectorAll('.faq-item');
     if (faqItems.length > 0) {
       gsap.from(faqItems, {
-        scrollTrigger: { trigger: '.faq-list', start: 'top 86%', once: true },
-        y: 26,
+        scrollTrigger: { trigger: '.faq-list', start: 'top 88%', once: true },
+        y: 22,
         opacity: 0,
-        duration: 0.72,
-        stagger: 0.08,
+        duration: 0.62,
+        stagger: 0.07,
         ease: 'power3.out',
         onComplete: () => gsap.set(faqItems, { clearProps: 'transform' })
       });
@@ -1117,9 +1093,10 @@ window.addEventListener('resize', updateFlight, { passive: true });
           answer.style.maxHeight = (answer.scrollHeight + 35) + 'px';
         }
 
-        if (typeof ScrollTrigger !== 'undefined') {
-          setTimeout(() => ScrollTrigger.refresh(), 350);
-        }
+        setTimeout(() => {
+          refreshMaxScroll();
+          if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+        }, 360);
       });
     });
   }
