@@ -2,7 +2,7 @@
    LUMIFEX — MASTER STYLESHEET (DESKTOP 10/10 + MOBILE 60FPS 3D SUITE)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Dual-Mode 3D Helix + Mobile Wave S-Curve + Zero-Overflow Contact + GPU Boost
+   Zero-Collision Dual 3D Helix + Mobile Mini Zig-Zag S-Curve + GPU Boost
    ========================================================================== */
 
 :root {
@@ -1696,7 +1696,7 @@ main {
   }
 }
 
-/* Mobile & Tablet 3D Helical Staircase (60 FPS GPU-Tuned) */
+/* Mobile & Tablet 3D Helical Staircase (Zero-Collision + 60 FPS GPU-Tuned) */
 @media (max-width: 900px) {
   .visuvate-works-section {
     display: block !important;
@@ -1707,7 +1707,7 @@ main {
 
   .works-tag-wrap {
     position: absolute !important;
-    top: 4.85rem !important;
+    top: 4.5rem !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     width: max-content !important;
@@ -1754,7 +1754,7 @@ main {
 
   .helix-card {
     position: absolute !important;
-    width: min(72vw, 310px) !important;
+    width: min(66vw, 272px) !important;
     aspect-ratio: 16 / 10 !important;
     height: auto !important;
     margin: 0 !important;
@@ -1772,16 +1772,16 @@ main {
   }
 
   .card-status-chip {
-    top: 0.5rem !important;
-    left: 0.5rem !important;
-    font-size: 0.58rem !important;
-    padding: 0.2rem 0.5rem !important;
-    gap: 0.32rem !important;
+    top: 0.48rem !important;
+    left: 0.48rem !important;
+    font-size: 0.56rem !important;
+    padding: 0.18rem 0.48rem !important;
+    gap: 0.3rem !important;
     letter-spacing: 0.03em !important;
     white-space: nowrap !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    background: rgba(6, 10, 24, 0.80) !important;
+    background: rgba(6, 10, 24, 0.82) !important;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55) !important;
   }
 
@@ -1832,8 +1832,8 @@ main {
   .btn-hero-primary, .btn-hero-secondary { width: 100%; justify-content: center; padding: 0.88rem 1.5rem !important; }
   .hero-scroll { display: none; }
 
-  /* About Section 1-Line Pill Fix */
-  .about-section { padding: 3.2rem 1rem !important; scroll-margin-top: 4.5rem; }
+  /* About Section — Tighter bottom transition into Works */
+  .about-section { padding: 3.2rem 1rem 2rem 1rem !important; scroll-margin-top: 4.5rem; }
   .about-grid { gap: 2.4rem !important; }
   .about-exp-pill {
     white-space: nowrap !important;
@@ -1876,7 +1876,7 @@ main {
   .services-grid { grid-template-columns: 1fr !important; gap: 1.15rem !important; perspective: none !important; }
   .service-card { padding: 1.85rem 1.4rem !important; }
 
-  /* Process Mobile — Left-Gutter Wave S-Curve + Moving Glowing Arrow */
+  /* Process Mobile — True Mini Zig-Zag S-Curve (Left -> Right -> Left -> Right) */
   .process-section { padding: 3.2rem 1rem !important; scroll-margin-top: 4.5rem; }
   .process-header { margin-bottom: 2.2rem !important; }
   .process-s-flow-wrap { position: relative !important; width: 100% !important; }
@@ -1884,18 +1884,53 @@ main {
     display: block !important;
     left: 0 !important;
     top: 0 !important;
-    width: 32px !important;
+    width: 100% !important;
     height: 100% !important;
     overflow: visible !important;
   }
-  .s-path-guide { stroke-width: 2 !important; stroke-dasharray: 5 5 !important; }
-  .s-path-active { stroke-width: 2.8 !important; filter: none !important; }
-  .process-s-grid {
-    gap: 1.3rem !important;
-    padding-left: 34px !important;
+  .s-path-guide {
+    stroke: rgba(56, 189, 248, 0.24) !important;
+    stroke-width: 1.8 !important;
+    stroke-dasharray: 5 5 !important;
   }
-  .process-node { max-width: 100% !important; margin: 0 !important; align-self: stretch !important; }
-  .process-node .process-card { padding: 1.55rem 1.25rem !important; }
+  .s-path-active {
+    stroke-width: 2.6 !important;
+    filter: none !important;
+  }
+  .process-s-grid {
+    padding-left: 0 !important;
+    gap: 3.1rem !important;
+  }
+  .process-node {
+    width: 82% !important;
+    max-width: 315px !important;
+  }
+  .process-node.node-left {
+    align-self: flex-start !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+  }
+  .process-node.node-right {
+    align-self: flex-end !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+  }
+  .process-node .process-card {
+    padding: 1.35rem 1.15rem !important;
+    border-radius: 18px !important;
+  }
+  .process-step {
+    font-size: 0.72rem !important;
+    margin-bottom: 0.55rem !important;
+  }
+  .process-title {
+    font-size: 1.06rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  .process-desc {
+    font-size: 0.85rem !important;
+    line-height: 1.55 !important;
+  }
 
   /* FAQ Mobile */
   .faq-section { padding: 3.2rem 1rem !important; scroll-margin-top: 4.5rem; }
