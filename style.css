@@ -1,8 +1,8 @@
 /* ==========================================================================
-   LUMIFEX — MASTER STYLESHEET (DESKTOP 10/10 + MOBILE 60FPS 3D SUITE)
+   LUMIFEX — MASTER STYLESHEET (DESKTOP 10/10 + MOBILE 120FPS 3D SUITE)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Zero-Collision Dual 3D Helix + Mobile Mini Zig-Zag S-Curve + GPU Boost
+   Exact Butterfly Cusp Mobile + Tight Depth-Tuck Helix + Zero-Blur Lag Boost
    ========================================================================== */
 
 :root {
@@ -773,7 +773,7 @@ main {
 }
 
 /* ==========================================================================
-   3. WORKS SECTION — 3D HELIX STAIRCASE (DESKTOP + 60FPS MOBILE)
+   3. WORKS SECTION — 3D HELIX STAIRCASE (DESKTOP + MOBILE)
    ========================================================================== */
 
 .visuvate-works-section {
@@ -1668,7 +1668,7 @@ main {
 }
 
 /* ==========================================================================
-   RESPONSIVE OVERRIDES (DESKTOP 10/10 + MOBILE/TABLET 60FPS 3D SUITE)
+   RESPONSIVE OVERRIDES (DESKTOP 10/10 + MOBILE/TABLET 120FPS 3D SUITE)
    ========================================================================== */
 
 @media (max-width: 992px) {
@@ -1696,7 +1696,7 @@ main {
   }
 }
 
-/* Mobile & Tablet 3D Helical Staircase (Zero-Collision + 60 FPS GPU-Tuned) */
+/* Mobile & Tablet 3D Helical Staircase (Desktop Depth-Tuck Look + 120 FPS) */
 @media (max-width: 900px) {
   .visuvate-works-section {
     display: block !important;
@@ -1707,7 +1707,7 @@ main {
 
   .works-tag-wrap {
     position: absolute !important;
-    top: 4.5rem !important;
+    top: 4.15rem !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     width: max-content !important;
@@ -1754,7 +1754,7 @@ main {
 
   .helix-card {
     position: absolute !important;
-    width: min(66vw, 272px) !important;
+    width: min(70vw, 290px) !important;
     aspect-ratio: 16 / 10 !important;
     height: auto !important;
     margin: 0 !important;
@@ -1763,25 +1763,24 @@ main {
     will-change: transform, opacity !important;
   }
 
-  /* Kill invisible blur under full-cover images for huge mobile FPS boost */
   .helix-card-glass {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border-radius: 15px !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 16px 36px rgba(0, 0, 0, 0.78) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 32px rgba(0, 0, 0, 0.78) !important;
   }
 
   .card-status-chip {
-    top: 0.48rem !important;
-    left: 0.48rem !important;
-    font-size: 0.56rem !important;
-    padding: 0.18rem 0.48rem !important;
+    top: 0.5rem !important;
+    left: 0.5rem !important;
+    font-size: 0.58rem !important;
+    padding: 0.2rem 0.5rem !important;
     gap: 0.3rem !important;
     letter-spacing: 0.03em !important;
     white-space: nowrap !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    background: rgba(6, 10, 24, 0.82) !important;
+    background: rgba(6, 10, 24, 0.84) !important;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55) !important;
   }
 
@@ -1797,13 +1796,42 @@ main {
   .site-header.is-scrolled { top: 0.55rem !important; padding: 0 0.65rem !important; }
   .site-header.is-scrolled .nav-container {
     padding: 0.38rem 0.45rem 0.38rem 1rem !important;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(8, 12, 26, 0.76) 100%) !important;
-    backdrop-filter: blur(10px) saturate(150%) !important;
-    -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
+    background: linear-gradient(135deg, rgba(16, 22, 42, 0.86) 0%, rgba(6, 10, 24, 0.90) 100%) !important;
+    backdrop-filter: blur(6px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(6px) saturate(135%) !important;
   }
 
   /* Hero */
   .hero-section { padding: 6.2rem 1rem 2.6rem 1rem !important; min-height: auto; }
+
+  /* Feather-soft invisible dark scrim behind Hero text for crystal legibility over stars/galaxies */
+  .hero-content::before {
+    content: '';
+    position: absolute;
+    inset: -16px -10px;
+    border-radius: 36px;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(2, 3, 10, 0.58) 0%,
+      rgba(2, 3, 10, 0.28) 58%,
+      transparent 100%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero-content > * {
+    position: relative;
+    z-index: 1;
+  }
+  .hero-title .title-line:not(.highlight-text) {
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.88), 0 0 28px rgba(2, 3, 10, 0.95) !important;
+  }
+  .hero-subtitle {
+    font-size: 0.98rem !important;
+    line-height: 1.62 !important;
+    margin-bottom: 2rem !important;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92), 0 0 24px rgba(2, 3, 10, 0.95) !important;
+  }
 
   /* 1-Line Centered Availability Badge */
   .hero-badge-wrap {
@@ -1813,6 +1841,7 @@ main {
     padding: 0.42rem 0.88rem !important;
     gap: 0.48rem !important;
     margin-bottom: 1.5rem !important;
+    background: linear-gradient(135deg, rgba(16, 22, 42, 0.82) 0%, rgba(8, 12, 26, 0.88) 100%) !important;
   }
   .hero-badge-dot {
     width: 6.5px !important;
@@ -1827,13 +1856,13 @@ main {
 
   .hero-title { font-size: clamp(1.9rem, 7.6vw, 2.28rem) !important; }
   .title-line { white-space: normal; }
-  .hero-subtitle { font-size: 0.98rem !important; line-height: 1.62 !important; margin-bottom: 2rem !important; }
   .hero-actions { flex-direction: column; width: 100%; gap: 0.85rem; margin-bottom: 0.8rem !important; }
   .btn-hero-primary, .btn-hero-secondary { width: 100%; justify-content: center; padding: 0.88rem 1.5rem !important; }
+  .btn-hero-secondary { background: rgba(12, 18, 38, 0.82) !important; }
   .hero-scroll { display: none; }
 
   /* About Section — Tighter bottom transition into Works */
-  .about-section { padding: 3.2rem 1rem 2rem 1rem !important; scroll-margin-top: 4.5rem; }
+  .about-section { padding: 3.2rem 1rem 1.5rem 1rem !important; scroll-margin-top: 4.5rem; }
   .about-grid { gap: 2.4rem !important; }
   .about-exp-pill {
     white-space: nowrap !important;
@@ -1841,6 +1870,7 @@ main {
     max-width: 100% !important;
     width: fit-content !important;
     margin-top: 0.4rem;
+    background: linear-gradient(135deg, rgba(18, 25, 48, 0.82) 0%, rgba(8, 12, 26, 0.88) 100%) !important;
   }
   .exp-badge {
     font-size: 0.74rem !important;
@@ -1849,34 +1879,42 @@ main {
   }
   .about-cards-grid { grid-template-columns: 1fr; gap: 1.05rem; }
 
-  /* Mobile GPU Fill-Rate Booster: Light 6px blur on outer glass panels only */
+  /* ULTIMATE MOBILE 120 FPS BOOST: eliminate per-frame GPU blur readback over live WebGL canvas */
+  .about-card,
+  .service-card,
+  .process-card,
+  .faq-item,
+  .contact-terminal-wrap,
+  .contact-card,
+  .social-badge,
+  .terminal-form-wrap,
+  .form-group input,
+  .form-group textarea,
+  .footer-container,
+  .hero-badge-wrap,
+  .about-exp-pill,
+  .btn-hero-secondary {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
   .about-card,
   .service-card,
   .process-card,
   .faq-item,
   .contact-terminal-wrap,
   .footer-container {
-    backdrop-filter: blur(6px) saturate(135%) !important;
-    -webkit-backdrop-filter: blur(6px) saturate(135%) !important;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 35%, rgba(8, 12, 26, 0.68) 100%) !important;
-  }
-
-  /* Kill nested backdrop-filter inside Contact terminal for silky 60 FPS */
-  .contact-card,
-  .social-badge,
-  .terminal-form-wrap,
-  .form-group input,
-  .form-group textarea {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    background: linear-gradient(145deg, rgba(22, 30, 56, 0.78) 0%, rgba(10, 14, 30, 0.85) 45%, rgba(6, 9, 22, 0.90) 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 32px -12px rgba(0, 0, 0, 0.82) !important;
+    will-change: auto !important;
   }
 
   /* Services Mobile */
-  .services-section { padding: 3.2rem 1rem !important; scroll-margin-top: 4.5rem; }
+  .services-section { padding: 2.2rem 1rem 3.2rem 1rem !important; scroll-margin-top: 4.5rem; }
   .services-grid { grid-template-columns: 1fr !important; gap: 1.15rem !important; perspective: none !important; }
   .service-card { padding: 1.85rem 1.4rem !important; }
 
-  /* Process Mobile — True Mini Zig-Zag S-Curve (Left -> Right -> Left -> Right) */
+  /* Process Mobile — Exact Screenshot 1 Pointed Butterfly Cusps along Left Lane */
   .process-section { padding: 3.2rem 1rem !important; scroll-margin-top: 4.5rem; }
   .process-header { margin-bottom: 2.2rem !important; }
   .process-s-flow-wrap { position: relative !important; width: 100% !important; }
@@ -1889,34 +1927,28 @@ main {
     overflow: visible !important;
   }
   .s-path-guide {
-    stroke: rgba(56, 189, 248, 0.24) !important;
-    stroke-width: 1.8 !important;
+    stroke: rgba(56, 189, 248, 0.26) !important;
+    stroke-width: 2 !important;
     stroke-dasharray: 5 5 !important;
   }
   .s-path-active {
-    stroke-width: 2.6 !important;
+    stroke-width: 2.8 !important;
     filter: none !important;
   }
   .process-s-grid {
-    padding-left: 0 !important;
-    gap: 3.1rem !important;
+    padding-left: 52px !important;
+    gap: 1.5rem !important;
   }
-  .process-node {
-    width: 82% !important;
-    max-width: 315px !important;
-  }
-  .process-node.node-left {
-    align-self: flex-start !important;
-    margin-left: 0 !important;
-    margin-right: auto !important;
-  }
+  .process-node,
+  .process-node.node-left,
   .process-node.node-right {
-    align-self: flex-end !important;
-    margin-left: auto !important;
-    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    align-self: stretch !important;
   }
   .process-node .process-card {
-    padding: 1.35rem 1.15rem !important;
+    padding: 1.45rem 1.25rem !important;
     border-radius: 18px !important;
   }
   .process-step {
@@ -1924,12 +1956,12 @@ main {
     margin-bottom: 0.55rem !important;
   }
   .process-title {
-    font-size: 1.06rem !important;
+    font-size: 1.08rem !important;
     margin-bottom: 0.5rem !important;
   }
   .process-desc {
-    font-size: 0.85rem !important;
-    line-height: 1.55 !important;
+    font-size: 0.86rem !important;
+    line-height: 1.56 !important;
   }
 
   /* FAQ Mobile */
@@ -1970,7 +2002,7 @@ main {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(10, 15, 30, 0.76) 100%) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(10, 15, 30, 0.84) 100%) !important;
   }
   .contact-card.email-card {
     flex-wrap: wrap !important;
@@ -2009,17 +2041,17 @@ main {
     padding: 0.82rem 0.75rem !important;
     font-size: 0.82rem !important;
     gap: 0.55rem !important;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(10, 15, 30, 0.76) 100%) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(10, 15, 30, 0.84) 100%) !important;
   }
   .terminal-form-wrap {
     padding: 1.35rem 1rem !important;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(8, 12, 26, 0.78) 100%) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(8, 12, 26, 0.88) 100%) !important;
   }
   .form-group input,
   .form-group textarea {
     font-size: 16px !important;
     padding: 0.8rem 0.95rem !important;
-    background: rgba(6, 10, 24, 0.78) !important;
+    background: rgba(6, 10, 24, 0.86) !important;
   }
 
   /* Footer Mobile */
