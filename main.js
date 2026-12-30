@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Desktop & Mobile 3D Helix + Dual-Mode Butterfly S-Flow + GPU 60FPS Tuning
+   Zero-Collision Dual 3D Helix + True Zig-Zag S-Curve (Desktop & Mobile)
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -282,7 +282,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (DESKTOP + 60FPS MOBILE)
+// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (ZERO-COLLISION ON MOBILE)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -310,19 +310,20 @@ window.addEventListener('resize', updateFlight, { passive: true });
       if (vw <= 900) {
         return {
           mobile: true,
-          stepAngle: (Math.PI * 2) / 5.4,
-          radiusX: Math.min(108, vw * 0.24),
-          radiusZ: Math.min(185, Math.round(vw * 0.47)),
-          stepHeight: Math.min(165, Math.max(128, vh * 0.195)),
-          topOffset: 28,
-          rotYFactor: 0.36,
+          stepAngle: (Math.PI * 2) / 5.2,
+          radiusX: Math.min(96, vw * 0.22),
+          radiusZ: Math.min(185, Math.round(vw * 0.45)),
+          // Generous vertical spacing so cards never collide during rotation
+          stepHeight: Math.min(265, Math.max(228, Math.round(vh * 0.29))),
+          topOffset: -10,
+          rotYFactor: 0.34,
           rotX: 4,
-          rotZFactor: -2.4,
-          minOpacity: 0.26,
+          rotZFactor: -2.2,
+          minOpacity: 0.28,
           minScale: 0.72,
           scaleSpan: 0.28,
           scrub: 0.45,
-          pinDistance: Math.max(1850, totalCards * 340)
+          pinDistance: Math.max(2000, totalCards * 365)
         };
       }
       return {
@@ -800,7 +801,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
 })();
 
 // ==========================================================================
-// 7. THE AUTHENTIC BUTTERFLY S-FLOW (DESKTOP ZIG-ZAG + MOBILE WAVE SPINE)
+// 7. THE AUTHENTIC BUTTERFLY S-FLOW (DESKTOP + MOBILE ZIG-ZAG S-CURVE)
 // ==========================================================================
 (function initAuthenticButterflyFlow() {
   function setupButterfly() {
@@ -836,22 +837,52 @@ window.addEventListener('resize', updateFlight, { passive: true });
       let d = '';
 
       if (isMobile) {
-        // Sleek left-gutter sinusoidal S-wave connecting all 4 step cards on mobile
-        const waveX = [18, 6, 18, 8];
-        const mPts = Array.from(nodes).map((node, idx) => {
-          const rect = node.getBoundingClientRect();
-          return {
-            x: waveX[idx % waveX.length],
-            y: rect.top + rect.height * 0.5 - wrapRect.top
-          };
-        });
+        // True mini zig-zag S-curve routed cleanly through open outer gutters & gaps
+        // so 100% of the glowing line + comet arrow stay visible beside/between cards!
+        const gutterL = 11;
+        const gutterR = wrapRect.width - 11;
+        const nodeRects = Array.from(nodes).map((n) => n.getBoundingClientRect());
 
-        d = `M ${mPts[0].x.toFixed(1)} ${mPts[0].y.toFixed(1)}`;
-        for (let i = 0; i < mPts.length - 1; i++) {
-          const p0 = mPts[i];
-          const p1 = mPts[i + 1];
-          const midY = (p0.y + p1.y) / 2;
-          d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        for (let i = 0; i < nodeRects.length - 1; i++) {
+          const r0 = nodeRects[i];
+          const r1 = nodeRects[i + 1];
+          const fromLeft = nodes[i].classList.contains('node-left');
+
+          const x0 = (fromLeft ? r0.right : r0.left) - wrapRect.left;
+          const y0 = r0.top + r0.height * 0.5 - wrapRect.top;
+          const x1 = (fromLeft ? r1.left : r1.right) - wrapRect.left;
+          const y1 = r1.top + r1.height * 0.5 - wrapRect.top;
+
+          const startGutter = fromLeft ? gutterR : gutterL;
+          const endGutter = fromLeft ? gutterL : gutterR;
+          const gapY = (r0.bottom + r1.top) * 0.5 - wrapRect.top;
+          const dir = fromLeft ? -1 : 1;
+
+          const rad = Math.max(
+            10,
+            Math.min(
+              22,
+              Math.abs(startGutter - x0) * 0.6,
+              Math.abs(x1 - endGutter) * 0.6,
+              Math.abs(gapY - y0) * 0.42,
+              Math.abs(y1 - gapY) * 0.42
+            )
+          );
+
+          if (i === 0) {
+            d += `M ${x0.toFixed(1)} ${y0.toFixed(1)}`;
+          }
+
+          // Plug out horizontally into open gutter -> glide down -> sweep across open gap -> curl into next card
+          d += ` L ${(startGutter + dir * rad).toFixed(1)} ${y0.toFixed(1)}`;
+          d += ` Q ${startGutter.toFixed(1)} ${y0.toFixed(1)}, ${startGutter.toFixed(1)} ${(y0 + rad).toFixed(1)}`;
+          d += ` L ${startGutter.toFixed(1)} ${(gapY - rad).toFixed(1)}`;
+          d += ` Q ${startGutter.toFixed(1)} ${gapY.toFixed(1)}, ${(startGutter + dir * rad).toFixed(1)} ${gapY.toFixed(1)}`;
+          d += ` L ${(endGutter - dir * rad).toFixed(1)} ${gapY.toFixed(1)}`;
+          d += ` Q ${endGutter.toFixed(1)} ${gapY.toFixed(1)}, ${endGutter.toFixed(1)} ${(gapY + rad).toFixed(1)}`;
+          d += ` L ${endGutter.toFixed(1)} ${(y1 - rad).toFixed(1)}`;
+          d += ` Q ${endGutter.toFixed(1)} ${y1.toFixed(1)}, ${(endGutter - dir * rad).toFixed(1)} ${y1.toFixed(1)}`;
+          d += ` L ${x1.toFixed(1)} ${y1.toFixed(1)}`;
         }
       } else {
         const pts = [];
@@ -891,6 +922,13 @@ window.addEventListener('resize', updateFlight, { passive: true });
     let lastWidth = window.innerWidth;
     let resizeTimer = null;
 
+    // Re-measure cleanly after fonts load so the side connectors plug into exact card midpoints
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        totalLen = generateButterflyPath();
+      });
+    }
+
     window.addEventListener('resize', () => {
       if (window.innerWidth === lastWidth) return;
       lastWidth = window.innerWidth;
@@ -926,9 +964,9 @@ window.addEventListener('resize', updateFlight, { passive: true });
     ScrollTrigger.create({
       trigger: nodes[0],
       endTrigger: nodes[3],
-      start: isMobileStart ? 'center 62%' : 'center 55%',
-      end: isMobileStart ? 'center 56%' : 'center 48%',
-      scrub: isMobileStart ? 0.35 : 0.5,
+      start: isMobileStart ? 'top 62%' : 'center 55%',
+      end: isMobileStart ? 'bottom 48%' : 'center 48%',
+      scrub: isMobileStart ? 0.3 : 0.5,
       onUpdate: (self) => {
         if (!totalLen) {
           arrow.style.opacity = '0';
@@ -936,7 +974,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
           return;
         }
 
-        if (self.progress <= 0.015) {
+        if (self.progress <= 0.012) {
           arrow.style.opacity = '0';
           arrow.style.visibility = 'hidden';
           pathActive.style.strokeDashoffset = totalLen;
@@ -951,7 +989,7 @@ window.addEventListener('resize', updateFlight, { passive: true });
           const pt = pathActive.getPointAtLength(curDist);
           const ptPrev = pathActive.getPointAtLength(Math.max(0, curDist - 4));
           const angle = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
-          const arrowScale = window.innerWidth <= 768 ? ' scale(0.8)' : '';
+          const arrowScale = window.innerWidth <= 768 ? ' scale(0.72)' : '';
 
           arrow.setAttribute(
             'transform',
