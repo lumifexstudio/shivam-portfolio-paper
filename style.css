@@ -1,8 +1,8 @@
 /* ==========================================================================
-   LUMIFEX — MASTER STYLESHEET (DESKTOP 10/10 + MOBILE 120FPS 3D SUITE)
+   LUMIFEX — MASTER STYLESHEET (DESKTOP 10/10 + MOBILE 120FPS FINAL SUITE)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Exact Butterfly Cusp Mobile + Tight Depth-Tuck Helix + Zero-Blur Lag Boost
+   Uniform Section Tags + Tight Mobile Gaps + Pure Starfield 120FPS Boost
    ========================================================================== */
 
 :root {
@@ -1696,7 +1696,7 @@ main {
   }
 }
 
-/* Mobile & Tablet 3D Helical Staircase (Desktop Depth-Tuck Look + 120 FPS) */
+/* Mobile & Tablet 3D Helical Staircase (Left-Aligned Tag + Tight Balanced Gaps) */
 @media (max-width: 900px) {
   .visuvate-works-section {
     display: block !important;
@@ -1707,20 +1707,16 @@ main {
 
   .works-tag-wrap {
     position: absolute !important;
-    top: 4.15rem !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: max-content !important;
-    max-width: 92vw !important;
+    top: 4.5rem !important;
+    left: 2rem !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: calc(100% - 4rem) !important;
     margin: 0 !important;
-    gap: 0.5rem !important;
+    gap: 0.65rem !important;
+    justify-content: flex-start !important;
     white-space: nowrap !important;
     z-index: 25 !important;
-  }
-
-  .works-tag-wrap .section-tag {
-    font-size: clamp(0.66rem, 2.9vw, 0.78rem) !important;
-    letter-spacing: 0.13em !important;
   }
 
   .visuvate-stage-pin {
@@ -1784,8 +1780,11 @@ main {
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55) !important;
   }
 
+  /* Pull Services cleanly into the empty lower void left by centered 3D helix (zero pin collision) */
   .services-section {
-    margin-top: 0 !important;
+    margin-top: calc(-1 * clamp(0px, calc(50svh - 175px), 240px)) !important;
+    padding-top: 1.4rem !important;
+    scroll-margin-top: 4.5rem;
   }
 }
 
@@ -1801,10 +1800,28 @@ main {
     -webkit-backdrop-filter: blur(6px) saturate(135%) !important;
   }
 
+  /* Uniform Left-Aligned Section Tags Across Every Mobile Section */
+  .section-tag-wrap,
+  .works-tag-wrap {
+    gap: 0.65rem !important;
+  }
+  .section-tag-wrap {
+    margin-bottom: 1.35rem !important;
+  }
+  .works-tag-wrap {
+    left: 1rem !important;
+    max-width: calc(100% - 2rem) !important;
+    margin-bottom: 0 !important;
+  }
+  .section-tag,
+  .works-tag-wrap .section-tag {
+    font-size: 0.78rem !important;
+    letter-spacing: 0.14em !important;
+  }
+
   /* Hero */
   .hero-section { padding: 6.2rem 1rem 2.6rem 1rem !important; min-height: auto; }
 
-  /* Feather-soft invisible dark scrim behind Hero text for crystal legibility over stars/galaxies */
   .hero-content::before {
     content: '';
     position: absolute;
@@ -1812,8 +1829,8 @@ main {
     border-radius: 36px;
     background: radial-gradient(
       ellipse at center,
-      rgba(2, 3, 10, 0.58) 0%,
-      rgba(2, 3, 10, 0.28) 58%,
+      rgba(2, 3, 10, 0.38) 0%,
+      rgba(2, 3, 10, 0.18) 58%,
       transparent 100%
     );
     pointer-events: none;
@@ -1824,13 +1841,13 @@ main {
     z-index: 1;
   }
   .hero-title .title-line:not(.highlight-text) {
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.88), 0 0 28px rgba(2, 3, 10, 0.95) !important;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.88), 0 0 28px rgba(2, 3, 10, 0.92) !important;
   }
   .hero-subtitle {
     font-size: 0.98rem !important;
     line-height: 1.62 !important;
     margin-bottom: 2rem !important;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92), 0 0 24px rgba(2, 3, 10, 0.95) !important;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.90), 0 0 22px rgba(2, 3, 10, 0.92) !important;
   }
 
   /* 1-Line Centered Availability Badge */
@@ -1861,8 +1878,8 @@ main {
   .btn-hero-secondary { background: rgba(12, 18, 38, 0.82) !important; }
   .hero-scroll { display: none; }
 
-  /* About Section — Tighter bottom transition into Works */
-  .about-section { padding: 3.2rem 1rem 1.5rem 1rem !important; scroll-margin-top: 4.5rem; }
+  /* About Section — Tight Balanced Transition into Works */
+  .about-section { padding: 2.8rem 1rem 0.8rem 1rem !important; scroll-margin-top: 4.5rem; }
   .about-grid { gap: 2.4rem !important; }
   .about-exp-pill {
     white-space: nowrap !important;
@@ -1879,7 +1896,7 @@ main {
   }
   .about-cards-grid { grid-template-columns: 1fr; gap: 1.05rem; }
 
-  /* ULTIMATE MOBILE 120 FPS BOOST: eliminate per-frame GPU blur readback over live WebGL canvas */
+  /* ULTIMATE MOBILE 120 FPS BOOST: zero per-frame GPU blur readback over live WebGL canvas */
   .about-card,
   .service-card,
   .process-card,
@@ -1909,13 +1926,13 @@ main {
     will-change: auto !important;
   }
 
-  /* Services Mobile */
-  .services-section { padding: 2.2rem 1rem 3.2rem 1rem !important; scroll-margin-top: 4.5rem; }
+  /* Services Mobile — Keeps tight Works->Services exit padding-top: 1.4rem */
+  .services-section { padding: 1.4rem 1rem 2.8rem 1rem !important; scroll-margin-top: 4.5rem; }
   .services-grid { grid-template-columns: 1fr !important; gap: 1.15rem !important; perspective: none !important; }
   .service-card { padding: 1.85rem 1.4rem !important; }
 
-  /* Process Mobile — Exact Screenshot 1 Pointed Butterfly Cusps along Left Lane */
-  .process-section { padding: 3.2rem 1rem !important; scroll-margin-top: 4.5rem; }
+  /* Process Mobile — Exact Pointed Butterfly Cusps along Left Lane */
+  .process-section { padding: 2.8rem 1rem !important; scroll-margin-top: 4.5rem; }
   .process-header { margin-bottom: 2.2rem !important; }
   .process-s-flow-wrap { position: relative !important; width: 100% !important; }
   .process-s-svg {
@@ -1965,14 +1982,14 @@ main {
   }
 
   /* FAQ Mobile */
-  .faq-section { padding: 3.2rem 1rem !important; scroll-margin-top: 4.5rem; }
+  .faq-section { padding: 2.8rem 1rem !important; scroll-margin-top: 4.5rem; }
   .faq-question { padding: 1.25rem 1.25rem !important; font-size: 0.98rem !important; gap: 0.9rem !important; }
   .faq-answer { padding: 0 1.25rem !important; }
   .faq-item.is-open .faq-answer { padding-bottom: 1.35rem !important; }
 
   /* Contact Section — Zero Right-Edge Overflow + Responsive Email/Copy */
   .contact-section {
-    padding: 5.5rem 1rem 3rem 1rem !important;
+    padding: 5.2rem 1rem 2.6rem 1rem !important;
     scroll-margin-top: 4.5rem !important;
   }
   .contact-header {
