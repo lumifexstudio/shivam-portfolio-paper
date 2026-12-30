@@ -1,13 +1,14 @@
 /* ==========================================================================
    LUMIFEX — MASTER ASTRONOMICAL UNIVERSE (ENDLESS FORWARD WARP)
    Developer: Shivam Mishra
-   Mobile: Pure Lush 120FPS Star Tunnel | Desktop: Full 10/10 Cosmos
+   Mobile: Direct-Scanout Fast WebGL + Sprite Stars + FOV Warp | Desktop: 10/10
    ========================================================================== */
 
 import * as THREE from 'three';
 
 import {
   StarShader,
+  MobileStarShader,
   GalaxyShader,
   PlanetShader,
   RingShader,
@@ -86,6 +87,7 @@ export class Universe {
     this.targetScrollProgress = 0;
     this.scrollVelocity = 0;
     this.dampedVelocity = 0;
+    this.currentFov = 55;
 
     this.mouseX = 0;
     this.mouseY = 0;
@@ -111,27 +113,28 @@ export class Universe {
     this.camera.position.set(0, 0, 900);
     this.camera.lookAt(0, 0, 0);
 
+    // Mobile: alpha:false & depth:false unlock opaque hardware direct-scanout fast path!
+    // Desktop: keeps alpha:true & depth:true 100% untouched!
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: false,
       powerPreference: 'high-performance',
-      alpha: true,
-      depth: true,
+      alpha: !this.isMobileInit,
+      depth: !this.isMobileInit,
       stencil: false
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.setClearColor(0x02030a, 1.0);
-    // Crisp 1.05 DPR on mobile for razor-sharp twinkling stars without heavy Retina load
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobileInit ? 1.05 : 1.5));
+    this.renderer.setPixelRatio(this.isMobileInit ? 1.0 : Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
 
     this.starTexture = this.createRoundStarSprite();
 
-    // 1. Rich Volumetric Star Tunnel (dense & crisp on both mobile and desktop)
+    // 1. Volumetric Star Tunnel (Mobile uses fast MobileStarShader sprite; Desktop keeps StarShader)
     this.buildVolumetricStars();
 
-    // 2. Cosmic Landmarks (only allocated on desktop for maximum phone smoothness & memory savings)
+    // 2. Cosmic Landmarks & Live Nebula Shader (Desktop only; mobile uses zero-cost CSS nebula glow)
     if (!this.isMobileInit) {
       this.buildHubbleGalaxies();
       this.buildDeepFieldEllipticals();
@@ -139,10 +142,10 @@ export class Universe {
       this.buildSaturnAndRings();
       this.buildEarthAndMoon();
       this.buildIcyComet();
+      this.buildAmbientNebula();
     }
 
-    // 3. Shared Atmosphere: Subtle Nebula, Dust Tunnel & Shooting Stars
-    this.buildAmbientNebula();
+    // 3. Shared Atmosphere: Dust Tunnel & Shooting Stars
     this.buildDustMotes();
     this.buildMeteors();
 
@@ -156,7 +159,7 @@ export class Universe {
   }
 
   createRoundStarSprite() {
-    const size = this.isMobileInit ? 96 : 168;
+    const size = this.isMobileInit ? 64 : 168;
     const c = document.createElement('canvas');
     c.width = size;
     c.height = size;
@@ -180,34 +183,34 @@ export class Universe {
     const m = this.isMobileInit;
     const layers = [
       {
-        count: m ? 6500 : UNIVERSE_SETTINGS.farStarsCount,
-        sizeMin: 1.9,
-        sizeMax: 2.1,
+        count: m ? 3600 : UNIVERSE_SETTINGS.farStarsCount,
+        sizeMin: m ? 2.4 : 1.9,
+        sizeMax: m ? 2.8 : 2.1,
         isNear: 0.0,
-        radiusMax: 3200,
+        radiusMax: m ? 2500 : 3200,
         zMin: -3400,
         zMax: 1100,
-        brightnessMult: 1.15
+        brightnessMult: m ? 1.28 : 1.1
       },
       {
-        count: m ? 2200 : UNIVERSE_SETTINGS.midStarsCount,
-        sizeMin: 3.5,
-        sizeMax: 4.0,
+        count: m ? 1250 : UNIVERSE_SETTINGS.midStarsCount,
+        sizeMin: m ? 4.2 : 3.5,
+        sizeMax: m ? 4.9 : 4.0,
         isNear: 0.0,
-        radiusMax: 2100,
+        radiusMax: m ? 1650 : 2100,
         zMin: -3100,
         zMax: 1000,
-        brightnessMult: 1.48
+        brightnessMult: m ? 1.62 : 1.45
       },
       {
-        count: m ? 280 : UNIVERSE_SETTINGS.nearStarsCount,
-        sizeMin: 5.9,
-        sizeMax: 8.5,
+        count: m ? 200 : UNIVERSE_SETTINGS.nearStarsCount,
+        sizeMin: m ? 6.5 : 5.9,
+        sizeMax: m ? 9.0 : 8.5,
         isNear: 1.0,
-        radiusMax: 1300,
+        radiusMax: m ? 1050 : 1300,
         zMin: -2800,
         zMax: 950,
-        brightnessMult: 1.85
+        brightnessMult: m ? 1.95 : 1.8
       }
     ];
 
@@ -217,7 +220,7 @@ export class Universe {
       const sizes = new Float32Array(cfg.count);
       const colors = new Float32Array(cfg.count * 3);
       const twinkles = new Float32Array(cfg.count * 2);
-      const isNear = new Float32Array(cfg.count);
+      const isNear = m ? null : new Float32Array(cfg.count);
 
       for (let i = 0; i < cfg.count; i++) {
         const i3 = i * 3;
@@ -241,27 +244,44 @@ export class Universe {
 
         twinkles[i2] = Math.random() * Math.PI * 2;
         twinkles[i2 + 1] = 0.6 + Math.random() * 2.2;
-        isNear[i] = cfg.isNear;
+        if (isNear) isNear[i] = cfg.isNear;
       }
 
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
       geo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
       geo.setAttribute('aTwinkle', new THREE.BufferAttribute(twinkles, 2));
-      geo.setAttribute('aIsNear', new THREE.BufferAttribute(isNear, 1));
+      if (isNear) {
+        geo.setAttribute('aIsNear', new THREE.BufferAttribute(isNear, 1));
+      }
 
-      const mat = new THREE.ShaderMaterial({
-        vertexShader: StarShader.vertexShader,
-        fragmentShader: StarShader.fragmentShader,
-        uniforms: {
-          uTime: { value: 0 },
-          uPixelRatio: { value: this.renderer.getPixelRatio() },
-          uVelocity: { value: 0 }
-        },
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        transparent: true
-      });
+      const mat = m
+        ? new THREE.ShaderMaterial({
+            vertexShader: MobileStarShader.vertexShader,
+            fragmentShader: MobileStarShader.fragmentShader,
+            uniforms: {
+              uTime: { value: 0 },
+              uPixelRatio: { value: this.renderer.getPixelRatio() },
+              uVelocity: { value: 0 },
+              uMap: { value: this.starTexture }
+            },
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            depthTest: false,
+            transparent: true
+          })
+        : new THREE.ShaderMaterial({
+            vertexShader: StarShader.vertexShader,
+            fragmentShader: StarShader.fragmentShader,
+            uniforms: {
+              uTime: { value: 0 },
+              uPixelRatio: { value: this.renderer.getPixelRatio() },
+              uVelocity: { value: 0 }
+            },
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            transparent: true
+          });
 
       const pts = new THREE.Points(geo, mat);
       this.scene.add(pts);
@@ -568,7 +588,7 @@ export class Universe {
       fragmentShader: NebulaShader.fragmentShader,
       uniforms: {
         uTime: { value: 0 },
-        uIntensity: { value: this.isMobileInit ? 0.24 : UNIVERSE_SETTINGS.nebulaIntensity },
+        uIntensity: { value: UNIVERSE_SETTINGS.nebulaIntensity },
         uColorTeal: { value: new THREE.Color(UNIVERSE_SETTINGS.colorTeal) },
         uColorBlue: { value: new THREE.Color(UNIVERSE_SETTINGS.colorBlue) },
         uColorMagenta: { value: new THREE.Color(UNIVERSE_SETTINGS.colorMagenta) }
@@ -585,7 +605,7 @@ export class Universe {
   }
 
   buildDustMotes() {
-    const count = this.isMobileInit ? 700 : 1100;
+    const count = this.isMobileInit ? 550 : 1100;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
 
@@ -600,9 +620,10 @@ export class Universe {
       size: 2.0,
       color: 0x93c5fd,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.30,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
+      depthTest: !this.isMobileInit,
       map: this.starTexture
     });
 
@@ -671,7 +692,6 @@ export class Universe {
     });
   }
 
-  // Deep-space fly-through path so scrolling dives straight through the stars
   initCameraFlyThrough() {
     const points = [
       new THREE.Vector3(0, 0, 900),
@@ -711,10 +731,13 @@ export class Universe {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const isMobile = this.isMobileViewport();
-    const dpr = Math.min(window.devicePixelRatio, isMobile ? 1.05 : 1.5);
+    const dpr = isMobile ? 1.0 : Math.min(window.devicePixelRatio, 1.5);
 
     this.camera.aspect = w / h;
-    this.camera.fov = 55;
+    if (!isMobile) {
+      this.camera.fov = 55;
+      this.currentFov = 55;
+    }
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(w, h);
@@ -731,14 +754,10 @@ export class Universe {
       }
     });
 
-    if (this.nebulaMesh && this.nebulaMesh.material.uniforms.uIntensity) {
-      this.nebulaMesh.material.uniforms.uIntensity.value = isMobile ? 0.24 : UNIVERSE_SETTINGS.nebulaIntensity;
-    }
-
-    // Pure clean stars on phone; full glorious galaxies/planets/comet on desktop
     if (this.saturnGroup) this.saturnGroup.visible = !isMobile;
     if (this.earthGroup) this.earthGroup.visible = !isMobile;
     if (this.cometMesh) this.cometMesh.visible = !isMobile;
+    if (this.nebulaMesh) this.nebulaMesh.visible = !isMobile;
     if (this.galaxies.length > 0) {
       this.galaxies.forEach((g) => {
         if (g.mesh) g.mesh.visible = !isMobile;
@@ -767,14 +786,23 @@ export class Universe {
     const elapsedTime = this.clock.getElapsedTime();
     const isMobile = this.isMobileViewport();
 
-    // Smooth camera dive into deep space + natural hyperspace velocity decay
-    const damp = 1.0 - Math.exp(-dt * (isMobile ? 4.2 : UNIVERSE_SETTINGS.cameraDamping));
+    const damp = 1.0 - Math.exp(-dt * (isMobile ? 4.5 : UNIVERSE_SETTINGS.cameraDamping));
     this.scrollProgress += (this.targetScrollProgress - this.scrollProgress) * damp;
     this.dampedVelocity += (this.scrollVelocity - this.dampedVelocity) * damp;
     this.scrollVelocity *= Math.pow(0.84, dt * 60);
 
     this.mouseX += (this.targetMouseX - this.mouseX) * 0.045;
     this.mouseY += (this.targetMouseY - this.mouseY) * 0.045;
+
+    // Mobile-only Dynamic Camera FOV Hyperspace Warp (0.001ms cost, pure star-dive feel!)
+    if (isMobile) {
+      const targetFov = 55 + Math.min(7.5, Math.abs(this.dampedVelocity) * 1.15);
+      if (Math.abs(targetFov - this.currentFov) > 0.05) {
+        this.currentFov += (targetFov - this.currentFov) * Math.min(1, dt * 7.5);
+        this.camera.fov = this.currentFov;
+        this.camera.updateProjectionMatrix();
+      }
+    }
 
     if (this.cameraPath) {
       const p = this.cameraPath.getPointAt(this.scrollProgress);
@@ -796,7 +824,6 @@ export class Universe {
       this.camera.rotation.z = -this.mouseX * THREE.MathUtils.degToRad(isMobile ? 0.5 : 2.0);
     }
 
-    // Star shader warp surge on scroll
     const warpVel = this.dampedVelocity * UNIVERSE_SETTINGS.warpStrength;
     this.starLayers.forEach((layer) => {
       layer.material.uniforms.uTime.value = elapsedTime;
@@ -825,10 +852,10 @@ export class Universe {
       if (this.cometMesh) {
         this.cometMesh.position.y = Math.sin(elapsedTime * 0.15) * 12;
       }
-    }
 
-    if (this.nebulaMesh) {
-      this.nebulaMesh.material.uniforms.uTime.value = elapsedTime;
+      if (this.nebulaMesh) {
+        this.nebulaMesh.material.uniforms.uTime.value = elapsedTime;
+      }
     }
 
     if (this.dustMesh) {
