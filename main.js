@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Mobile Sticky Card Stack (Zero-Tap-Bounce) + Desktop S-Curve + Warp Stars
+   Locked Mobile Sticky Deck + Auto-Grow Form + Ideal Works Gap + Desktop 10/10
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -313,7 +313,7 @@ window.addEventListener('resize', () => {
 })();
 
 // ==========================================================================
-// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (DESKTOP DEPTH-TUCK ON MOBILE)
+// 4. VISUVATE 3D HELICAL STAIRCASE & PINNING (IDEAL MOBILE TOP GAP)
 // ==========================================================================
 (function initVisuvateHelix() {
   function setupHelix() {
@@ -345,7 +345,8 @@ window.addEventListener('resize', () => {
           radiusX: Math.min(108, vw * 0.25),
           radiusZ: Math.min(190, Math.round(vw * 0.46)),
           stepHeight: Math.min(182, Math.max(162, Math.round(vh * 0.22))),
-          topOffset: -18,
+          // Pulls first card closer to "SELECTED WORKS & PROTOTYPES" for ideal editorial spacing
+          topOffset: -52,
           rotYFactor: 0.36,
           rotX: 4,
           rotZFactor: -2.5,
@@ -825,7 +826,7 @@ window.addEventListener('resize', () => {
 })();
 
 // ==========================================================================
-// 7. PROCESS WORKFLOW (MOBILE: ULTRA-LIGHT STICKY DECK | DESKTOP: S-CURVE)
+// 7. PROCESS WORKFLOW (MOBILE: LOCKED STICKY DECK | DESKTOP: S-CURVE)
 // ==========================================================================
 (function initProcessWorkflow() {
   function setupProcess() {
@@ -839,8 +840,8 @@ window.addEventListener('resize', () => {
     if (!wrap || !svg || !pathGuide || !pathActive || !arrow || nodes.length < 4) return;
 
     // ------------------------------------------------------------------
-    // MOBILE: Native GPU-Composited Sticky Stacked Cards (Zero SVG Lag!)
-    // Active cyan border automatically highlights the current top card.
+    // MOBILE: Locked Native Sticky Stacked Deck (all 4 stick at top: 4.9rem
+    // with CSS translateY offsets so they ALWAYS lock together & unstack cleanly!)
     // ------------------------------------------------------------------
     if (window.innerWidth <= 768) {
       pathGuide.setAttribute('d', '');
@@ -859,10 +860,15 @@ window.addEventListener('resize', () => {
       let ticking = false;
       const updateActiveStackCard = () => {
         ticking = false;
+        const rootRem = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
+        const baseTop = 4.9 * rootRem;
+        const stepOffset = 3.3 * rootRem;
+
         let nextIdx = 0;
         for (let i = 0; i < nodeList.length; i++) {
-          const stickyTop = parseFloat(window.getComputedStyle(nodeList[i]).top) || 80;
-          if (nodeList[i].getBoundingClientRect().top <= stickyTop + 28) {
+          // getBoundingClientRect().top includes the CSS translateY(i * 3.3rem) offset
+          const dockedTop = baseTop + i * stepOffset;
+          if (nodeList[i].getBoundingClientRect().top <= dockedTop + 26) {
             nextIdx = i;
           }
         }
@@ -878,6 +884,8 @@ window.addEventListener('resize', () => {
           requestAnimationFrame(updateActiveStackCard);
         }
       }, { passive: true });
+      window.addEventListener('resize', updateActiveStackCard, { passive: true });
+      window.addEventListener('load', updateActiveStackCard, { passive: true });
 
       updateActiveStackCard();
       return;
@@ -1148,7 +1156,7 @@ window.addEventListener('resize', () => {
 })();
 
 // ==========================================================================
-// 10. 100% DIRECT WORKING CONTACT & 1-CLICK COPY EMAIL UTILITY
+// 10. DIRECT WORKING CONTACT, 1-CLICK COPY & AUTO-GROW TEXTAREA
 // ==========================================================================
 (function initDirectContact() {
   function setupContact() {
@@ -1193,6 +1201,24 @@ window.addEventListener('resize', () => {
           showCopied();
         }
       });
+    }
+
+    // Smooth auto-grow project description textarea (replaces ugly corner drag handle)
+    const messageInput = document.getElementById('client-message');
+    if (messageInput) {
+      const autoGrow = () => {
+        const prevH = messageInput.offsetHeight;
+        messageInput.style.height = 'auto';
+        const maxH = 260;
+        const nextH = Math.min(maxH, Math.max(112, messageInput.scrollHeight));
+        messageInput.style.height = `${nextH}px`;
+        messageInput.style.overflowY = messageInput.scrollHeight > maxH ? 'auto' : 'hidden';
+        if (Math.abs(nextH - prevH) > 2) {
+          refreshMaxScroll();
+        }
+      };
+      messageInput.addEventListener('input', autoGrow);
+      autoGrow();
     }
 
     window.submitTransmission = function () {
