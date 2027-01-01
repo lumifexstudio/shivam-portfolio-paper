@@ -2,7 +2,7 @@
    LUMIFEX — MASTER STYLESHEET (FINAL 10/10 DESKTOP + MOBILE 120FPS SUITE)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Static About Column + Zero-Flicker Nav Hover + Mobile Sticky Deck Final
+   Brand Logo Mark + Static About Column + Zero-Flicker Nav + Sticky Deck
    ========================================================================== */
 
 :root {
@@ -190,6 +190,27 @@ html, body {
   flex-shrink: 0;
 }
 
+.brand-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  border: 1px solid rgba(56, 189, 248, 0.30);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.24);
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.3s ease,
+              border-color 0.3s ease;
+}
+
+.site-header.is-scrolled .brand-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
 .brand-name {
   font-family: var(--font-sans);
   font-size: 1.18rem;
@@ -204,7 +225,7 @@ html, body {
 }
 
 .site-header.is-scrolled .nav-container {
-  max-width: 760px !important;
+  max-width: 780px !important;
   justify-content: space-between;
   gap: 1.4rem;
   padding: 0.45rem 0.6rem 0.45rem 1.4rem;
@@ -1574,6 +1595,10 @@ main {
    ========================================================================== */
 @media (hover: hover) and (pointer: fine) {
   .nav-brand:hover { opacity: 0.88; }
+  .nav-brand:hover .brand-logo {
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.42);
+  }
 
   .btn-connect:hover::after,
   .btn-hero-primary:hover::after {
@@ -1812,6 +1837,7 @@ main {
   /* Navigation */
   .site-header { padding: 0 0.8rem !important; top: 0.8rem !important; }
   .nav-links { display: none; }
+  .brand-logo { width: 24px; height: 24px; border-radius: 6px; }
   .site-header.is-scrolled { top: 0.55rem !important; padding: 0 0.65rem !important; }
   .site-header.is-scrolled .nav-container {
     padding: 0.38rem 0.45rem 0.38rem 1rem !important;
