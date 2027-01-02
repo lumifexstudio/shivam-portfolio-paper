@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Locked Mobile Sticky Deck + Zero-Hitch Compositor Hero Blur-In + Budget Field
+   Locked Mobile Sticky Deck + Zero-Hitch Compositor Hero Blur-In + Web3Forms
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -1320,97 +1320,138 @@ window.addEventListener('resize', () => {
 })();
 
 // ==========================================================================
-// 10. DIRECT WORKING CONTACT, 1-CLICK COPY, BUDGET & AUTO-GROW TEXTAREA
+// 10. WEB3FORMS DIRECT INQUIRY, CONFIRMATION CARD & AUTO-GROW TEXTAREA
 // ==========================================================================
 (function initDirectContact() {
   function setupContact() {
-    const copyMailBtn = document.getElementById('btn-copy-mail');
-    const copyText = document.getElementById('copy-btn-text');
-
-    if (copyMailBtn && copyText) {
-      copyMailBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const email = 'lumifexstudio@gmail.com';
-        const showCopied = () => {
-          copyText.textContent = 'Copied! ✓';
-          copyMailBtn.style.background = '#10b981';
-          copyMailBtn.style.borderColor = '#10b981';
-
-          setTimeout(() => {
-            copyText.textContent = 'Copy';
-            copyMailBtn.style.background = '';
-            copyMailBtn.style.borderColor = '';
-          }, 2200);
-        };
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(email).then(showCopied).catch(() => {
-            const temp = document.createElement('input');
-            temp.value = email;
-            document.body.appendChild(temp);
-            temp.select();
-            try { document.execCommand('copy'); } catch (_) {}
-            document.body.removeChild(temp);
-            showCopied();
-          });
-        } else {
-          const temp = document.createElement('input');
-          temp.value = email;
-          document.body.appendChild(temp);
-          temp.select();
-          try { document.execCommand('copy'); } catch (_) {}
-          document.body.removeChild(temp);
-          showCopied();
-        }
-      });
-    }
-
-    // Smooth auto-grow project description textarea (replaces ugly corner drag handle)
+    const form = document.getElementById('contact-form');
+    const feedback = document.getElementById('form-feedback');
+    const submitBtn = document.getElementById('btn-send-transmission');
+    const successCard = document.getElementById('form-success-card');
+    const successText = document.getElementById('form-success-text');
+    const sendAnotherBtn = document.getElementById('btn-send-another');
     const messageInput = document.getElementById('client-message');
+
+    // Smooth auto-grow project description textarea
+    const autoGrow = () => {
+      if (!messageInput) return;
+      const prevH = messageInput.offsetHeight;
+      messageInput.style.height = 'auto';
+      const maxH = 260;
+      const nextH = Math.min(maxH, Math.max(112, messageInput.scrollHeight));
+      messageInput.style.height = `${nextH}px`;
+      messageInput.style.overflowY = messageInput.scrollHeight > maxH ? 'auto' : 'hidden';
+      if (Math.abs(nextH - prevH) > 2) {
+        refreshMaxScroll();
+      }
+    };
+
     if (messageInput) {
-      const autoGrow = () => {
-        const prevH = messageInput.offsetHeight;
-        messageInput.style.height = 'auto';
-        const maxH = 260;
-        const nextH = Math.min(maxH, Math.max(112, messageInput.scrollHeight));
-        messageInput.style.height = `${nextH}px`;
-        messageInput.style.overflowY = messageInput.scrollHeight > maxH ? 'auto' : 'hidden';
-        if (Math.abs(nextH - prevH) > 2) {
-          refreshMaxScroll();
-        }
-      };
       messageInput.addEventListener('input', autoGrow);
       autoGrow();
     }
 
-    window.submitTransmission = function () {
-      const feedback = document.getElementById('form-feedback');
-      const submitBtn = document.getElementById('btn-send-transmission');
+    const syncScrollHeight = () => {
+      refreshMaxScroll();
+      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+    };
+
+    const showFallbackError = (message) => {
+      if (feedback) {
+        feedback.style.color = '#fb7185';
+        feedback.innerHTML = `${message} <a href="mailto:lumifexstudio@gmail.com" class="form-fallback-link">Email directly</a> or <a href="https://wa.me/919899452192" target="_blank" rel="noopener noreferrer" class="form-fallback-link">WhatsApp ↗</a>`;
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Send Project Message ✦</span>';
+      }
+    };
+
+    if (sendAnotherBtn && form && successCard) {
+      sendAnotherBtn.addEventListener('click', () => {
+        successCard.hidden = true;
+        form.hidden = false;
+        if (feedback) feedback.textContent = '';
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<span>Send Project Message ✦</span>';
+        }
+        autoGrow();
+        syncScrollHeight();
+      });
+    }
+
+    window.submitTransmission = async function () {
+      if (!form || !feedback || !submitBtn) return;
+
+      const accessKeyEl = document.getElementById('web3forms-key');
+      const accessKey = accessKeyEl ? accessKeyEl.value.trim() : '';
       const name = document.getElementById('client-name').value.trim();
       const email = document.getElementById('client-email').value.trim();
       const budgetEl = document.getElementById('client-budget');
       const budget = budgetEl ? budgetEl.value.trim() : '';
-      const msg = document.getElementById('client-message').value.trim();
+      const msg = messageInput ? messageInput.value.trim() : '';
 
-      if (!feedback || !submitBtn) return;
+      if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+        showFallbackError('Form setup pending — please');
+        return;
+      }
 
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span>Opening Mail Client...</span>';
+      submitBtn.innerHTML = '<span>Sending Message...</span>';
+      feedback.textContent = '';
 
-      const budgetLine = budget ? `\nEstimated Budget: ${budget}` : '';
-      const subject = `Project Inquiry from ${name}`;
-      const body = `${msg}\n\nClient Email: ${email}${budgetLine}`;
-      const mailtoUrl = `mailto:lumifexstudio@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailtoUrl;
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            access_key: accessKey,
+            from_name: 'Lumifex Studio Portfolio',
+            subject: `New Project Inquiry from ${name}`,
+            name,
+            email,
+            replyto: email,
+            budget: budget || 'Not specified',
+            message: msg
+          })
+        });
 
-      setTimeout(() => {
-        feedback.style.color = '#38bdf8';
-        feedback.textContent = 'Transmission opened! Looking forward to your email.';
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>Message Sent ✦</span>';
-      }, 800);
+        const data = await res.json();
+
+        if (res.ok && data && data.success) {
+          const firstName = name.split(/\s+/)[0] || '';
+          if (successText) {
+            successText.textContent = `Thanks${firstName ? `, ${firstName}` : ''}! I've received your project details and usually reply within 1–2 hours.`;
+          }
+          form.reset();
+          autoGrow();
+
+          if (successCard) {
+            form.hidden = true;
+            successCard.hidden = false;
+            if (typeof gsap !== 'undefined') {
+              gsap.fromTo(
+                successCard,
+                { opacity: 0, y: 14, scale: 0.98 },
+                { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'power2.out', clearProps: 'transform' }
+              );
+            }
+          } else {
+            feedback.style.color = '#34d399';
+            feedback.textContent = "Message received! I'll reply within 1–2 hours.";
+            submitBtn.innerHTML = '<span>Message Received ✓</span>';
+          }
+          syncScrollHeight();
+        } else {
+          showFallbackError('Could not send right now. Please');
+        }
+      } catch (_) {
+        showFallbackError('Network issue. Please');
+      }
     };
   }
 
