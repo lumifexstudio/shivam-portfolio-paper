@@ -2,7 +2,7 @@
    LUMIFEX — MASTER STYLESHEET (FINAL 10/10 DESKTOP + MOBILE 120FPS SUITE)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Signature Gradient L Wordmark + Static About + Zero-Flicker Nav + Sticky Deck
+   Zero-Hitch Compositor Hero Blur-In + Static About + Zero-Flicker Nav + Sticky Deck
    ========================================================================== */
 
 :root {
@@ -110,16 +110,68 @@ html, body {
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 8px 28px rgba(0, 0, 0, 0.72);
 }
 
-/* Clean compositing without permanent parent filter layers that cause post-reveal glow snap */
-.hero-title,
+/* Clean compositing without nested parent layer over pre-promoted .hero-title .title-line */
 .about-headline,
 .services-headline,
 .process-headline,
 .faq-headline,
 .contact-headline {
-  will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+}
+
+/* Desktop Hero Pure GPU Compositor Blur-In (zero JS contention, zero teardown snap!) */
+@media (min-width: 769px) {
+  .hero-title .title-line {
+    will-change: transform, opacity, filter;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.985);
+    filter: blur(13px);
+  }
+
+  .hero-title .title-line.highlight-text {
+    filter: blur(13px) drop-shadow(0px 4px 20px rgba(56, 189, 248, 0.35));
+  }
+
+  .hero-title.is-hero-revealed .title-line {
+    animation: heroLineBlurIn 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .hero-title.is-hero-revealed .title-line:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+
+  .hero-title.is-hero-revealed .title-line.highlight-text {
+    animation: heroHighlightBlurIn 0.96s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+  }
+}
+
+@keyframes heroLineBlurIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.985);
+    filter: blur(13px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes heroHighlightBlurIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.985);
+    filter: blur(13px) drop-shadow(0px 4px 20px rgba(56, 189, 248, 0.35));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px) drop-shadow(0px 4px 20px rgba(56, 189, 248, 0.35));
+  }
 }
 
 /* Precision Kinetic Word-Roll Overflow Mask */
@@ -2198,4 +2250,14 @@ main {
   .exp-dot, .scroll-pill, .hero-badge-dot, .brand-dot, .card-status-chip.chip-live::before { animation: none; }
   .nav-item, .nav-item::after, .btn-connect::after, .btn-hero-primary::after { transition: none !important; }
   .nav-item:hover, .nav-item:focus-visible { transform: none; }
+  .hero-title .title-line,
+  .hero-title .title-line.highlight-text {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+  }
+  .hero-title .title-line.highlight-text {
+    filter: drop-shadow(0px 4px 20px rgba(56, 189, 248, 0.35)) !important;
+  }
 }
