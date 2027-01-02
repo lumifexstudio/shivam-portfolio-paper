@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Locked Mobile Sticky Deck + Auto-Grow Form + Ideal Works Gap + Desktop 10/10
+   Locked Mobile Sticky Deck + Auto-Grow Form + Ideal Works Gap + Zero-Lag Desktop
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -557,7 +557,7 @@ window.addEventListener('resize', () => {
 })();
 
 // ==========================================================================
-// 5. MASTER TYPOGRAPHY (SEAMLESS BLUR-IN + SYNCED GLOW + KINETIC WORD-ROLL)
+// 5. MASTER TYPOGRAPHY (LIGHT 6PX BLUR-IN + ZERO-LAG CACHED GLOW + WORD-ROLL)
 // ==========================================================================
 (function initGuaranteedTypography() {
   function startTypography() {
@@ -571,11 +571,9 @@ window.addEventListener('resize', () => {
     gsap.registerPlugin(ScrollTrigger);
 
     const isMobile = window.innerWidth <= 768;
-    const GLOW_FROM = 'drop-shadow(0px 4px 20px rgba(56, 189, 248, 0))';
-    const GLOW_TO = 'drop-shadow(0px 4px 20px rgba(56, 189, 248, 0.35))';
 
-    // Seamless desktop heading blur-in: syncs .highlight-text drop-shadow so glow NEVER pops after landing
-    function runDesktopBlurHeading(container, { duration = 0.92, stagger = 0.11, delay = 0.12, yOffset = 30, useScroll = false } = {}) {
+    // Fast GPU heading entrance: NO per-frame drop-shadow re-blurring (eliminates stutter & glow pop!)
+    function runDesktopBlurHeading(container, { duration = 0.72, stagger = 0.10, delay = 0.20, yOffset = 24, useScroll = false } = {}) {
       const lines = container.querySelectorAll('.title-line');
       const targets = lines.length > 0 ? Array.from(lines) : [container];
 
@@ -588,37 +586,35 @@ window.addEventListener('resize', () => {
       targets.forEach((el, idx) => {
         const startAt = idx * stagger;
         const isHighlightSelf = el.classList.contains('highlight-text');
-        const childHighlights = isHighlightSelf ? [] : Array.from(el.querySelectorAll('.highlight-text'));
 
-        tl.fromTo(
-          el,
-          {
-            opacity: 0,
-            y: yOffset,
-            scale: 0.985,
-            filter: isHighlightSelf ? `blur(14px) ${GLOW_FROM}` : 'blur(14px)'
-          },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            filter: isHighlightSelf ? `blur(0px) ${GLOW_TO}` : 'blur(0px)',
-            duration,
-            ease: 'power2.out',
-            onComplete: () => gsap.set(el, { clearProps: 'transform,filter' })
-          },
-          startAt
-        );
-
-        if (childHighlights.length > 0) {
+        if (isHighlightSelf) {
+          // Pure GPU opacity/transform glide — keeps CSS drop-shadow cached with 0 stutter & 0 snap
           tl.fromTo(
-            childHighlights,
-            { filter: GLOW_FROM },
+            el,
+            { opacity: 0, y: yOffset, scale: 0.982 },
             {
-              filter: GLOW_TO,
+              opacity: 1,
+              y: 0,
+              scale: 1,
               duration,
               ease: 'power2.out',
-              onComplete: () => gsap.set(childHighlights, { clearProps: 'filter' })
+              onComplete: () => gsap.set(el, { clearProps: 'transform' })
+            },
+            startAt
+          );
+        } else {
+          // Lightweight 6px blur-in (6x cheaper than 18px; crisp & velvety over live WebGL)
+          tl.fromTo(
+            el,
+            { opacity: 0, y: yOffset, scale: 0.985, filter: 'blur(6px)' },
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              filter: 'blur(0px)',
+              duration,
+              ease: 'power2.out',
+              onComplete: () => gsap.set(el, { clearProps: 'transform,filter' })
             },
             startAt
           );
@@ -680,10 +676,10 @@ window.addEventListener('resize', () => {
           opacity: 1,
           y: 0,
           ...(isMobile ? {} : { scale: 1 }),
-          duration: isMobile ? 0.55 : 0.68,
-          delay: 0.06,
+          duration: isMobile ? 0.55 : 0.62,
+          delay: isMobile ? 0.08 : 0.12,
           ease: 'power2.out',
-          onComplete: () => gsap.set(heroBadge, { clearProps: 'transform,filter' })
+          onComplete: () => gsap.set(heroBadge, { clearProps: 'transform' })
         }
       );
     }
@@ -709,10 +705,10 @@ window.addEventListener('resize', () => {
         );
       } else {
         runDesktopBlurHeading(heroTitle, {
-          duration: 0.92,
-          stagger: 0.11,
-          delay: 0.12,
-          yOffset: 30,
+          duration: 0.72,
+          stagger: 0.10,
+          delay: 0.20,
+          yOffset: 24,
           useScroll: false
         });
       }
@@ -725,9 +721,9 @@ window.addEventListener('resize', () => {
         {
           opacity: 1,
           y: '0%',
-          duration: isMobile ? 0.58 : 0.78,
-          stagger: isMobile ? 0.01 : 0.015,
-          delay: isMobile ? 0.38 : 0.34,
+          duration: isMobile ? 0.58 : 0.70,
+          stagger: isMobile ? 0.01 : 0.013,
+          delay: isMobile ? 0.38 : 0.38,
           ease: isMobile ? 'power3.out' : 'power2.out',
           onComplete: () => gsap.set(heroSubWords, { clearProps: 'transform,opacity' })
         }
@@ -742,9 +738,9 @@ window.addEventListener('resize', () => {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: isMobile ? 0.65 : 0.62,
+          duration: isMobile ? 0.65 : 0.58,
           stagger: 0.09,
-          delay: isMobile ? 0.56 : 0.50,
+          delay: isMobile ? 0.56 : 0.52,
           ease: isMobile ? 'power3.out' : 'power2.out',
           onComplete: () => gsap.set(heroButtons, { clearProps: 'transform,opacity' })
         }
@@ -758,8 +754,8 @@ window.addEventListener('resize', () => {
         {
           opacity: 0.7,
           y: 0,
-          duration: 0.65,
-          delay: isMobile ? 0.85 : 0.78,
+          duration: 0.60,
+          delay: isMobile ? 0.85 : 0.76,
           ease: 'power2.out',
           onComplete: () => gsap.set(heroScroll, { clearProps: 'transform,opacity' })
         }
@@ -799,9 +795,9 @@ window.addEventListener('resize', () => {
           );
         } else {
           runDesktopBlurHeading(headlineEl, {
-            duration: 0.88,
-            stagger: 0.10,
-            yOffset: 28,
+            duration: 0.70,
+            stagger: 0.09,
+            yOffset: 22,
             useScroll: true
           });
         }
@@ -825,8 +821,8 @@ window.addEventListener('resize', () => {
             },
             opacity: 1,
             y: '0%',
-            duration: isMobile ? 0.55 : 0.74,
-            stagger: isMobile ? 0.008 : 0.014,
+            duration: isMobile ? 0.55 : 0.70,
+            stagger: isMobile ? 0.008 : 0.013,
             ease: isMobile ? 'power3.out' : 'power2.out',
             onComplete: () => gsap.set(words, { clearProps: 'transform,opacity' })
           }
@@ -862,6 +858,7 @@ window.addEventListener('resize', () => {
     const isDesktop = window.innerWidth > 768;
 
     if (isDesktop) {
+      // Pure GPU 3D corner docking (no filter blur fighting backdrop-filter glass!)
       const wave1TL = gsap.timeline({
         scrollTrigger: {
           trigger: grid,
@@ -872,13 +869,13 @@ window.addEventListener('resize', () => {
 
       wave1TL
         .fromTo(cards[0],
-          { x: -75, y: -32, rotateZ: -2.2, opacity: 0, filter: 'blur(10px)' },
-          { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: 'blur(0px)', duration: 0.78, ease: 'power2.out', onComplete: () => gsap.set(cards[0], { clearProps: 'filter,transform' }) }
+          { x: -70, y: -28, rotateZ: -2.2, scale: 0.96, opacity: 0 },
+          { x: 0, y: 0, rotateZ: 0, scale: 1, opacity: 1, duration: 0.72, ease: 'power2.out', onComplete: () => gsap.set(cards[0], { clearProps: 'transform' }) }
         )
         .fromTo(cards[1],
-          { x: 75, y: -32, rotateZ: 2.2, opacity: 0, filter: 'blur(10px)' },
-          { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: 'blur(0px)', duration: 0.78, ease: 'power2.out', onComplete: () => gsap.set(cards[1], { clearProps: 'filter,transform' }) },
-          '-=0.62'
+          { x: 70, y: -28, rotateZ: 2.2, scale: 0.96, opacity: 0 },
+          { x: 0, y: 0, rotateZ: 0, scale: 1, opacity: 1, duration: 0.72, ease: 'power2.out', onComplete: () => gsap.set(cards[1], { clearProps: 'transform' }) },
+          '-=0.58'
         );
 
       const wave2TL = gsap.timeline({
@@ -891,13 +888,13 @@ window.addEventListener('resize', () => {
 
       wave2TL
         .fromTo(cards[2],
-          { x: -75, y: 32, rotateZ: -2.2, opacity: 0, filter: 'blur(10px)' },
-          { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: 'blur(0px)', duration: 0.78, ease: 'power2.out', onComplete: () => gsap.set(cards[2], { clearProps: 'filter,transform' }) }
+          { x: -70, y: 28, rotateZ: -2.2, scale: 0.96, opacity: 0 },
+          { x: 0, y: 0, rotateZ: 0, scale: 1, opacity: 1, duration: 0.72, ease: 'power2.out', onComplete: () => gsap.set(cards[2], { clearProps: 'transform' }) }
         )
         .fromTo(cards[3],
-          { x: 75, y: 32, rotateZ: 2.2, opacity: 0, filter: 'blur(10px)' },
-          { x: 0, y: 0, rotateZ: 0, opacity: 1, filter: 'blur(0px)', duration: 0.78, ease: 'power2.out', onComplete: () => gsap.set(cards[3], { clearProps: 'filter,transform' }) },
-          '-=0.62'
+          { x: 70, y: 28, rotateZ: 2.2, scale: 0.96, opacity: 0 },
+          { x: 0, y: 0, rotateZ: 0, scale: 1, opacity: 1, duration: 0.72, ease: 'power2.out', onComplete: () => gsap.set(cards[3], { clearProps: 'transform' }) },
+          '-=0.58'
         );
     } else {
       cards.forEach((card) => {
@@ -1103,8 +1100,9 @@ window.addEventListener('resize', () => {
     }, { passive: true });
 
     nodes.forEach((node) => {
+      // Pure GPU glide — zero blur conflict with inner glass card
       gsap.fromTo(node,
-        { opacity: 0, filter: 'blur(10px)', y: 30 },
+        { opacity: 0, y: 28, scale: 0.97 },
         {
           scrollTrigger: {
             trigger: node,
@@ -1112,11 +1110,11 @@ window.addEventListener('resize', () => {
             once: true
           },
           opacity: 1,
-          filter: 'blur(0px)',
           y: 0,
-          duration: 0.72,
+          scale: 1,
+          duration: 0.65,
           ease: 'power2.out',
-          onComplete: () => gsap.set(node, { clearProps: 'filter,transform' })
+          onComplete: () => gsap.set(node, { clearProps: 'transform' })
         }
       );
     });
