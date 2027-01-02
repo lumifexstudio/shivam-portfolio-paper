@@ -2,7 +2,7 @@
    LUMIFEX — MASTER STYLESHEET (FINAL 10/10 DESKTOP + MOBILE 120FPS SUITE)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Zero-Hitch Compositor Hero Blur-In + Static About + Zero-Flicker Nav + Sticky Deck
+   Zero-Hitch Compositor Hero Blur-In + Web3Forms Card + Centered Mobile Footer
    ========================================================================== */
 
 :root {
@@ -1336,7 +1336,7 @@ main {
 }
 
 /* ==========================================================================
-   7. CONTACT SECTION (SINGLE OUTER GLASS BLUR — NO NESTED DOUBLE-BLUR LAG)
+   7. CONTACT SECTION (SINGLE OUTER GLASS BLUR + WEB3FORMS SUCCESS CARD)
    ========================================================================== */
 
 .contact-section {
@@ -1459,20 +1459,6 @@ main {
   flex-shrink: 0;
 }
 
-.btn-copy-mail {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  border-radius: 99px;
-  padding: 0.5rem 1.1rem;
-  color: #ffffff !important;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer !important;
-  flex-shrink: 0;
-  -webkit-tap-highlight-color: transparent;
-  transition: all 0.25s ease;
-}
-
 .social-hub-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1505,6 +1491,11 @@ main {
   border-radius: 20px;
   padding: 2.2rem;
   min-width: 0;
+}
+
+.terminal-form[hidden],
+.form-success-card[hidden] {
+  display: none !important;
 }
 
 .form-header { margin-bottom: 1.5rem; }
@@ -1550,6 +1541,21 @@ main {
   transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
+/* Keep Android/Desktop Chrome autofill sleek dark glass instead of bright white */
+.form-group input:-webkit-autofill,
+.form-group input:-webkit-autofill:hover,
+.form-group input:-webkit-autofill:focus,
+.form-group textarea:-webkit-autofill,
+.form-group textarea:-webkit-autofill:hover,
+.form-group textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px #070d1f inset !important;
+  box-shadow: 0 0 0 1000px #070d1f inset !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 .form-group input:focus,
 .form-group textarea:focus {
   background: rgba(10, 16, 36, 0.82) !important;
@@ -1579,14 +1585,99 @@ main {
   cursor: pointer !important;
   box-shadow: 0 4px 20px rgba(255, 255, 255, 0.25);
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+
+.btn-send-transmission:disabled {
+  opacity: 0.72;
+  cursor: wait !important;
 }
 
 .form-feedback {
   margin-top: 1rem;
   font-size: 0.88rem;
   font-weight: 600;
+  line-height: 1.55;
   text-align: center;
+}
+
+.form-fallback-link {
+  color: #38bdf8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Sleek Dark Glass Confirmation Card after real Web3Forms delivery */
+.form-success-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.6rem 1.4rem;
+  min-height: 360px;
+}
+
+.success-icon-ring {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 28px rgba(16, 185, 129, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  color: #34d399;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.35rem;
+}
+
+.success-title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.65rem;
+}
+
+.success-text {
+  max-width: 340px;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--text-body);
+  margin-bottom: 1.8rem;
+}
+
+.success-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.95rem;
+  width: 100%;
+}
+
+.btn-send-another {
+  padding: 0.78rem 1.6rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.success-wa-link {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+  padding-bottom: 1px;
+  transition: color 0.22s ease, border-color 0.22s ease;
 }
 
 /* ==========================================================================
@@ -1643,7 +1734,21 @@ main {
   text-align: right;
   font-size: 0.84rem;
   color: var(--text-muted);
-  line-height: 1.6;
+  line-height: 1.65;
+}
+
+.footer-policy-wrap {
+  margin-top: 0.2rem;
+}
+
+.footer-policy-link {
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(203, 213, 225, 0.32);
+  padding-bottom: 1px;
+  transition: color 0.22s ease, border-color 0.22s ease;
 }
 
 /* ==========================================================================
@@ -1733,10 +1838,6 @@ main {
     color: #ffffff;
     transform: translate(3px, -3px);
   }
-  .btn-copy-mail:hover {
-    background: #ffffff !important;
-    color: #02030a !important;
-  }
   .social-badge:hover {
     background: rgba(15, 22, 45, 0.72) !important;
     border-color: rgba(56, 189, 248, 0.5) !important;
@@ -1747,11 +1848,24 @@ main {
     transform: translateY(-2px);
     box-shadow: 0 0 32px rgba(255, 255, 255, 0.5), 0 0 50px rgba(56, 189, 248, 0.3);
   }
+  .btn-send-another:hover {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.55);
+    transform: translateY(-1px);
+  }
+  .success-wa-link:hover {
+    color: #7dd3fc;
+    border-bottom-color: #7dd3fc;
+  }
   .footer-container:hover {
     border-color: rgba(56, 189, 248, 0.4) !important;
     box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4),
                 0 24px 50px -10px rgba(0, 0, 0, 0.9),
                 0 0 25px rgba(56, 189, 248, 0.15) !important;
+  }
+  .footer-policy-link:hover {
+    color: #38bdf8;
+    border-bottom-color: rgba(56, 189, 248, 0.55);
   }
 }
 
@@ -1767,7 +1881,8 @@ main {
   .services-grid { grid-template-columns: 1fr; }
   .process-node { max-width: 440px; }
   .terminal-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-  .footer-container { flex-direction: column; gap: 1.5rem; text-align: center; }
+  .footer-container { flex-direction: column; gap: 1.25rem; text-align: center; }
+  .footer-brand .brand-wrap { justify-content: center; }
   .footer-meta { text-align: center; }
 }
 
@@ -2157,7 +2272,7 @@ main {
   .faq-answer { padding: 0 1.25rem !important; }
   .faq-item.is-open .faq-answer { padding-bottom: 1.35rem !important; }
 
-  /* Contact Section — Zero Right-Edge Overflow + Responsive Email/Copy */
+  /* Contact Section — Crisp Single-Row Symmetry + Zero Overflow */
   .contact-section {
     padding: 5.2rem 1rem 2.6rem 1rem !important;
     scroll-margin-top: 4.5rem !important;
@@ -2184,16 +2299,12 @@ main {
     width: 100% !important;
   }
   .contact-card {
-    padding: 0.95rem 0.9rem !important;
-    gap: 0.78rem !important;
+    padding: 0.95rem 0.95rem !important;
+    gap: 0.8rem !important;
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(10, 15, 30, 0.84) 100%) !important;
-  }
-  .contact-card.email-card {
-    flex-wrap: wrap !important;
-    row-gap: 0.65rem !important;
   }
   .card-icon-wrap {
     width: 42px !important;
@@ -2202,7 +2313,7 @@ main {
   }
   .card-content {
     min-width: 0 !important;
-    flex: 1 1 180px !important;
+    flex: 1 1 auto !important;
   }
   .card-heading {
     font-size: clamp(0.84rem, 3.6vw, 0.98rem) !important;
@@ -2211,12 +2322,6 @@ main {
   }
   .card-detail {
     font-size: 0.8rem !important;
-  }
-  .btn-copy-mail {
-    margin-left: auto !important;
-    padding: 0.42rem 0.95rem !important;
-    font-size: 0.78rem !important;
-    flex-shrink: 0 !important;
   }
   .social-hub-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -2240,10 +2345,14 @@ main {
     padding: 0.8rem 0.95rem !important;
     background: rgba(6, 10, 24, 0.86) !important;
   }
+  .form-success-card {
+    padding: 2rem 0.8rem !important;
+    min-height: 290px !important;
+  }
 
   /* Footer Mobile */
   .site-footer { padding: 1rem 1rem 2.5rem 1rem !important; }
-  .footer-container { padding: 1.5rem 1.2rem !important; gap: 1.1rem; }
+  .footer-container { padding: 1.5rem 1.2rem !important; gap: 1.15rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
