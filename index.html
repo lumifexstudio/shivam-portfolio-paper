@@ -115,7 +115,7 @@
   </script>
 
   <!-- Master Stylesheet (Cache Busted) -->
-  <link rel="stylesheet" href="style.css?v=121">
+  <link rel="stylesheet" href="style.css?v=122">
 </head>
 <body>
 
@@ -655,8 +655,8 @@
                 <span class="card-action-arrow" aria-hidden="true">↗</span>
               </a>
 
-              <!-- Official Studio Gmail with 1-Click Copy -->
-              <div class="contact-card email-card">
+              <!-- Official Studio Email (Direct Click-to-Mail, Zero Copy Clutter) -->
+              <a href="mailto:lumifexstudio@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20Lumifex%20Studio" class="contact-card email-card">
                 <div class="card-icon-wrap" aria-hidden="true">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                 </div>
@@ -665,10 +665,8 @@
                   <h3 class="card-heading">lumifexstudio@gmail.com</h3>
                   <p class="card-detail">Contracts, briefs &amp; detailed RFPs</p>
                 </div>
-                <button type="button" class="btn-copy-mail" id="btn-copy-mail" title="Copy Email" aria-label="Copy email address lumifexstudio@gmail.com">
-                  <span id="copy-btn-text">Copy</span>
-                </button>
-              </div>
+                <span class="card-action-arrow" aria-hidden="true">↗</span>
+              </a>
 
               <!-- Social Profiles -->
               <div class="social-hub-grid">
@@ -695,9 +693,14 @@
 
             </div>
 
-            <!-- Right Column: Direct Inquiry Form -->
+            <!-- Right Column: Direct Web3Forms Inquiry Form + Cosmic Confirmation Card -->
             <div class="terminal-form-wrap">
-              <form class="terminal-form" id="contact-form" onsubmit="event.preventDefault(); window.submitTransmission();">
+              <form class="terminal-form" id="contact-form" action="https://api.web3forms.com/submit" method="POST" onsubmit="event.preventDefault(); window.submitTransmission();">
+                <!-- Paste your free Access Key from web3forms.com below -->
+                <input type="hidden" name="access_key" id="web3forms-key" value="1f2765a3-8b70-4f28-893b-238828720393">
+                <input type="hidden" name="from_name" value="Lumifex Studio Portfolio">
+                <input type="hidden" name="subject" value="New Project Inquiry — Lumifex Studio">
+
                 <div class="form-header">
                   <h4 class="form-title">Send a Direct Message</h4>
                   <p class="form-sub">Tell me about your project, timeline, or requirements.</p>
@@ -705,12 +708,12 @@
 
                 <div class="form-group">
                   <label for="client-name">Your Name</label>
-                  <input type="text" id="client-name" name="name" placeholder="Devansh Sharma" required>
+                  <input type="text" id="client-name" name="name" placeholder="Devansh Sharma" autocomplete="name" required>
                 </div>
 
                 <div class="form-group">
                   <label for="client-email">Email Address</label>
-                  <input type="email" id="client-email" name="email" placeholder="devansh@company.com" required>
+                  <input type="email" id="client-email" name="email" placeholder="devansh@company.com" autocomplete="email" required>
                 </div>
 
                 <div class="form-group">
@@ -728,6 +731,19 @@
                 </button>
                 <div id="form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
               </form>
+
+              <!-- Shown immediately inside the card after real successful submission -->
+              <div class="form-success-card" id="form-success-card" hidden>
+                <div class="success-icon-ring" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <h4 class="success-title">Message Received!</h4>
+                <p class="success-text" id="form-success-text">Thanks for reaching out! I've received your project details and usually reply within 1–2 hours.</p>
+                <div class="success-actions">
+                  <button type="button" class="btn-send-another" id="btn-send-another">Send Another Message</button>
+                  <a href="https://wa.me/919899452192?text=Hi%20Shivam,%20I%20just%20submitted%20the%20contact%20form%20on%20your%20portfolio." target="_blank" rel="noopener noreferrer" class="success-wa-link">Need a faster reply? WhatsApp ↗</a>
+                </div>
+              </div>
             </div>
 
           </div>
@@ -745,12 +761,13 @@
           <div class="brand-wrap">
             <span class="footer-title"><span class="brand-l">L</span>umifex Studio</span>
           </div>
-          <p class="footer-tagline">Engineered by Shivam Mishra • Architected for speed &amp; real business results.</p>
+          <p class="footer-tagline">Built by Shivam Mishra • Fast websites &amp; custom web tools</p>
         </div>
 
         <div class="footer-meta">
-          <p>© 2027 Lumifex Studio. All rights reserved. • <a href="privacy.html" style="color: #cbd5e1; text-decoration: none; border-bottom: 1px solid rgba(203, 213, 225, 0.35); padding-bottom: 1px;">Privacy Policy</a></p>
-          <p class="footer-loc">📍 New Delhi, India (IST) • Available worldwide</p>
+          <p>© 2027 Lumifex Studio. All rights reserved.</p>
+          <p class="footer-loc">📍 New Delhi, India • Available worldwide</p>
+          <p class="footer-policy-wrap"><a href="privacy.html" class="footer-policy-link">Privacy Policy</a></p>
         </div>
 
       </div>
@@ -758,6 +775,6 @@
 
   </main>
 
-  <script type="module" src="main.js?v=119"></script>
+  <script type="module" src="main.js?v=120"></script>
 </body>
 </html>
