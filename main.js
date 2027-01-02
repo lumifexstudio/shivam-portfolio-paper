@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Locked Mobile Sticky Deck + Auto-Grow Form + Deep Smooth Blur-In + Budget Field
+   Locked Mobile Sticky Deck + Zero-Hitch Compositor Hero Blur-In + Budget Field
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -557,7 +557,7 @@ window.addEventListener('resize', () => {
 })();
 
 // ==========================================================================
-// 5. MASTER TYPOGRAPHY (WARMED-UP DEEP 16PX BLUR-IN + KINETIC WORD-ROLL)
+// 5. MASTER TYPOGRAPHY (PURE COMPOSITOR HERO BLUR-IN + PRE-PROMOTED SECTIONS)
 // ==========================================================================
 (function initGuaranteedTypography() {
   function startTypography() {
@@ -573,7 +573,7 @@ window.addEventListener('resize', () => {
     const isMobile = window.innerWidth <= 768;
     const RESTING_GLOW = 'drop-shadow(0px 4px 20px rgba(56, 189, 248, 0.35))';
 
-    // Wait for font swap + 2 compositor frames so Hero line 1 never hits startup stall
+    // Wait for font swap + 2 compositor frames so first reveal never collides with WebGL startup
     function waitForHeroReady(cb) {
       let done = false;
       const launch = () => {
@@ -596,43 +596,41 @@ window.addEventListener('resize', () => {
       }
     }
 
-    // Rich cinematic 16px blur-in across ALL desktop heading lines, keeping glow fixed (zero snap!)
-    function runDesktopBlurHeading(container, { duration = 0.92, stagger = 0.12, delay = 0, yOffset = 30, useScroll = false } = {}) {
+    // Pre-promoted section blur-in: GPU layer created upfront, NEVER torn down on completion (zero snap!)
+    function setupDesktopSectionHeading(container, { duration = 0.88, stagger = 0.11, yOffset = 26 } = {}) {
       const lines = container.querySelectorAll('.title-line');
       const targets = lines.length > 0 ? Array.from(lines) : [container];
 
-      const tl = gsap.timeline(
-        useScroll
-          ? { scrollTrigger: { trigger: container, start: 'top 88%', once: true } }
-          : { delay }
-      );
+      targets.forEach((el) => {
+        const isHighlightSelf = el.classList.contains('highlight-text');
+        gsap.set(el, {
+          opacity: 0,
+          y: yOffset,
+          scale: 0.985,
+          filter: isHighlightSelf ? `blur(13px) ${RESTING_GLOW}` : 'blur(13px)',
+          willChange: 'transform, opacity, filter'
+        });
+      });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: container,
+          start: 'top 88%',
+          once: true
+        }
+      });
 
       targets.forEach((el, idx) => {
         const isHighlightSelf = el.classList.contains('highlight-text');
-        const fromFilter = isHighlightSelf ? `blur(16px) ${RESTING_GLOW}` : 'blur(16px)';
-        const toFilter = isHighlightSelf ? `blur(0px) ${RESTING_GLOW}` : 'blur(0px)';
-
-        tl.fromTo(
+        tl.to(
           el,
-          {
-            opacity: 0,
-            y: yOffset,
-            scale: 0.982,
-            filter: fromFilter
-          },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            filter: toFilter,
+            filter: isHighlightSelf ? `blur(0px) ${RESTING_GLOW}` : 'blur(0px)',
             duration,
-            ease: 'power2.out',
-            onStart: () => {
-              el.style.willChange = 'transform, opacity, filter';
-            },
-            onComplete: () => {
-              gsap.set(el, { clearProps: 'transform,filter,willChange' });
-            }
+            ease: 'power2.out'
           },
           idx * stagger
         );
@@ -693,9 +691,9 @@ window.addEventListener('resize', () => {
     const heroButtons = document.querySelectorAll('.hero-actions > a');
     const heroScroll = document.querySelector('.hero-scroll');
 
-    // Pre-hide hero elements immediately so zero flash occurs while fonts & WebGL warm up
+    // On desktop, .hero-title .title-line is controlled purely by CSS @keyframes (zero JS conflict!)
     if (heroBadge) gsap.set(heroBadge, { opacity: 0 });
-    if (heroTargets.length > 0) gsap.set(heroTargets, { opacity: 0 });
+    if (isMobile && heroTargets.length > 0) gsap.set(heroTargets, { opacity: 0 });
     if (heroSubWords.length > 0) gsap.set(heroSubWords, { opacity: 0 });
     if (heroButtons.length > 0) gsap.set(heroButtons, { opacity: 0 });
     if (heroScroll) gsap.set(heroScroll, { opacity: 0 });
@@ -732,13 +730,8 @@ window.addEventListener('resize', () => {
             }
           );
         } else {
-          runDesktopBlurHeading(heroTitle, {
-            duration: 0.95,
-            stagger: 0.12,
-            delay: 0.06,
-            yOffset: 30,
-            useScroll: false
-          });
+          // Hand off directly to CSS GPU compositor @keyframes (no main-thread contention!)
+          heroTitle.classList.add('is-hero-revealed');
         }
       }
 
@@ -826,11 +819,10 @@ window.addEventListener('resize', () => {
             }
           );
         } else {
-          runDesktopBlurHeading(headlineEl, {
-            duration: 0.90,
+          setupDesktopSectionHeading(headlineEl, {
+            duration: 0.88,
             stagger: 0.11,
-            yOffset: 28,
-            useScroll: true
+            yOffset: 26
           });
         }
       }
