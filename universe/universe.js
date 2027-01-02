@@ -1,7 +1,7 @@
 /* ==========================================================================
    LUMIFEX — MASTER ASTRONOMICAL UNIVERSE (ENDLESS FORWARD WARP)
    Developer: Shivam Mishra
-   Mobile: Direct-Scanout Fast WebGL + Sprite Stars + FOV Warp | Desktop: 60FPS Turbo
+   Mobile: Direct-Scanout Fast WebGL + Sprite Stars + FOV Warp | Desktop: Client-Ready Smooth
    ========================================================================== */
 
 import * as THREE from 'three';
@@ -79,13 +79,10 @@ export class Universe {
     this.starLayers = [];
     this.galaxies = [];
     this.clusters = [];
-    this.deepClusters = [];
     this.saturnGroup = null;
     this.earthGroup = null;
     this.moonMesh = null;
-    this.iceMoonGroup = null;
     this.cometMesh = null;
-    this.deepCometMesh = null;
     this.nebulaMesh = null;
     this.dustMesh = null;
     this.meteors = [];
@@ -167,7 +164,7 @@ export class Universe {
     // 1. Volumetric Star Tunnel (Mobile uses fast MobileStarShader sprite; Desktop keeps StarShader)
     this.buildVolumetricStars();
 
-    // 2. Cosmic Landmarks & Live Nebula Shader (Desktop only; mobile uses zero-cost CSS nebula glow)
+    // 2. Cosmic Landmarks & Live Nebula Shader (Desktop only; lean & zero extra startup bloat)
     if (!this.isMobileInit) {
       this.buildHubbleGalaxies();
       this.buildDeepFieldEllipticals();
@@ -175,7 +172,6 @@ export class Universe {
       this.buildSaturnAndRings();
       this.buildEarthAndMoon();
       this.buildIcyComet();
-      this.buildDeepSpaceLandmarks();
       this.buildAmbientNebula();
     }
 
@@ -400,7 +396,7 @@ export class Universe {
         uPixelRatio: { value: this.renderer.getPixelRatio() },
         uSpeed: { value: speed },
         uTimeOffset: { value: timeOffset },
-        uOpacity: { value: role === 'deep' ? 0.0 : baseOpacity }
+        uOpacity: { value: baseOpacity }
       },
       blending: THREE.AdditiveBlending,
       depthWrite: false,
@@ -410,16 +406,13 @@ export class Universe {
     const mesh = new THREE.Points(geo, mat);
     mesh.position.copy(pos);
     mesh.rotation.copy(tilt);
-    if (role === 'deep') {
-      mesh.visible = false;
-    }
     this.scene.add(mesh);
     this.galaxies.push({ mesh, speed, role, baseOpacity });
     return mesh;
   }
 
   buildHubbleGalaxies() {
-    // Optimized lush spiral density (slightly larger glowing particles, ~40% fewer GPU points)
+    // Spread outward + pre-wound sweet-spot spiral on load (~40% fewer GPU points)
     this.makeGalaxy({
       arms: 3,
       radius: 340,
@@ -489,7 +482,7 @@ export class Universe {
     this.scene.add(pts);
   }
 
-  createPlummerCluster(count, scaleRadius, centerPos, coreHex, haloHex, size = 4.2, initialOpacity = 1.0) {
+  createPlummerCluster(count, scaleRadius, centerPos, coreHex, haloHex, size = 4.2) {
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
@@ -522,7 +515,7 @@ export class Universe {
       vertexColors: true,
       blending: THREE.AdditiveBlending,
       transparent: true,
-      opacity: initialOpacity,
+      opacity: 1.0,
       depthWrite: false,
       map: this.starTexture
     });
@@ -644,122 +637,6 @@ export class Universe {
 
     this.cometMesh = new THREE.Points(geo, mat);
     this.scene.add(this.cometMesh);
-  }
-
-  // Desktop-only deep-space landmarks aligned to the upward-tilted camera path (Services → Contact/Footer)
-  buildDeepSpaceLandmarks() {
-    // 1. Services (Right): subtle cyan-ice star cluster
-    const servicesCluster = this.createPlummerCluster(
-      750,
-      34,
-      new THREE.Vector3(1280, 630, -2304),
-      '#E0F2FE',
-      '#38BDF8',
-      4.1,
-      0.0
-    );
-    servicesCluster.visible = false;
-    this.deepClusters.push({
-      mesh: servicesCluster,
-      fadeStart: 0.36,
-      fadeInEnd: 0.50,
-      fadeOutStart: 0.66,
-      fadeOutEnd: 0.80,
-      maxOpacity: 0.9
-    });
-
-    // 2. Services → Process (Left): distant icy crescent moon (320 tris, reuses PlanetShader)
-    this.iceMoonGroup = new THREE.Group();
-    this.iceMoonGroup.position.set(-1320, 611, -2563);
-    const iceMoonGeo = new THREE.IcosahedronGeometry(68, 2);
-    const iceMoonMat = new THREE.ShaderMaterial({
-      vertexShader: PlanetShader.vertexShader,
-      fragmentShader: PlanetShader.fragmentShader,
-      uniforms: {
-        uSunPosition: { value: new THREE.Vector3(2400, 1400, -1800) },
-        uTime: { value: 0 },
-        uIsEarth: { value: 2.0 },
-        uOpacity: { value: 0.0 }
-      },
-      transparent: true,
-      depthWrite: false
-    });
-    this.iceMoonGroup.add(new THREE.Mesh(iceMoonGeo, iceMoonMat));
-    this.iceMoonGroup.visible = false;
-    this.scene.add(this.iceMoonGroup);
-
-    // 3. Process → FAQ (Left): distant secondary icy comet (reuses CometShader)
-    const dCount = 280;
-    const dGeo = new THREE.BufferGeometry();
-    const dPos = new Float32Array(dCount * 3);
-    const dAlpha = new Float32Array(dCount);
-    const dHead = new THREE.Vector3(-1200, 370, -3243);
-    const dTail = new THREE.Vector3(-1.35, 0.72, -0.55).normalize();
-
-    for (let i = 0; i < dCount; i++) {
-      const i3 = i * 3;
-      const t = i / dCount;
-      const dist = t * 300.0;
-      const spread = t * 20.0;
-      dPos[i3] = dHead.x + dTail.x * dist + (Math.random() - 0.5) * spread;
-      dPos[i3 + 1] = dHead.y + dTail.y * dist + (Math.random() - 0.5) * spread;
-      dPos[i3 + 2] = dHead.z + dTail.z * dist + (Math.random() - 0.5) * spread;
-      dAlpha[i] = 1.0 - t;
-    }
-
-    dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
-    dGeo.setAttribute('aAlpha', new THREE.BufferAttribute(dAlpha, 1));
-
-    const dMat = new THREE.ShaderMaterial({
-      vertexShader: CometShader.vertexShader,
-      fragmentShader: CometShader.fragmentShader,
-      uniforms: {
-        uOpacity: { value: 0.0 }
-      },
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    this.deepCometMesh = new THREE.Points(dGeo, dMat);
-    this.deepCometMesh.visible = false;
-    this.scene.add(this.deepCometMesh);
-
-    // 4. FAQ → Contact / Footer (Upper-Right): calm deep-space spiral galaxy (reuses GalaxyShader)
-    this.makeGalaxy({
-      arms: 3,
-      radius: 490,
-      tilt: new THREE.Euler(THREE.MathUtils.degToRad(62), THREE.MathUtils.degToRad(-28), THREE.MathUtils.degToRad(18)),
-      pos: new THREE.Vector3(1350, 1250, -3950),
-      colorCore: '#E0F2FE',
-      colorArm: '#38BDF8',
-      count: 4000,
-      seed: 256,
-      speed: 0.30,
-      timeOffset: 16.0,
-      role: 'deep',
-      baseOpacity: 0.78,
-      pointSizeBase: 8.6
-    });
-
-    // 5. Contact / Footer (Bottom-Left): warm-gold & azure globular star cluster
-    const contactCluster = this.createPlummerCluster(
-      700,
-      38,
-      new THREE.Vector3(-1465, 495, -4274),
-      '#FDE68A',
-      '#60A5FA',
-      4.2,
-      0.0
-    );
-    contactCluster.visible = false;
-    this.deepClusters.push({
-      mesh: contactCluster,
-      fadeStart: 0.74,
-      fadeInEnd: 0.90,
-      fadeOutStart: 1.05,
-      fadeOutEnd: 1.15,
-      maxOpacity: 0.82
-    });
   }
 
   buildAmbientNebula() {
@@ -954,16 +831,11 @@ export class Universe {
     if (this.cometMesh) this.cometMesh.visible = !isMobile;
     if (this.nebulaMesh) this.nebulaMesh.visible = !isMobile;
     if (isMobile) {
-      if (this.iceMoonGroup) this.iceMoonGroup.visible = false;
-      if (this.deepCometMesh) this.deepCometMesh.visible = false;
       this.galaxies.forEach((g) => {
         if (g.mesh) g.mesh.visible = false;
       });
       this.clusters.forEach((c) => {
         c.visible = false;
-      });
-      this.deepClusters.forEach((c) => {
-        c.mesh.visible = false;
       });
     } else {
       this.clusters.forEach((c) => {
@@ -1052,8 +924,6 @@ export class Universe {
           op = (1.0 - 0.30 * aboutBand) * heroFadeOut * g.baseOpacity;
         } else if (g.role === 'hero-right') {
           op = (1.0 - 0.44 * aboutBand) * heroFadeOut * g.baseOpacity;
-        } else if (g.role === 'deep') {
-          op = smoothstepRange(0.68, 0.86, s) * g.baseOpacity;
         }
 
         g.mesh.visible = op > 0.01;
@@ -1094,38 +964,7 @@ export class Universe {
         }
       }
 
-      // Deep-space scroll landmarks (Services → Process → FAQ → Contact/Footer)
-      if (this.iceMoonGroup) {
-        const moonOp = smoothstepRange(0.40, 0.56, s) * (1.0 - smoothstepRange(0.76, 0.90, s)) * 0.92;
-        this.iceMoonGroup.visible = moonOp > 0.01;
-        if (this.iceMoonGroup.visible) {
-          const mat = this.iceMoonGroup.children[0].material;
-          mat.uniforms.uTime.value = elapsedTime;
-          mat.uniforms.uOpacity.value = moonOp;
-          this.iceMoonGroup.rotation.y = elapsedTime * 0.03;
-        }
-      }
-
-      if (this.deepCometMesh) {
-        const dCometOp = smoothstepRange(0.56, 0.72, s) * (1.0 - smoothstepRange(0.88, 0.98, s)) * 0.88;
-        this.deepCometMesh.visible = dCometOp > 0.01;
-        if (this.deepCometMesh.visible) {
-          this.deepCometMesh.material.uniforms.uOpacity.value = dCometOp;
-          this.deepCometMesh.position.y = Math.sin(elapsedTime * 0.14 + 1.8) * 10;
-        }
-      }
-
-      this.deepClusters.forEach((entry) => {
-        const op =
-          smoothstepRange(entry.fadeStart, entry.fadeInEnd, s) *
-          (1.0 - smoothstepRange(entry.fadeOutStart, entry.fadeOutEnd, s)) *
-          entry.maxOpacity;
-        entry.mesh.visible = op > 0.01;
-        if (entry.mesh.visible) {
-          entry.mesh.material.opacity = op;
-        }
-      });
-
+      // Zero-cost subtle nebula depth progression for deeper sections (Services → Contact/Footer)
       if (this.nebulaMesh) {
         const depthT = smoothstepRange(0.15, 0.95, s);
         const uniforms = this.nebulaMesh.material.uniforms;
