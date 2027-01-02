@@ -1,7 +1,7 @@
 /* ==========================================================================
    LUMIFEX — UNIVERSE SHADERS (CLEAN COSMOS + ULTRA-FAST MOBILE EDITION)
    Developer: Shivam Mishra
-   Desktop Shaders 100% Untouched + Texture-Sprite MobileStarShader
+   Desktop Shaders Enhanced + MobileStarShader 100% Untouched
    ========================================================================== */
 
 // 1. STAR SHADER (DESKTOP — 100% UNTOUCHED)
@@ -115,7 +115,7 @@ export const MobileStarShader = {
   `
 };
 
-// 2. GALAXY SHADER
+// 2. GALAXY SHADER (Sweet-spot initial winding + smooth rigid/differential spin + opacity fade)
 export const GalaxyShader = {
   vertexShader: /* glsl */ `
     precision highp float;
@@ -130,6 +130,7 @@ export const GalaxyShader = {
     uniform float uTime;
     uniform float uPixelRatio;
     uniform float uSpeed;
+    uniform float uTimeOffset;
 
     varying vec3 vColor;
     varying float vDust;
@@ -142,8 +143,8 @@ export const GalaxyShader = {
       vHII = aHII;
       vRadius = aRadius;
 
-      float angVel = (1.0 / (aRadius * 0.0055 + 1.0)) * uSpeed;
-      float currentAngle = aAngle + uTime * angVel;
+      float angVel = 1.0 / (aRadius * 0.0055 + 1.0);
+      float currentAngle = aAngle + (uTimeOffset + uTime * 0.14) * angVel * uSpeed + uTime * uSpeed * 0.25;
 
       vec3 pos = position;
       pos.x = cos(currentAngle) * aRadius;
@@ -159,6 +160,8 @@ export const GalaxyShader = {
   `,
   fragmentShader: /* glsl */ `
     precision highp float;
+
+    uniform float uOpacity;
 
     varying vec3 vColor;
     varying float vDust;
@@ -186,12 +189,12 @@ export const GalaxyShader = {
 
       col *= (1.0 - vDust * 0.72);
 
-      gl_FragColor = vec4(col * alpha * 1.45, alpha);
+      gl_FragColor = vec4(col * alpha * 1.45, alpha * uOpacity);
     }
   `
 };
 
-// 3. PLANET SHADER
+// 3. PLANET SHADER (0 = Saturn, 1 = Earth, 2 = Deep-Space Icy Crescent Moon)
 export const PlanetShader = {
   vertexShader: /* glsl */ `
     precision highp float;
@@ -217,6 +220,7 @@ export const PlanetShader = {
     uniform vec3 uSunPosition;
     uniform float uTime;
     uniform float uIsEarth;
+    uniform float uOpacity;
 
     float hash(vec3 p) {
       p = fract(p * 0.3183099 + 0.1);
@@ -245,7 +249,15 @@ export const PlanetShader = {
       float bands = noise(vec3(p.y * 3.5, p.x * 0.2 + uTime * 0.02, p.z * 0.2));
 
       vec3 planetColor;
-      if (uIsEarth > 0.5) {
+      if (uIsEarth > 1.5) {
+        float crater = noise(p * 3.8);
+        float detail = noise(p * 8.5 + vec3(1.7));
+        vec3 darkIce = vec3(0.14, 0.24, 0.38);
+        vec3 lightIce = vec3(0.58, 0.74, 0.90);
+        vec3 frost = vec3(0.84, 0.93, 1.0);
+        planetColor = mix(darkIce, lightIce, smoothstep(0.32, 0.72, crater));
+        planetColor = mix(planetColor, frost, smoothstep(0.62, 0.88, detail) * 0.55);
+      } else if (uIsEarth > 0.5) {
         vec3 ocean = vec3(0.05, 0.22, 0.55);
         vec3 land = vec3(0.12, 0.45, 0.28);
         vec3 clouds = vec3(0.92, 0.95, 1.0);
@@ -263,11 +275,11 @@ export const PlanetShader = {
 
       float terminator = smoothstep(-0.05, 0.22, dot(normal, lightDir));
       float fresnel = pow(1.0 - max(0.0, dot(viewDir, normal)), 3.0);
-      vec3 atmoColor = uIsEarth > 0.5 ? vec3(0.2, 0.65, 1.0) : vec3(0.4, 0.6, 0.9);
+      vec3 atmoColor = uIsEarth > 1.5 ? vec3(0.32, 0.75, 1.0) : (uIsEarth > 0.5 ? vec3(0.2, 0.65, 1.0) : vec3(0.4, 0.6, 0.9));
       vec3 atmosphere = atmoColor * fresnel * 1.5 * (terminator * 0.8 + 0.2);
 
       vec3 finalColor = planetColor * (terminator * 0.95 + 0.05) + atmosphere;
-      gl_FragColor = vec4(finalColor, 1.0);
+      gl_FragColor = vec4(finalColor, uOpacity);
     }
   `
 };
@@ -316,6 +328,7 @@ export const CometShader = {
   `,
   fragmentShader: /* glsl */ `
     precision highp float;
+    uniform float uOpacity;
     varying float vAlpha;
     void main() {
       vec2 uv = gl_PointCoord - vec2(0.5);
@@ -323,7 +336,7 @@ export const CometShader = {
       if (r > 0.5) discard;
       float glow = exp(-r * r * 28.0);
       vec3 cometCol = mix(vec3(0.2, 0.85, 1.0), vec3(1.0, 1.0, 1.0), glow);
-      gl_FragColor = vec4(cometCol * glow, glow * vAlpha * 0.95);
+      gl_FragColor = vec4(cometCol * glow, glow * vAlpha * 0.95 * uOpacity);
     }
   `
 };
