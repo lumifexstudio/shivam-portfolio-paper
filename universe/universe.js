@@ -1,7 +1,7 @@
 /* ==========================================================================
    LUMIFEX — MASTER ASTRONOMICAL UNIVERSE (ENDLESS FORWARD WARP)
    Developer: Shivam Mishra
-   Mobile: Direct-Scanout Fast WebGL + Sprite Stars + FOV Warp | Desktop: 10/10
+   Mobile: Direct-Scanout Fast WebGL + Sprite Stars + FOV Warp | Desktop: 60FPS Turbo
    ========================================================================== */
 
 import * as THREE from 'three';
@@ -17,15 +17,15 @@ import {
 } from './shaders.js';
 
 export const UNIVERSE_SETTINGS = {
-  farStarsCount: 9700,
-  midStarsCount: 3400,
-  nearStarsCount: 400,
+  farStarsCount: 6200,
+  midStarsCount: 2200,
+  nearStarsCount: 300,
 
-  starBrightness: 1.7,
-  galaxyBrightness: 1.55,
+  starBrightness: 1.72,
+  galaxyBrightness: 1.65,
   galaxySpeed: 0.47,
 
-  clusterBrightness: 1.09,
+  clusterBrightness: 1.15,
   nebulaIntensity: 0.32,
 
   colorTeal: '#2EE6D6',
@@ -116,6 +116,7 @@ export class Universe {
     this._nebulaTealDeep = new THREE.Color('#38BDF8');
     this._lastWidth = 0;
     this._lastHeight = 0;
+    this._lastDpr = 0;
   }
 
   isMobileViewport() {
@@ -124,12 +125,21 @@ export class Universe {
     return w <= 768 || (w / h) < 1.0;
   }
 
+  getTargetDpr(isMobile, width) {
+    if (isMobile) return 1.0;
+    return width > 1920 ? Math.min(window.devicePixelRatio || 1, 1.25) : 1.0;
+  }
+
   init(canvas) {
     this.canvas = canvas;
     this.isMobileInit = this.isMobileViewport();
 
+    const initW = window.innerWidth;
+    const initH = window.innerHeight;
+    const initDpr = this.getTargetDpr(this.isMobileInit, initW);
+
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 9500);
+    this.camera = new THREE.PerspectiveCamera(55, initW / initH, 0.1, 9500);
     this.camera.position.set(0, 0, 900);
     this.camera.lookAt(0, 0, 0);
 
@@ -146,8 +156,11 @@ export class Universe {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.setClearColor(0x02030a, 1.0);
-    this.renderer.setPixelRatio(this.isMobileInit ? 1.0 : Math.min(window.devicePixelRatio, 1.5));
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.setPixelRatio(initDpr);
+    this.renderer.setSize(initW, initH);
+    this._lastWidth = initW;
+    this._lastHeight = initH;
+    this._lastDpr = initDpr;
 
     this.starTexture = this.createRoundStarSprite();
 
@@ -180,7 +193,7 @@ export class Universe {
   }
 
   createRoundStarSprite() {
-    const size = this.isMobileInit ? 64 : 168;
+    const size = this.isMobileInit ? 64 : 128;
     const c = document.createElement('canvas');
     c.width = size;
     c.height = size;
@@ -205,33 +218,33 @@ export class Universe {
     const layers = [
       {
         count: m ? 3600 : UNIVERSE_SETTINGS.farStarsCount,
-        sizeMin: m ? 2.4 : 1.9,
-        sizeMax: m ? 2.8 : 2.1,
+        sizeMin: m ? 2.4 : 2.1,
+        sizeMax: m ? 2.8 : 2.4,
         isNear: 0.0,
         radiusMax: m ? 2500 : 3200,
         zMin: -3400,
         zMax: 1100,
-        brightnessMult: m ? 1.28 : 1.1
+        brightnessMult: m ? 1.28 : 1.18
       },
       {
         count: m ? 1250 : UNIVERSE_SETTINGS.midStarsCount,
-        sizeMin: m ? 4.2 : 3.5,
-        sizeMax: m ? 4.9 : 4.0,
+        sizeMin: m ? 4.2 : 3.8,
+        sizeMax: m ? 4.9 : 4.3,
         isNear: 0.0,
         radiusMax: m ? 1650 : 2100,
         zMin: -3100,
         zMax: 1000,
-        brightnessMult: m ? 1.62 : 1.45
+        brightnessMult: m ? 1.62 : 1.52
       },
       {
         count: m ? 200 : UNIVERSE_SETTINGS.nearStarsCount,
-        sizeMin: m ? 6.5 : 5.9,
-        sizeMax: m ? 9.0 : 8.5,
+        sizeMin: m ? 6.5 : 6.1,
+        sizeMax: m ? 9.0 : 8.6,
         isNear: 1.0,
         radiusMax: m ? 1050 : 1300,
         zMin: -2800,
         zMax: 950,
-        brightnessMult: m ? 1.95 : 1.8
+        brightnessMult: m ? 1.95 : 1.86
       }
     ];
 
@@ -317,13 +330,13 @@ export class Universe {
     pos = new THREE.Vector3(),
     colorCore = '#FFE1A0',
     colorArm = '#6AA6FF',
-    count = 14000,
+    count = 8500,
     seed = 1,
     speed = 0.17,
     timeOffset = 0,
     role = 'hero',
     baseOpacity = 1.0,
-    pointSizeBase = 6.5
+    pointSizeBase = 7.4
   }) {
     let s = seed;
     const geo = new THREE.BufferGeometry();
@@ -406,7 +419,7 @@ export class Universe {
   }
 
   buildHubbleGalaxies() {
-    // Slightly spread outward + pre-wound to the sweet-spot spiral on initial load
+    // Optimized lush spiral density (slightly larger glowing particles, ~40% fewer GPU points)
     this.makeGalaxy({
       arms: 3,
       radius: 340,
@@ -414,12 +427,13 @@ export class Universe {
       pos: new THREE.Vector3(-2180, 760, -1980),
       colorCore: '#FFF1D0',
       colorArm: '#0284C7',
-      count: 13000,
+      count: 7800,
       seed: 108,
       speed: UNIVERSE_SETTINGS.galaxySpeed,
       timeOffset: 18.0,
       role: 'hero-left',
-      baseOpacity: 1.0
+      baseOpacity: 1.0,
+      pointSizeBase: 7.4
     });
 
     this.makeGalaxy({
@@ -429,17 +443,18 @@ export class Universe {
       pos: new THREE.Vector3(1880, 760, -1960),
       colorCore: '#FFE5B4',
       colorArm: '#6AA6FF',
-      count: 15000,
+      count: 9000,
       seed: 42,
       speed: -UNIVERSE_SETTINGS.galaxySpeed,
       timeOffset: 12.0,
       role: 'hero-right',
-      baseOpacity: 1.0
+      baseOpacity: 1.0,
+      pointSizeBase: 7.4
     });
   }
 
   buildDeepFieldEllipticals() {
-    const count = 55;
+    const count = 48;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
@@ -461,11 +476,11 @@ export class Universe {
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 
     const mat = new THREE.PointsMaterial({
-      size: 5.0,
+      size: 5.2,
       vertexColors: true,
       blending: THREE.AdditiveBlending,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.72,
       depthWrite: false,
       map: this.starTexture
     });
@@ -474,7 +489,7 @@ export class Universe {
     this.scene.add(pts);
   }
 
-  createPlummerCluster(count, scaleRadius, centerPos, coreHex, haloHex, size = 3.6, initialOpacity = 1.0) {
+  createPlummerCluster(count, scaleRadius, centerPos, coreHex, haloHex, size = 4.2, initialOpacity = 1.0) {
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
@@ -518,21 +533,20 @@ export class Universe {
   }
 
   buildPlummerClusters() {
-    // Spread wider on mid-left and mid-right so center hero remains airy
     this.clusters.push(
-      this.createPlummerCluster(1800, 36, new THREE.Vector3(-1480, -280, -1620), '#FEF08A', '#38BDF8')
+      this.createPlummerCluster(1000, 36, new THREE.Vector3(-1480, -280, -1620), '#FEF08A', '#38BDF8', 4.2)
     );
     this.clusters.push(
-      this.createPlummerCluster(1600, 32, new THREE.Vector3(1350, 40, -1720), '#FFFBEB', '#93C5FD')
+      this.createPlummerCluster(900, 32, new THREE.Vector3(1350, 40, -1720), '#FFFBEB', '#93C5FD', 4.2)
     );
   }
 
   buildSaturnAndRings() {
     this.saturnGroup = new THREE.Group();
-    // Shifted slightly further bottom-right for balanced diagonal spacing with Earth
     this.saturnGroup.position.set(1680, -610, -1480);
 
-    const planetGeo = new THREE.IcosahedronGeometry(88, 4);
+    // Detail 3 = 1,280 tris (4x lighter than detail 4 with smooth shading)
+    const planetGeo = new THREE.IcosahedronGeometry(88, 3);
     const planetMat = new THREE.ShaderMaterial({
       vertexShader: PlanetShader.vertexShader,
       fragmentShader: PlanetShader.fragmentShader,
@@ -567,10 +581,9 @@ export class Universe {
 
   buildEarthAndMoon() {
     this.earthGroup = new THREE.Group();
-    // Shifted gently toward bottom-left for clean breathing room beside CTAs
     this.earthGroup.position.set(-1080, -760, -1120);
 
-    const earthGeo = new THREE.IcosahedronGeometry(74, 4);
+    const earthGeo = new THREE.IcosahedronGeometry(74, 3);
     const earthMat = new THREE.ShaderMaterial({
       vertexShader: PlanetShader.vertexShader,
       fragmentShader: PlanetShader.fragmentShader,
@@ -594,12 +607,11 @@ export class Universe {
   }
 
   buildIcyComet() {
-    const cometCount = 650;
+    const cometCount = 450;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(cometCount * 3);
     const alphas = new Float32Array(cometCount);
 
-    // Spread gently leftward away from hero text and Earth cluster
     const headPos = new THREE.Vector3(-1080, -100, -1180);
     const tailDir = new THREE.Vector3(-1.4, 0.8, -0.6).normalize();
 
@@ -638,12 +650,12 @@ export class Universe {
   buildDeepSpaceLandmarks() {
     // 1. Services (Right): subtle cyan-ice star cluster
     const servicesCluster = this.createPlummerCluster(
-      1300,
+      750,
       34,
       new THREE.Vector3(1280, 630, -2304),
       '#E0F2FE',
       '#38BDF8',
-      3.4,
+      4.1,
       0.0
     );
     servicesCluster.visible = false;
@@ -656,10 +668,10 @@ export class Universe {
       maxOpacity: 0.9
     });
 
-    // 2. Services → Process (Left): distant icy crescent moon (reuses PlanetShader)
+    // 2. Services → Process (Left): distant icy crescent moon (320 tris, reuses PlanetShader)
     this.iceMoonGroup = new THREE.Group();
     this.iceMoonGroup.position.set(-1320, 611, -2563);
-    const iceMoonGeo = new THREE.IcosahedronGeometry(68, 3);
+    const iceMoonGeo = new THREE.IcosahedronGeometry(68, 2);
     const iceMoonMat = new THREE.ShaderMaterial({
       vertexShader: PlanetShader.vertexShader,
       fragmentShader: PlanetShader.fragmentShader,
@@ -677,7 +689,7 @@ export class Universe {
     this.scene.add(this.iceMoonGroup);
 
     // 3. Process → FAQ (Left): distant secondary icy comet (reuses CometShader)
-    const dCount = 420;
+    const dCount = 280;
     const dGeo = new THREE.BufferGeometry();
     const dPos = new Float32Array(dCount * 3);
     const dAlpha = new Float32Array(dCount);
@@ -720,23 +732,23 @@ export class Universe {
       pos: new THREE.Vector3(1350, 1250, -3950),
       colorCore: '#E0F2FE',
       colorArm: '#38BDF8',
-      count: 6500,
+      count: 4000,
       seed: 256,
       speed: 0.30,
       timeOffset: 16.0,
       role: 'deep',
       baseOpacity: 0.78,
-      pointSizeBase: 7.5
+      pointSizeBase: 8.6
     });
 
     // 5. Contact / Footer (Bottom-Left): warm-gold & azure globular star cluster
     const contactCluster = this.createPlummerCluster(
-      1200,
+      700,
       38,
       new THREE.Vector3(-1465, 495, -4274),
       '#FDE68A',
       '#60A5FA',
-      3.6,
+      4.2,
       0.0
     );
     contactCluster.visible = false;
@@ -774,7 +786,7 @@ export class Universe {
   }
 
   buildDustMotes() {
-    const count = this.isMobileInit ? 550 : 1100;
+    const count = this.isMobileInit ? 550 : 750;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
 
@@ -786,7 +798,7 @@ export class Universe {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 
     const mat = new THREE.PointsMaterial({
-      size: 2.0,
+      size: 2.1,
       color: 0x93c5fd,
       transparent: true,
       opacity: 0.30,
@@ -900,25 +912,31 @@ export class Universe {
   updateResponsiveLayout(force = false) {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    if (!force && w === this._lastWidth && h === this._lastHeight) {
+    const isMobile = this.isMobileViewport();
+    const dpr = this.getTargetDpr(isMobile, w);
+
+    if (!force && w === this._lastWidth && h === this._lastHeight && dpr === this._lastDpr) {
       return;
     }
+
+    const sizeChanged = w !== this._lastWidth || h !== this._lastHeight || dpr !== this._lastDpr;
     this._lastWidth = w;
     this._lastHeight = h;
+    this._lastDpr = dpr;
 
-    const isMobile = this.isMobileViewport();
-    const dpr = isMobile ? 1.0 : Math.min(window.devicePixelRatio, 1.5);
-
-    this.camera.aspect = w / h;
-    if (!isMobile) {
-      this.camera.fov = 55;
-      this.currentFov = 55;
+    if (sizeChanged || force) {
+      this.camera.aspect = w / h;
+      if (!isMobile) {
+        this.camera.fov = 55;
+        this.currentFov = 55;
+      }
+      this.camera.updateProjectionMatrix();
     }
-    this.camera.updateProjectionMatrix();
 
-    // Update DPR before setSize so WebGL drawing buffer resizes cleanly in one pass
-    this.renderer.setPixelRatio(dpr);
-    this.renderer.setSize(w, h);
+    if (sizeChanged) {
+      this.renderer.setPixelRatio(dpr);
+      this.renderer.setSize(w, h);
+    }
 
     this.starLayers.forEach((layer) => {
       if (layer.material && layer.material.uniforms && layer.material.uniforms.uPixelRatio) {
