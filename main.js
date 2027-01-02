@@ -2,7 +2,7 @@
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
    Developer: Shivam Mishra
-   Locked Mobile Sticky Deck + Auto-Grow Form + Ideal Works Gap + Zero-Lag Desktop
+   Locked Mobile Sticky Deck + Auto-Grow Form + Deep Smooth Blur-In + Budget Field
    ========================================================================== */
 
 import { Universe } from './universe/universe.js';
@@ -557,7 +557,7 @@ window.addEventListener('resize', () => {
 })();
 
 // ==========================================================================
-// 5. MASTER TYPOGRAPHY (LIGHT 6PX BLUR-IN + ZERO-LAG CACHED GLOW + WORD-ROLL)
+// 5. MASTER TYPOGRAPHY (WARMED-UP DEEP 16PX BLUR-IN + KINETIC WORD-ROLL)
 // ==========================================================================
 (function initGuaranteedTypography() {
   function startTypography() {
@@ -571,9 +571,33 @@ window.addEventListener('resize', () => {
     gsap.registerPlugin(ScrollTrigger);
 
     const isMobile = window.innerWidth <= 768;
+    const RESTING_GLOW = 'drop-shadow(0px 4px 20px rgba(56, 189, 248, 0.35))';
 
-    // Fast GPU heading entrance: NO per-frame drop-shadow re-blurring (eliminates stutter & glow pop!)
-    function runDesktopBlurHeading(container, { duration = 0.72, stagger = 0.10, delay = 0.20, yOffset = 24, useScroll = false } = {}) {
+    // Wait for font swap + 2 compositor frames so Hero line 1 never hits startup stall
+    function waitForHeroReady(cb) {
+      let done = false;
+      const launch = () => {
+        if (done) return;
+        done = true;
+        requestAnimationFrame(() => requestAnimationFrame(cb));
+      };
+      const timeoutId = setTimeout(launch, 450);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          clearTimeout(timeoutId);
+          launch();
+        }).catch(() => {
+          clearTimeout(timeoutId);
+          launch();
+        });
+      } else {
+        clearTimeout(timeoutId);
+        launch();
+      }
+    }
+
+    // Rich cinematic 16px blur-in across ALL desktop heading lines, keeping glow fixed (zero snap!)
+    function runDesktopBlurHeading(container, { duration = 0.92, stagger = 0.12, delay = 0, yOffset = 30, useScroll = false } = {}) {
       const lines = container.querySelectorAll('.title-line');
       const targets = lines.length > 0 ? Array.from(lines) : [container];
 
@@ -584,41 +608,34 @@ window.addEventListener('resize', () => {
       );
 
       targets.forEach((el, idx) => {
-        const startAt = idx * stagger;
         const isHighlightSelf = el.classList.contains('highlight-text');
+        const fromFilter = isHighlightSelf ? `blur(16px) ${RESTING_GLOW}` : 'blur(16px)';
+        const toFilter = isHighlightSelf ? `blur(0px) ${RESTING_GLOW}` : 'blur(0px)';
 
-        if (isHighlightSelf) {
-          // Pure GPU opacity/transform glide — keeps CSS drop-shadow cached with 0 stutter & 0 snap
-          tl.fromTo(
-            el,
-            { opacity: 0, y: yOffset, scale: 0.982 },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration,
-              ease: 'power2.out',
-              onComplete: () => gsap.set(el, { clearProps: 'transform' })
+        tl.fromTo(
+          el,
+          {
+            opacity: 0,
+            y: yOffset,
+            scale: 0.982,
+            filter: fromFilter
+          },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            filter: toFilter,
+            duration,
+            ease: 'power2.out',
+            onStart: () => {
+              el.style.willChange = 'transform, opacity, filter';
             },
-            startAt
-          );
-        } else {
-          // Lightweight 6px blur-in (6x cheaper than 18px; crisp & velvety over live WebGL)
-          tl.fromTo(
-            el,
-            { opacity: 0, y: yOffset, scale: 0.985, filter: 'blur(6px)' },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              filter: 'blur(0px)',
-              duration,
-              ease: 'power2.out',
-              onComplete: () => gsap.set(el, { clearProps: 'transform,filter' })
-            },
-            startAt
-          );
-        }
+            onComplete: () => {
+              gsap.set(el, { clearProps: 'transform,filter,willChange' });
+            }
+          },
+          idx * stagger
+        );
       });
     }
 
@@ -669,97 +686,112 @@ window.addEventListener('resize', () => {
     });
 
     const heroBadge = document.querySelector('.hero-badge-wrap');
-    if (heroBadge) {
-      gsap.fromTo(heroBadge,
-        isMobile ? { opacity: 0, y: -10 } : { opacity: 0, y: -12, scale: 0.97 },
-        {
-          opacity: 1,
-          y: 0,
-          ...(isMobile ? {} : { scale: 1 }),
-          duration: isMobile ? 0.55 : 0.62,
-          delay: isMobile ? 0.08 : 0.12,
-          ease: 'power2.out',
-          onComplete: () => gsap.set(heroBadge, { clearProps: 'transform' })
-        }
-      );
-    }
-
     const heroTitle = document.querySelector('.hero-title');
-    if (heroTitle) {
-      if (isMobile) {
-        const heroLines = heroTitle.querySelectorAll('.title-line');
-        const targets = heroLines.length > 0 ? heroLines : [heroTitle];
+    const heroLines = heroTitle ? heroTitle.querySelectorAll('.title-line') : [];
+    const heroTargets = heroTitle ? (heroLines.length > 0 ? Array.from(heroLines) : [heroTitle]) : [];
+    const heroSubWords = document.querySelectorAll('.hero-subtitle .word');
+    const heroButtons = document.querySelectorAll('.hero-actions > a');
+    const heroScroll = document.querySelector('.hero-scroll');
 
-        gsap.fromTo(targets,
-          { opacity: 0, y: 24, scale: 0.985 },
+    // Pre-hide hero elements immediately so zero flash occurs while fonts & WebGL warm up
+    if (heroBadge) gsap.set(heroBadge, { opacity: 0 });
+    if (heroTargets.length > 0) gsap.set(heroTargets, { opacity: 0 });
+    if (heroSubWords.length > 0) gsap.set(heroSubWords, { opacity: 0 });
+    if (heroButtons.length > 0) gsap.set(heroButtons, { opacity: 0 });
+    if (heroScroll) gsap.set(heroScroll, { opacity: 0 });
+
+    function playHeroChoreography() {
+      if (heroBadge) {
+        gsap.fromTo(heroBadge,
+          isMobile ? { opacity: 0, y: -10 } : { opacity: 0, y: -12, scale: 0.97 },
+          {
+            opacity: 1,
+            y: 0,
+            ...(isMobile ? {} : { scale: 1 }),
+            duration: isMobile ? 0.55 : 0.65,
+            delay: 0.04,
+            ease: 'power2.out',
+            onComplete: () => gsap.set(heroBadge, { clearProps: 'transform' })
+          }
+        );
+      }
+
+      if (heroTitle) {
+        if (isMobile) {
+          gsap.fromTo(heroTargets,
+            { opacity: 0, y: 24, scale: 0.985 },
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.78,
+              stagger: 0.13,
+              delay: 0.10,
+              ease: 'power3.out',
+              onComplete: () => gsap.set(heroTargets, { clearProps: 'transform,filter' })
+            }
+          );
+        } else {
+          runDesktopBlurHeading(heroTitle, {
+            duration: 0.95,
+            stagger: 0.12,
+            delay: 0.06,
+            yOffset: 30,
+            useScroll: false
+          });
+        }
+      }
+
+      if (heroSubWords.length > 0) {
+        gsap.fromTo(heroSubWords,
+          { opacity: 0, y: '115%' },
+          {
+            opacity: 1,
+            y: '0%',
+            duration: isMobile ? 0.58 : 0.78,
+            stagger: isMobile ? 0.01 : 0.015,
+            delay: isMobile ? 0.30 : 0.28,
+            ease: isMobile ? 'power3.out' : 'power2.out',
+            onComplete: () => gsap.set(heroSubWords, { clearProps: 'transform,opacity' })
+          }
+        );
+      }
+
+      if (heroButtons.length > 0) {
+        gsap.fromTo(heroButtons,
+          { opacity: 0, y: 16, scale: 0.97 },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: 0.78,
-            stagger: 0.13,
-            delay: 0.16,
-            ease: 'power3.out',
-            onComplete: () => gsap.set(targets, { clearProps: 'transform,filter' })
+            duration: isMobile ? 0.65 : 0.60,
+            stagger: 0.09,
+            delay: isMobile ? 0.48 : 0.44,
+            ease: isMobile ? 'power3.out' : 'power2.out',
+            onComplete: () => gsap.set(heroButtons, { clearProps: 'transform,opacity' })
           }
         );
-      } else {
-        runDesktopBlurHeading(heroTitle, {
-          duration: 0.72,
-          stagger: 0.10,
-          delay: 0.20,
-          yOffset: 24,
-          useScroll: false
-        });
+      }
+
+      if (heroScroll) {
+        gsap.fromTo(heroScroll,
+          { opacity: 0, y: 10 },
+          {
+            opacity: 0.7,
+            y: 0,
+            duration: 0.62,
+            delay: isMobile ? 0.75 : 0.68,
+            ease: 'power2.out',
+            onComplete: () => gsap.set(heroScroll, { clearProps: 'transform,opacity' })
+          }
+        );
       }
     }
 
-    const heroSubWords = document.querySelectorAll('.hero-subtitle .word');
-    if (heroSubWords.length > 0) {
-      gsap.fromTo(heroSubWords,
-        { opacity: 0, y: '115%' },
-        {
-          opacity: 1,
-          y: '0%',
-          duration: isMobile ? 0.58 : 0.70,
-          stagger: isMobile ? 0.01 : 0.013,
-          delay: isMobile ? 0.38 : 0.38,
-          ease: isMobile ? 'power3.out' : 'power2.out',
-          onComplete: () => gsap.set(heroSubWords, { clearProps: 'transform,opacity' })
-        }
-      );
-    }
-
-    const heroButtons = document.querySelectorAll('.hero-actions > a');
-    if (heroButtons.length > 0) {
-      gsap.fromTo(heroButtons,
-        { opacity: 0, y: 16, scale: 0.97 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: isMobile ? 0.65 : 0.58,
-          stagger: 0.09,
-          delay: isMobile ? 0.56 : 0.52,
-          ease: isMobile ? 'power3.out' : 'power2.out',
-          onComplete: () => gsap.set(heroButtons, { clearProps: 'transform,opacity' })
-        }
-      );
-    }
-
-    const heroScroll = document.querySelector('.hero-scroll');
-    if (heroScroll) {
-      gsap.fromTo(heroScroll,
-        { opacity: 0, y: 10 },
-        {
-          opacity: 0.7,
-          y: 0,
-          duration: 0.60,
-          delay: isMobile ? 0.85 : 0.76,
-          ease: 'power2.out',
-          onComplete: () => gsap.set(heroScroll, { clearProps: 'transform,opacity' })
-        }
-      );
+    if (isMobile) {
+      playHeroChoreography();
+    } else {
+      waitForHeroReady(playHeroChoreography);
     }
 
     const headingSelectors = [
@@ -795,9 +827,9 @@ window.addEventListener('resize', () => {
           );
         } else {
           runDesktopBlurHeading(headlineEl, {
-            duration: 0.70,
-            stagger: 0.09,
-            yOffset: 22,
+            duration: 0.90,
+            stagger: 0.11,
+            yOffset: 28,
             useScroll: true
           });
         }
@@ -821,7 +853,7 @@ window.addEventListener('resize', () => {
             },
             opacity: 1,
             y: '0%',
-            duration: isMobile ? 0.55 : 0.70,
+            duration: isMobile ? 0.55 : 0.72,
             stagger: isMobile ? 0.008 : 0.013,
             ease: isMobile ? 'power3.out' : 'power2.out',
             onComplete: () => gsap.set(words, { clearProps: 'transform,opacity' })
@@ -1296,7 +1328,7 @@ window.addEventListener('resize', () => {
 })();
 
 // ==========================================================================
-// 10. DIRECT WORKING CONTACT, 1-CLICK COPY & AUTO-GROW TEXTAREA
+// 10. DIRECT WORKING CONTACT, 1-CLICK COPY, BUDGET & AUTO-GROW TEXTAREA
 // ==========================================================================
 (function initDirectContact() {
   function setupContact() {
@@ -1364,16 +1396,21 @@ window.addEventListener('resize', () => {
     window.submitTransmission = function () {
       const feedback = document.getElementById('form-feedback');
       const submitBtn = document.getElementById('btn-send-transmission');
-      const name = document.getElementById('client-name').value;
-      const email = document.getElementById('client-email').value;
-      const msg = document.getElementById('client-message').value;
+      const name = document.getElementById('client-name').value.trim();
+      const email = document.getElementById('client-email').value.trim();
+      const budgetEl = document.getElementById('client-budget');
+      const budget = budgetEl ? budgetEl.value.trim() : '';
+      const msg = document.getElementById('client-message').value.trim();
 
       if (!feedback || !submitBtn) return;
 
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span>Opening Mail Client...</span>';
 
-      const mailtoUrl = `mailto:lumifexstudio@gmail.com?subject=Project Inquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(msg)}%0A%0AClient Email: ${encodeURIComponent(email)}`;
+      const budgetLine = budget ? `\nEstimated Budget: ${budget}` : '';
+      const subject = `Project Inquiry from ${name}`;
+      const body = `${msg}\n\nClient Email: ${email}${budgetLine}`;
+      const mailtoUrl = `mailto:lumifexstudio@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       window.location.href = mailtoUrl;
 
       setTimeout(() => {
