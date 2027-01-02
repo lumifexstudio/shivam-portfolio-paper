@@ -235,9 +235,9 @@ html, body {
   justify-content: space-between;
   gap: 1.4rem;
   padding: 0.45rem 0.6rem 0.45rem 1.4rem;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(10, 14, 28, 0.55) 100%) !important;
-  backdrop-filter: blur(12px) saturate(165%);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(10, 14, 28, 0.62) 100%) !important;
+  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
   box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.85), inset 0 1px 1px 0 rgba(255, 255, 255, 0.28) !important;
 }
@@ -425,9 +425,9 @@ main {
   gap: 0.6rem;
   padding: 0.45rem 1.1rem;
   border-radius: 9999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(10, 14, 28, 0.50) 100%) !important;
-  backdrop-filter: blur(10px) saturate(160%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(10, 14, 28, 0.56) 100%) !important;
+  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
   margin-bottom: 1.8rem;
@@ -514,7 +514,7 @@ main {
   align-items: center;
   padding: 0.9rem 2.2rem;
   border-radius: 9999px;
-  background: rgba(14, 22, 44, 0.45);
+  background: rgba(14, 22, 44, 0.52);
   border: 1px solid rgba(255, 255, 255, 0.20);
   color: #ffffff;
   font-family: var(--font-sans);
@@ -652,9 +652,9 @@ main {
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 1.4rem;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(10, 14, 28, 0.50) 100%) !important;
-  backdrop-filter: blur(10px) saturate(160%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(10, 14, 28, 0.56) 100%) !important;
+  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25);
   border-radius: 9999px;
@@ -708,7 +708,7 @@ main {
 }
 
 /* ==========================================================================
-   MASTER VISUVATE SPECULAR FROSTED LIVING GLASS (ACROSS ALL BOXES)
+   MASTER VISUVATE SPECULAR FROSTED LIVING GLASS (TURBO 60FPS DESKTOP BLUR)
    ========================================================================== */
 .about-card,
 .service-card,
@@ -716,9 +716,9 @@ main {
 .faq-item {
   position: relative;
   border-radius: 22px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 35%, rgba(10, 14, 28, 0.55) 100%) !important;
-  backdrop-filter: blur(12px) saturate(165%);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 35%, rgba(10, 14, 28, 0.62) 100%) !important;
+  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.28),
               inset 0 0 20px 0 rgba(255, 255, 255, 0.02),
@@ -1284,7 +1284,7 @@ main {
 }
 
 /* ==========================================================================
-   7. CONTACT SECTION
+   7. CONTACT SECTION (SINGLE OUTER GLASS BLUR — NO NESTED DOUBLE-BLUR LAG)
    ========================================================================== */
 
 .contact-section {
@@ -1306,9 +1306,9 @@ main {
   max-width: 1200px;
   margin: 0 auto;
   border-radius: 26px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 35%, rgba(8, 12, 26, 0.55) 100%) !important;
-  backdrop-filter: blur(12px) saturate(165%);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 35%, rgba(8, 12, 26, 0.62) 100%) !important;
+  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.30),
               0 24px 60px -20px rgba(0, 0, 0, 0.9),
@@ -1337,9 +1337,7 @@ main {
   gap: 1.3rem;
   padding: 1.3rem 1.6rem;
   border-radius: 18px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 35%, rgba(10, 15, 30, 0.52) 100%) !important;
-  backdrop-filter: blur(12px) saturate(165%);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 35%, rgba(10, 15, 30, 0.62) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 12px 28px rgba(0, 0, 0, 0.6);
   text-decoration: none !important;
@@ -1436,9 +1434,7 @@ main {
   gap: 0.75rem;
   padding: 0.9rem 1.1rem;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(10, 15, 30, 0.52) 100%) !important;
-  backdrop-filter: blur(12px) saturate(165%);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(10, 15, 30, 0.62) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   color: var(--text-heading) !important;
   text-decoration: none !important;
@@ -1451,9 +1447,7 @@ main {
 }
 
 .terminal-form-wrap {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(10, 15, 30, 0.52) 100%) !important;
-  backdrop-filter: blur(12px) saturate(165%);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(10, 15, 30, 0.62) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
   border-radius: 20px;
@@ -1495,9 +1489,7 @@ main {
   max-width: 100%;
   padding: 0.85rem 1.1rem;
   border-radius: 12px;
-  background: rgba(6, 10, 24, 0.55) !important;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(6, 10, 24, 0.68) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   color: #ffffff !important;
   font-family: var(--font-sans);
@@ -1508,7 +1500,7 @@ main {
 
 .form-group input:focus,
 .form-group textarea:focus {
-  background: rgba(10, 16, 36, 0.75) !important;
+  background: rgba(10, 16, 36, 0.82) !important;
   border-color: var(--accent-cyan) !important;
   box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
 }
@@ -1565,9 +1557,9 @@ main {
   margin: 0 auto;
   padding: 2rem 2.8rem;
   border-radius: 24px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 35%, rgba(10, 14, 28, 0.55) 100%) !important;
-  backdrop-filter: blur(12px) saturate(165%);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 35%, rgba(10, 14, 28, 0.62) 100%) !important;
+  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.28),
               0 18px 40px -10px rgba(0, 0, 0, 0.8) !important;
@@ -1631,7 +1623,7 @@ main {
 
   .about-card:hover,
   .process-card:hover {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 35%, rgba(15, 22, 45, 0.70) 100%) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 35%, rgba(15, 22, 45, 0.72) 100%) !important;
     border-color: rgba(56, 189, 248, 0.65) !important;
     box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
                 0 28px 60px -10px rgba(0, 0, 0, 0.95),
@@ -1676,7 +1668,7 @@ main {
   }
 
   .contact-card:hover {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 35%, rgba(15, 22, 45, 0.68) 100%) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 35%, rgba(15, 22, 45, 0.72) 100%) !important;
     border-color: rgba(56, 189, 248, 0.6) !important;
     transform: translateY(-3px);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38), 0 18px 40px rgba(0, 0, 0, 0.85);
@@ -1694,7 +1686,7 @@ main {
     color: #02030a !important;
   }
   .social-badge:hover {
-    background: rgba(15, 22, 45, 0.65) !important;
+    background: rgba(15, 22, 45, 0.72) !important;
     border-color: rgba(56, 189, 248, 0.5) !important;
     color: #ffffff !important;
     transform: translateY(-2px);
