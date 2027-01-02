@@ -1,4 +1,3 @@
-```js
 /* ==========================================================================
    LUMIFEX — MASTER APPLICATION ENGINE (VISUVATE 60-120 FPS FLUID MOTION)
    Brand: Lumifex Studio
